@@ -16,6 +16,11 @@
     mintedKeys: Object.create(null),
     explainerCollapsed: Object.create(null),
     explainerTheater: Object.create(null),
+    queueFilters: {
+      loopA: null,
+      loopB: null,
+      hitl: null,
+    },
   };
 
   const EXPLAINER_CONFIG = Object.freeze({
@@ -197,6 +202,49 @@
       subText ? el('div', { className: 'kpi-sub mono', text: subText }) : null,
       extraNode || null,
     ]);
+  }
+
+  function buildApprovalGuide(entries) {
+    return el(
+      'div',
+      { className: 'approval-guide', role: 'note' },
+      entries.map((item) =>
+        el('div', { className: 'approval-guide-item' }, [
+          el('strong', { text: `${item.label}:` }),
+          el('span', { text: item.detail }),
+        ]),
+      ),
+    );
+  }
+
+  function showToast(msg, isError) {
+    let stack = document.getElementById('toast-stack');
+    if (!stack) {
+      stack = el('div', { id: 'toast-stack', className: 'toast-stack', role: 'status', 'aria-live': 'polite' });
+      document.body.appendChild(stack);
+    }
+    const toast = el('div', {
+      className: `toast-item ${isError ? 'toast-err' : 'toast-ok'}`,
+      text: msg,
+    });
+    stack.appendChild(toast);
+    while (stack.children.length > 4) {
+      stack.removeChild(stack.firstChild);
+    }
+    window.setTimeout(() => {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 4500);
+  }
+
+  function setSectionStatus(node, msg, isError) {
+    if (!node) return;
+    if (!msg) {
+      node.className = 'section-status-bar hidden';
+      node.textContent = '';
+      return;
+    }
+    node.textContent = msg;
+    node.className = `section-status-bar ${isError ? 'section-status-err' : 'section-status-ok'}`;
   }
 
   function buildProgressTrack(pct) {
@@ -605,13 +653,18 @@
     await loadAndRenderActiveTab(Boolean(forceReload));
   }
 
-  async function loadAndRenderActiveTab(forceReload) {
+  async function loadAndRenderActiveTab(forceReload, opts) {
     const tab = state.activeTab;
+    const preserveScroll = Boolean(opts && opts.preserveScroll);
     const viewport = document.getElementById('tab-viewport');
-    clearEl(viewport);
-    viewport.appendChild(
-      el('div', { className: 'panel subtle mono', text: `Loading ${tab} control plane...` }),
-    );
+    const savedScrollY = preserveScroll ? window.scrollY : 0;
+
+    if (!preserveScroll) {
+      clearEl(viewport);
+      viewport.appendChild(
+        el('div', { className: 'panel subtle mono', text: `Loading ${tab} control plane...` }),
+      );
+    }
 
     try {
       let data = state.tabData[tab];
@@ -624,6 +677,7 @@
         state.tabData[tab] = data;
       }
 
+      const preRenderScrollY = preserveScroll ? window.scrollY : savedScrollY;
       clearEl(viewport);
       if (tab === 'change-guard' || tab === 'limit-guard') {
         renderForgeTab(viewport, tab, data);
@@ -634,8 +688,15 @@
       } else if (tab === 'fusepin' || tab === 'blastdrum') {
         renderDetonationTab(viewport, tab, data);
       }
+      if (preserveScroll) {
+        window.requestAnimationFrame(() => window.scrollTo(0, preRenderScrollY));
+      }
     } catch (err) {
       if (err.message === 'Unauthorized') return;
+      if (preserveScroll) {
+        showToast(`Unable to refresh ${tab}: ${err.message || String(err)}`, true);
+        return;
+      }
       clearEl(viewport);
       viewport.appendChild(
         el('article', { className: 'panel' }, [
@@ -677,10 +738,14 @@
           actionBanner.textContent = 'Synced live license metrics from Atlassian Marketplace Vendor API.';
           actionBanner.className = 'ops-banner ops-banner-ok';
           await refreshPortfolio();
+          const savedY = window.scrollY;
           renderForgeTab(viewport, appId, data);
+          window.requestAnimationFrame(() => window.scrollTo(0, savedY));
+          showToast(`Synced ${p.name} license metrics from Atlassian Marketplace.`, false);
         } catch (err) {
           actionBanner.textContent = err.message || String(err);
           actionBanner.className = 'ops-banner ops-banner-err';
+          showToast(err.message || String(err), true);
         } finally {
           syncBtn.disabled = false;
           syncBtn.textContent = 'Sync Marketplace API';
@@ -698,10 +763,14 @@
         try {
           const res = await apiFetch(`/api/apps/${appId}/probe`, { method: 'POST', body: '{}' });
           state.forgeProbes[appId] = res;
+          const savedY = window.scrollY;
           renderForgeTab(viewport, appId, data);
+          window.requestAnimationFrame(() => window.scrollTo(0, savedY));
+          showToast(`Probed live docs & support endpoints for ${p.name}.`, false);
         } catch (err) {
           actionBanner.textContent = `Probe failed: ${err.message}`;
           actionBanner.className = 'ops-banner ops-banner-err';
+          showToast(`Probe failed: ${err.message}`, true);
         } finally {
           probeBtn.disabled = false;
           probeBtn.textContent = 'Probe Live Docs & Support';
@@ -1120,11 +1189,12 @@
         pollBtn.textContent = 'Polling...';
         try {
           await apiFetch('/api/apps/cra-switch/poll-feeds', { method: 'POST', body: '{}' });
-          setGlobalBanner('CRA Switch exploit feeds polled successfully.', false);
-          await loadAndRenderActiveTab(true);
+          showToast('CRA Switch exploit feeds polled successfully.', false);
+          await loadAndRenderActiveTab(true, { preserveScroll: true });
         } catch (err) {
           opsBanner.textContent = `Feed poll failed: ${err.message}`;
           opsBanner.className = 'ops-banner ops-banner-err';
+          showToast(`Feed poll failed: ${err.message}`, true);
         } finally {
           pollBtn.disabled = false;
           pollBtn.textContent = 'Poll Feeds Now';
@@ -1141,11 +1211,12 @@
         canaryBtn.textContent = 'Running...';
         try {
           const res = await apiFetch('/api/apps/cra-switch/run-canary', { method: 'POST', body: '{}' });
-          setGlobalBanner(`CRA Switch synthetic canary ${res.ok ? 'PASSED' : 'FAILED'}.`, !res.ok);
-          await loadAndRenderActiveTab(true);
+          showToast(`CRA Switch synthetic canary ${res.ok ? 'PASSED' : 'FAILED'}.`, !res.ok);
+          await loadAndRenderActiveTab(true, { preserveScroll: true });
         } catch (err) {
           opsBanner.textContent = `Canary failed: ${err.message}`;
           opsBanner.className = 'ops-banner ops-banner-err';
+          showToast(`Canary failed: ${err.message}`, true);
         } finally {
           canaryBtn.disabled = false;
           canaryBtn.textContent = 'Run Canary Now';
@@ -1165,7 +1236,7 @@
         el('div', { className: 'app-hero-actions' }, [
           pollBtn,
           canaryBtn,
-          el('button', { type: 'button', className: 'btn btn-sm', text: 'Refresh', onClick: () => loadAndRenderActiveTab(true) }),
+          el('button', { type: 'button', className: 'btn btn-sm', text: 'Refresh', onClick: () => loadAndRenderActiveTab(true, { preserveScroll: true }) }),
         ]),
       ]),
     );
@@ -1203,16 +1274,48 @@
       ]),
     );
 
-    // Distribution Activity 5-Card Strip
+    // Distribution Activity 5-Card Strip (live-updating value refs on approval actions)
     const loopAPending = advisoryDrafts.filter((d) => d.status === 'pending').length;
     const loopBQueued = prospects.filter((p) => p.status === 'queued_review').length;
+    const activePreviewsCard = buildKpiCard('Active 7-Day Previews', data.activePreviewCount || 0, 'kpi-emerald', 'Clean buyer-proof links');
+    const loopAPendingCard = buildKpiCard('Loop A Pending Drafts', loopAPending, loopAPending > 0 ? 'kpi-amber' : '', 'gtm_advisory_drafts');
+    const loopBQueuedCard = buildKpiCard('Loop B Queued Leads', loopBQueued, loopBQueued > 0 ? 'kpi-amber' : '', 'US & UK Ltd/PLC');
+    const suppressionCard = buildKpiCard('Permanent Suppressions', data.gtmSuppressionCount || 0, (data.gtmSuppressionCount || 0) > 0 ? 'kpi-crimson' : '', 'gtm_suppressions');
+
+    const activePreviewsKpiVal = activePreviewsCard.querySelector('.kpi-value');
+    const loopAPendingKpiVal = loopAPendingCard.querySelector('.kpi-value');
+    const loopBQueuedKpiVal = loopBQueuedCard.querySelector('.kpi-value');
+    const suppressionKpiVal = suppressionCard.querySelector('.kpi-value');
+
+    function syncCraDistributionKpis() {
+      const aPending = advisoryDrafts.filter((d) => d.status === 'pending').length;
+      const bQueued = prospects.filter((p) => p.status === 'queued_review').length;
+      const supCount = Number(data.gtmSuppressionCount || 0);
+      const prevCount = Number(data.activePreviewCount || 0);
+      if (loopAPendingKpiVal) {
+        loopAPendingKpiVal.textContent = String(aPending);
+        loopAPendingKpiVal.className = `kpi-value ${aPending > 0 ? 'kpi-amber' : 'kpi-emerald'}`;
+      }
+      if (loopBQueuedKpiVal) {
+        loopBQueuedKpiVal.textContent = String(bQueued);
+        loopBQueuedKpiVal.className = `kpi-value ${bQueued > 0 ? 'kpi-amber' : 'kpi-emerald'}`;
+      }
+      if (suppressionKpiVal) {
+        suppressionKpiVal.textContent = String(supCount);
+        suppressionKpiVal.className = `kpi-value ${supCount > 0 ? 'kpi-crimson' : ''}`.trim();
+      }
+      if (activePreviewsKpiVal) {
+        activePreviewsKpiVal.textContent = String(prevCount);
+      }
+    }
+
     viewport.appendChild(
       el('section', { className: 'grid-5' }, [
         buildKpiCard('Published Advisories', data.advisoryCount || 0, 'kpi-cyan', 'Live /feed'),
-        buildKpiCard('Active 7-Day Previews', data.activePreviewCount || 0, 'kpi-emerald', 'Clean buyer-proof links'),
-        buildKpiCard('Loop A Pending Drafts', loopAPending, loopAPending > 0 ? 'kpi-amber' : '', 'gtm_advisory_drafts'),
-        buildKpiCard('Loop B Queued Leads', loopBQueued, loopBQueued > 0 ? 'kpi-amber' : '', 'US & UK Ltd/PLC'),
-        buildKpiCard('Permanent Suppressions', data.gtmSuppressionCount || 0, (data.gtmSuppressionCount || 0) > 0 ? 'kpi-crimson' : '', 'gtm_suppressions'),
+        activePreviewsCard,
+        loopAPendingCard,
+        loopBQueuedCard,
+        suppressionCard,
       ]),
     );
 
@@ -1376,49 +1479,155 @@
       ]),
     );
 
-    // Loop A — Supply-Chain Advisory Drafts
-    const advNodes = advisoryDrafts.length === 0
-      ? [el('p', { className: 'subtle', text: 'No Loop A advisory drafts in queue. New qualifying supply-chain CVEs appear automatically from the 15-minute cron.' })]
-      : advisoryDrafts.map((d) => {
-          const stPill = pill(d.status, d.status === 'published' || d.status === 'approved' ? 'emerald' : d.status === 'discarded' ? 'crimson' : 'amber');
-          const makeActionBtn = (label, nextStatus, cls) =>
-            el('button', {
+    // Loop A — Supply-Chain Advisory Drafts (explicit action guide, category filters, in-place clear/re-categorize)
+    const loopAHeaderPill = pill(`${loopAPending} pending`, loopAPending > 0 ? 'amber' : 'emerald');
+    const loopAStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
+    const loopAFilterBar = el('div', { className: 'queue-filter-bar', role: 'tablist', 'aria-label': 'Filter Loop A advisory drafts' });
+    const loopAListContainer = el('div');
+
+    if (!state.queueFilters.loopA) {
+      state.queueFilters.loopA = loopAPending > 0 ? 'pending' : 'all';
+    }
+
+    const loopATabs = [
+      { key: 'pending', label: 'Pending Review', match: (d) => d.status === 'pending' },
+      { key: 'approved', label: 'Approved', match: (d) => d.status === 'approved' },
+      { key: 'published', label: 'Published', match: (d) => d.status === 'published' },
+      { key: 'discarded', label: 'Discarded', match: (d) => d.status === 'discarded' },
+      { key: 'all', label: 'All', match: () => true },
+    ];
+
+    const loopAActionMessage = {
+      approved: 'moved to Approved (no auto-posting — copy & post manually).',
+      published: 'cleared into Published history.',
+      discarded: 'cleared into Discarded history.',
+    };
+
+    function renderLoopAContents() {
+      const pendingNow = advisoryDrafts.filter((d) => d.status === 'pending').length;
+      loopAHeaderPill.textContent = `${pendingNow} pending`;
+      loopAHeaderPill.className = `pill ${pendingNow > 0 ? 'pill-amber' : 'pill-emerald'}`;
+      syncCraDistributionKpis();
+
+      clearEl(loopAFilterBar);
+      for (const tabDef of loopATabs) {
+        const count = advisoryDrafts.filter(tabDef.match).length;
+        const isActive = state.queueFilters.loopA === tabDef.key;
+        loopAFilterBar.appendChild(
+          el(
+            'button',
+            {
               type: 'button',
-              className: `btn btn-sm ${cls}`,
-              text: label,
-              onClick: async (ev) => {
-                const btn = ev.currentTarget;
-                btn.disabled = true;
-                try {
-                  await apiFetch('/api/apps/cra-switch/gtm/advisory/review', {
-                    method: 'POST',
-                    body: JSON.stringify({ id: d.id, status: nextStatus }),
-                  });
-                  stPill.textContent = nextStatus;
-                  stPill.className = `pill pill-${nextStatus === 'discarded' ? 'crimson' : 'emerald'}`;
-                  setGlobalBanner(`Advisory draft ${d.cveId} marked ${nextStatus}.`, false);
-                } catch (err) {
-                  setGlobalBanner(`Advisory review failed: ${err.message}`, true);
-                } finally {
-                  btn.disabled = false;
-                }
+              role: 'tab',
+              'aria-selected': String(isActive),
+              className: `queue-tab${isActive ? ' active' : ''}`,
+              onClick: () => {
+                state.queueFilters.loopA = tabDef.key;
+                renderLoopAContents();
               },
-            });
+            },
+            [el('span', { text: tabDef.label }), el('span', { className: 'queue-tab-count', text: String(count) })],
+          ),
+        );
+      }
 
-          const copyShortBtn = el('button', {
-            type: 'button',
-            className: 'btn btn-sm',
-            text: 'Copy Short',
-            onClick: () => copyWithFeedback(d.draftShortPost, copyShortBtn),
-          });
-          const copyLiBtn = el('button', {
-            type: 'button',
-            className: 'btn btn-sm',
-            text: 'Copy LinkedIn',
-            onClick: () => copyWithFeedback(d.draftLinkedinPost, copyLiBtn),
-          });
+      clearEl(loopAListContainer);
+      const activeDef = loopATabs.find((t) => t.key === state.queueFilters.loopA) || loopATabs[0];
+      const visible = advisoryDrafts.filter(activeDef.match);
 
-          return el('article', { className: 'card', style: { marginBottom: '0.8rem', background: 'var(--bg-inset)' } }, [
+      if (advisoryDrafts.length === 0) {
+        loopAListContainer.appendChild(
+          el('p', {
+            className: 'subtle',
+            text: 'No Loop A advisory drafts in queue. New qualifying supply-chain CVEs appear automatically from the 15-minute cron.',
+          }),
+        );
+        return;
+      }
+
+      if (visible.length === 0) {
+        loopAListContainer.appendChild(
+          el('p', {
+            className: 'subtle',
+            text:
+              activeDef.key === 'pending'
+                ? 'All caught up — 0 advisory drafts pending review. Switch tabs above to inspect Approved, Published, or Discarded drafts.'
+                : `No advisory drafts in "${activeDef.label}".`,
+          }),
+        );
+        return;
+      }
+
+      for (const d of visible) {
+        const stTone = d.status === 'published' || d.status === 'approved' ? 'emerald' : d.status === 'discarded' ? 'crimson' : 'amber';
+        const stPill = pill(d.status, stTone);
+        const actionButtons = [];
+
+        const makeActionBtn = (label, nextStatus, cls) => {
+          const btn = el('button', {
+            type: 'button',
+            className: `btn btn-sm ${cls}`,
+            text: label,
+            onClick: async () => {
+              const prevText = btn.textContent;
+              actionButtons.forEach((b) => { b.disabled = true; });
+              btn.textContent = 'Saving...';
+              try {
+                await apiFetch('/api/apps/cra-switch/gtm/advisory/review', {
+                  method: 'POST',
+                  body: JSON.stringify({ id: d.id, status: nextStatus }),
+                });
+                d.status = nextStatus;
+                const msg = `${d.cveId} marked ${nextStatus} — ${loopAActionMessage[nextStatus] || 'updated.'}`;
+                renderLoopAContents();
+                setSectionStatus(loopAStatusBar, msg, false);
+                showToast(msg, false);
+              } catch (err) {
+                const errMsg = `Advisory review failed for ${d.cveId}: ${err.message}`;
+                setSectionStatus(loopAStatusBar, errMsg, true);
+                showToast(errMsg, true);
+                btn.textContent = prevText;
+                actionButtons.forEach((b) => { b.disabled = false; });
+              }
+            },
+          });
+          actionButtons.push(btn);
+          return btn;
+        };
+
+        const decisionNodes = [];
+        if (d.status === 'pending') {
+          decisionNodes.push(
+            makeActionBtn('Approve', 'approved', 'btn-primary'),
+            makeActionBtn('Mark Published', 'published', 'btn-cyan'),
+            makeActionBtn('Discard', 'discarded', 'btn-danger'),
+          );
+        } else if (d.status === 'approved') {
+          decisionNodes.push(
+            makeActionBtn('Mark Published', 'published', 'btn-cyan'),
+            makeActionBtn('Discard', 'discarded', 'btn-danger'),
+          );
+        } else if (d.status === 'discarded') {
+          decisionNodes.push(makeActionBtn('Restore to Approved', 'approved', 'btn-primary'));
+        } else {
+          decisionNodes.push(pill('Published · Archived', 'emerald'));
+        }
+
+        const copyShortBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-sm',
+          text: 'Copy Short',
+          onClick: () => copyWithFeedback(d.draftShortPost, copyShortBtn),
+        });
+        const copyLiBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-sm',
+          text: 'Copy LinkedIn',
+          onClick: () => copyWithFeedback(d.draftLinkedinPost, copyLiBtn),
+        });
+
+        loopAListContainer.appendChild(
+          el('article', { className: 'card', style: { marginBottom: '0.8rem', background: 'var(--bg-inset)' } }, [
             el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', flexWrap: 'wrap' } }, [
               el('div', null, [
                 el('div', { className: 'row-actions' }, [
@@ -1430,11 +1639,7 @@
                 el('div', { className: 'subtle mono', style: { marginTop: '0.28rem' }, text: `Package: ${d.packageName} (${d.affectedRange}) · Feed: ${d.sourceFeed}${typeof d.epssScore === 'number' ? ` · EPSS ${(d.epssScore * 100).toFixed(1)}%` : ''}` }),
                 d.advisoryUrl ? el('div', { style: { marginTop: '0.2rem' } }, [extLink(`${d.advisoryUrl} ↗`, d.advisoryUrl, 'mono')]) : null,
               ]),
-              el('div', { className: 'row-actions' }, [
-                makeActionBtn('Approve', 'approved', 'btn-primary'),
-                makeActionBtn('Mark Published', 'published', 'btn-cyan'),
-                makeActionBtn('Discard', 'discarded', 'btn-danger'),
-              ]),
+              el('div', { className: 'row-actions' }, decisionNodes),
             ]),
             el('div', { className: 'grid-2', style: { marginTop: '0.75rem' } }, [
               el('div', { className: 'draft-box' }, [
@@ -1446,92 +1651,223 @@
                 el('pre', { className: 'draft-pre mono wrap-anywhere', text: d.draftLinkedinPost || '' }),
               ]),
             ]),
-          ]);
-        });
+          ]),
+        );
+      }
+    }
+
+    renderLoopAContents();
 
     viewport.appendChild(
       buildSectionPanel(
         'Loop A — Supply-Chain Advisory Drafts (gtm_advisory_drafts)',
-        'Deterministic classification · Copy Short / LinkedIn & approve manually before publishing',
-        pill(`${loopAPending} pending`, 'amber'),
-        advNodes,
+        'Deterministic classification · Manual social publishing only',
+        loopAHeaderPill,
+        [
+          buildApprovalGuide([
+            { label: 'Approve', detail: 'Marks draft founder-approved and moves it to Approved. Does NOT auto-post to X, Bluesky, or LinkedIn — copy & post manually.' },
+            { label: 'Mark Published', detail: 'Records the draft as posted and clears it into Published history.' },
+            { label: 'Discard', detail: 'Removes the draft from active review into Discarded history.' },
+          ]),
+          loopAFilterBar,
+          loopAStatusBar,
+          loopAListContainer,
+        ],
       ),
     );
 
-    // Loop B — US & UK Corporate Prospect Queue
-    const prospectRows = prospects.map((p) => {
-      const stPill = pill(p.status, p.status === 'approved' || p.status === 'replied' ? 'emerald' : p.status === 'suppressed' || p.status === 'rejected' ? 'crimson' : 'amber');
-      const reviewBtn = (label, nextStatus, cls) =>
-        el('button', {
-          type: 'button',
-          className: `btn btn-sm ${cls}`,
-          text: label,
-          onClick: async (ev) => {
-            const btn = ev.currentTarget;
-            btn.disabled = true;
-            try {
-              await apiFetch('/api/apps/cra-switch/gtm/prospect/review', {
-                method: 'POST',
-                body: JSON.stringify({ id: p.id, status: nextStatus }),
-              });
-              stPill.textContent = nextStatus;
-              stPill.className = `pill pill-${nextStatus === 'approved' ? 'emerald' : 'crimson'}`;
-              setGlobalBanner(`Prospect ${p.companyName} marked ${nextStatus}.`, false);
-            } catch (err) {
-              setGlobalBanner(`Prospect review failed: ${err.message}`, true);
-            } finally {
-              btn.disabled = false;
-            }
-          },
-        });
-      return [
-        el('div', { className: 'wrap-anywhere' }, [el('strong', { text: p.companyName }), el('div', { className: 'mono subtle', text: p.companyDomain })]),
-        pill(p.legalEntityType ? `${p.countryCode} · ${p.legalEntityType}` : p.countryCode, 'cyan'),
-        el('div', { className: 'mono wrap-anywhere' }, [
-          el('div', { text: p.publicRepo }),
-          el('div', { className: 'row-actions', style: { marginTop: '0.2rem', fontSize: '0.74rem' } }, [
-            p.euSignalUrl ? extLink('EU Signal ↗', p.euSignalUrl) : null,
-            p.contactSourceUrl ? extLink('Source ↗', p.contactSourceUrl) : null,
-          ]),
-        ]),
-        el('div', { className: 'wrap-anywhere' }, [
-          el('div', { text: p.contactName || p.contactRole }),
-          p.contactName && p.contactRole ? el('div', { className: 'subtle', text: p.contactRole }) : null,
-          el('div', { className: 'mono subtle', text: p.contactEmailLower }),
-        ]),
-        p.previewUrl
-          ? el('div', { className: 'mono' }, [
-              extLink('7d Preview ↗', p.previewUrl, 'mono'),
-              p.previewExpiresAt ? el('div', { className: 'subtle', style: { fontSize: '0.72rem' }, text: `Exp: ${String(p.previewExpiresAt).slice(0, 10)}` }) : null,
-            ])
-          : el('span', { className: 'subtle', text: '—' }),
-        stPill,
-        el('div', { className: 'row-actions' }, [
-          reviewBtn('Approve', 'approved', 'btn-primary'),
-          reviewBtn('Reject', 'rejected', ''),
-          reviewBtn('Suppress', 'suppressed', 'btn-danger'),
-        ]),
-      ];
+    // Loop B — US & UK Corporate Prospect Queue (explicit action guide, category filters, in-place clear/re-categorize)
+    const loopBHeaderSupPill = pill(`Suppressed: ${data.gtmSuppressionCount || 0}`, 'crimson');
+    const loopBExportBtn = el('button', {
+      type: 'button',
+      className: 'btn btn-cyan btn-sm',
+      text: `Export Approved CSV (${prospects.filter((p) => p.status === 'approved').length})`,
+      onClick: () => downloadCsv('/api/apps/cra-switch/gtm/prospects/export', 'cra-switch-approved-prospects.csv'),
     });
+    const loopBStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
+    const loopBFilterBar = el('div', { className: 'queue-filter-bar', role: 'tablist', 'aria-label': 'Filter Loop B corporate prospects' });
+    const loopBTableContainer = el('div');
+
+    if (!state.queueFilters.loopB) {
+      state.queueFilters.loopB = loopBQueued > 0 ? 'queued_review' : 'all';
+    }
+
+    const loopBTabs = [
+      { key: 'queued_review', label: 'Pending Review', match: (p) => p.status === 'queued_review' },
+      { key: 'approved', label: 'Approved · Ready for CSV', match: (p) => p.status === 'approved' },
+      { key: 'rejected', label: 'Rejected', match: (p) => p.status === 'rejected' },
+      { key: 'suppressed', label: 'Suppressed', match: (p) => p.status === 'suppressed' },
+      { key: 'all', label: 'All', match: () => true },
+    ];
+
+    const loopBActionMessage = {
+      approved: 'moved to Approved · Ready for CSV (no email sent automatically).',
+      rejected: 'cleared into Rejected (excluded from CSV export).',
+      suppressed: 'permanently added to gtm_suppressions and moved to Suppressed.',
+    };
+
+    function renderLoopBContents() {
+      const approvedNow = prospects.filter((p) => p.status === 'approved').length;
+      loopBHeaderSupPill.textContent = `Suppressed: ${data.gtmSuppressionCount || 0}`;
+      loopBExportBtn.textContent = `Export Approved CSV (${approvedNow})`;
+      syncCraDistributionKpis();
+
+      clearEl(loopBFilterBar);
+      for (const tabDef of loopBTabs) {
+        const count = prospects.filter(tabDef.match).length;
+        const isActive = state.queueFilters.loopB === tabDef.key;
+        loopBFilterBar.appendChild(
+          el(
+            'button',
+            {
+              type: 'button',
+              role: 'tab',
+              'aria-selected': String(isActive),
+              className: `queue-tab${isActive ? ' active' : ''}`,
+              onClick: () => {
+                state.queueFilters.loopB = tabDef.key;
+                renderLoopBContents();
+              },
+            },
+            [el('span', { text: tabDef.label }), el('span', { className: 'queue-tab-count', text: String(count) })],
+          ),
+        );
+      }
+
+      clearEl(loopBTableContainer);
+      const activeDef = loopBTabs.find((t) => t.key === state.queueFilters.loopB) || loopBTabs[0];
+      const visible = prospects.filter(activeDef.match);
+
+      const prospectRows = visible.map((p) => {
+        const stTone =
+          p.status === 'approved' || p.status === 'replied'
+            ? 'emerald'
+            : p.status === 'sent'
+              ? 'cyan'
+              : p.status === 'suppressed' || p.status === 'rejected'
+                ? 'crimson'
+                : 'amber';
+        const stPill = pill(p.status, stTone);
+        const rowBtns = [];
+
+        const reviewBtn = (label, nextStatus, cls) => {
+          const btn = el('button', {
+            type: 'button',
+            className: `btn btn-sm ${cls}`,
+            text: label,
+            onClick: async () => {
+              const prevText = btn.textContent;
+              rowBtns.forEach((b) => { b.disabled = true; });
+              btn.textContent = 'Saving...';
+              try {
+                const prevStatus = p.status;
+                await apiFetch('/api/apps/cra-switch/gtm/prospect/review', {
+                  method: 'POST',
+                  body: JSON.stringify({ id: p.id, status: nextStatus }),
+                });
+                p.status = nextStatus;
+                if (nextStatus === 'suppressed' && prevStatus !== 'suppressed') {
+                  data.gtmSuppressionCount = Number(data.gtmSuppressionCount || 0) + 1;
+                }
+                const msg = `${p.companyName} marked ${nextStatus} — ${loopBActionMessage[nextStatus] || 'updated.'}`;
+                renderLoopBContents();
+                setSectionStatus(loopBStatusBar, msg, false);
+                showToast(msg, false);
+              } catch (err) {
+                const errMsg = `Prospect review failed for ${p.companyName}: ${err.message}`;
+                setSectionStatus(loopBStatusBar, errMsg, true);
+                showToast(errMsg, true);
+                btn.textContent = prevText;
+                rowBtns.forEach((b) => { b.disabled = false; });
+              }
+            },
+          });
+          rowBtns.push(btn);
+          return btn;
+        };
+
+        const decisionNodes = [];
+        if (p.status === 'queued_review') {
+          decisionNodes.push(
+            reviewBtn('Approve', 'approved', 'btn-primary'),
+            reviewBtn('Reject', 'rejected', ''),
+            reviewBtn('Suppress', 'suppressed', 'btn-danger'),
+          );
+        } else if (p.status === 'approved') {
+          decisionNodes.push(
+            reviewBtn('Reject', 'rejected', ''),
+            reviewBtn('Suppress', 'suppressed', 'btn-danger'),
+          );
+        } else if (p.status === 'rejected') {
+          decisionNodes.push(
+            reviewBtn('Approve', 'approved', 'btn-primary'),
+            reviewBtn('Suppress', 'suppressed', 'btn-danger'),
+          );
+        } else if (p.status === 'suppressed') {
+          decisionNodes.push(pill('Permanently Suppressed', 'crimson'));
+        } else {
+          decisionNodes.push(reviewBtn('Suppress', 'suppressed', 'btn-danger'));
+        }
+
+        return [
+          el('div', { className: 'wrap-anywhere' }, [el('strong', { text: p.companyName }), el('div', { className: 'mono subtle', text: p.companyDomain })]),
+          pill(p.legalEntityType ? `${p.countryCode} · ${p.legalEntityType}` : p.countryCode, 'cyan'),
+          el('div', { className: 'mono wrap-anywhere' }, [
+            el('div', { text: p.publicRepo }),
+            el('div', { className: 'row-actions', style: { marginTop: '0.2rem', fontSize: '0.74rem' } }, [
+              p.euSignalUrl ? extLink('EU Signal ↗', p.euSignalUrl) : null,
+              p.contactSourceUrl ? extLink('Source ↗', p.contactSourceUrl) : null,
+            ]),
+          ]),
+          el('div', { className: 'wrap-anywhere' }, [
+            el('div', { text: p.contactName || p.contactRole }),
+            p.contactName && p.contactRole ? el('div', { className: 'subtle', text: p.contactRole }) : null,
+            el('div', { className: 'mono subtle', text: p.contactEmailLower }),
+          ]),
+          p.previewUrl
+            ? el('div', { className: 'mono' }, [
+                extLink('7d Preview ↗', p.previewUrl, 'mono'),
+                p.previewExpiresAt ? el('div', { className: 'subtle', style: { fontSize: '0.72rem' }, text: `Exp: ${String(p.previewExpiresAt).slice(0, 10)}` }) : null,
+              ])
+            : el('span', { className: 'subtle', text: '—' }),
+          stPill,
+          el('div', { className: 'row-actions' }, decisionNodes),
+        ];
+      });
+
+      const emptyMsg =
+        prospects.length === 0
+          ? 'No US/UK corporate prospects queued yet.'
+          : activeDef.key === 'queued_review'
+            ? 'All caught up — 0 prospects pending review. Switch tabs above to view Approved (Ready for CSV), Rejected, or Suppressed leads.'
+            : `No prospects in "${activeDef.label}".`;
+
+      loopBTableContainer.appendChild(
+        buildTable(
+          ['Company', 'Jurisdiction', 'Repo & Proof', 'Contact', '7-Day Preview', 'Status', 'Decision'],
+          prospectRows,
+          emptyMsg,
+        ),
+      );
+    }
+
+    renderLoopBContents();
 
     viewport.appendChild(
       buildSectionPanel(
         'Loop B — US & UK Corporate Prospect Queue (gtm_prospects)',
         'Strictly US & UK (Ltd/PLC) corporate leads only · Verified EU commercial signal & suppression audit',
-        el('div', { className: 'row-actions' }, [
-          pill(`Suppressed: ${data.gtmSuppressionCount || 0}`, 'crimson'),
-          el('button', {
-            type: 'button',
-            className: 'btn btn-cyan btn-sm',
-            text: 'Export Approved CSV',
-            onClick: () => downloadCsv('/api/apps/cra-switch/gtm/prospects/export', 'cra-switch-approved-prospects.csv'),
-          }),
-        ]),
-        buildTable(
-          ['Company', 'Jurisdiction', 'Repo & Proof', 'Contact', '7-Day Preview', 'Status', 'Decision'],
-          prospectRows,
-          'No US/UK corporate prospects queued yet.',
-        ),
+        el('div', { className: 'row-actions' }, [loopBHeaderSupPill, loopBExportBtn]),
+        [
+          buildApprovalGuide([
+            { label: 'Approve', detail: 'Moves lead to Approved · Ready for CSV and includes it in Export Approved CSV. Does NOT send any email automatically.' },
+            { label: 'Reject', detail: 'Clears lead from review into Rejected (excluded from CSV export; can be approved later).' },
+            { label: 'Suppress', detail: 'Permanent opt-out — adds email + domain to gtm_suppressions and blocks all future discovery runs & exports.' },
+          ]),
+          loopBFilterBar,
+          loopBStatusBar,
+          loopBTableContainer,
+        ],
       ),
     );
 
@@ -1648,9 +1984,13 @@
               ]),
             );
             pvResult.className = 'ops-banner ops-banner-minted mono wrap-anywhere';
+            data.activePreviewCount = Number(data.activePreviewCount || 0) + 1;
+            syncCraDistributionKpis();
+            showToast(`Minted 7-day clean preview for ${pvOrg.value.trim()}/${pvRepo.value.trim()}.`, false);
           } catch (err) {
             pvResult.textContent = `Preview mint failed: ${err.message}`;
             pvResult.className = 'ops-banner ops-banner-err';
+            showToast(`Preview mint failed: ${err.message}`, true);
           } finally {
             pvBtn.disabled = false;
             pvBtn.textContent = 'Mint 7-Day Clean Preview';
@@ -1681,16 +2021,60 @@
       ),
     );
 
-    // Legacy HITL Queue (if non-empty)
+    // Legacy HITL Queue (if non-empty) — explicit action guide, category filters, in-place clear/re-categorize (zero reload/scroll jump)
     if (hitlQueue.length > 0) {
-      viewport.appendChild(
-        buildSectionPanel(
-          'HITL Social & Advisory Approval Queue',
-          'Zero autonomous posting without founder approval',
-          pill(`${hitlQueue.filter((x) => x.status === 'pending').length} pending`, 'amber'),
+      const hitlPendingInit = hitlQueue.filter((x) => x.status === 'pending').length;
+      const hitlHeaderPill = pill(`${hitlPendingInit} pending`, hitlPendingInit > 0 ? 'amber' : 'emerald');
+      const hitlStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
+      const hitlFilterBar = el('div', { className: 'queue-filter-bar', role: 'tablist', 'aria-label': 'Filter HITL drafts' });
+      const hitlTableContainer = el('div');
+
+      if (!state.queueFilters.hitl) {
+        state.queueFilters.hitl = hitlPendingInit > 0 ? 'pending' : 'all';
+      }
+
+      const hitlTabs = [
+        { key: 'pending', label: 'Pending', match: (x) => x.status === 'pending' },
+        { key: 'approved', label: 'Approved', match: (x) => x.status === 'approved' },
+        { key: 'rejected', label: 'Rejected', match: (x) => x.status === 'rejected' },
+        { key: 'all', label: 'All', match: () => true },
+      ];
+
+      function renderHitlContents() {
+        const pendingNow = hitlQueue.filter((x) => x.status === 'pending').length;
+        hitlHeaderPill.textContent = `${pendingNow} pending`;
+        hitlHeaderPill.className = `pill ${pendingNow > 0 ? 'pill-amber' : 'pill-emerald'}`;
+
+        clearEl(hitlFilterBar);
+        for (const tabDef of hitlTabs) {
+          const count = hitlQueue.filter(tabDef.match).length;
+          const isActive = state.queueFilters.hitl === tabDef.key;
+          hitlFilterBar.appendChild(
+            el(
+              'button',
+              {
+                type: 'button',
+                role: 'tab',
+                'aria-selected': String(isActive),
+                className: `queue-tab${isActive ? ' active' : ''}`,
+                onClick: () => {
+                  state.queueFilters.hitl = tabDef.key;
+                  renderHitlContents();
+                },
+              },
+              [el('span', { text: tabDef.label }), el('span', { className: 'queue-tab-count', text: String(count) })],
+            ),
+          );
+        }
+
+        clearEl(hitlTableContainer);
+        const activeDef = hitlTabs.find((t) => t.key === state.queueFilters.hitl) || hitlTabs[0];
+        const visible = hitlQueue.filter(activeDef.match);
+
+        hitlTableContainer.appendChild(
           buildTable(
             ['Channel', 'Applicability', 'Draft Content', 'Status', 'Created', 'Decision'],
-            hitlQueue.map((item) => {
+            visible.map((item) => {
               const st = pill(item.status, item.status === 'approved' ? 'emerald' : item.status === 'rejected' ? 'crimson' : 'amber');
               const appNode =
                 item.applicability === 'active_exploitation_art14'
@@ -1698,28 +2082,45 @@
                   : item.applicability === 'watchlist_only'
                     ? pill('WATCHLIST ONLY', 'amber')
                     : el('span', { className: 'subtle', text: '—' });
+              const rowBtns = [];
+              const makeHitlBtn = (label, nextStatus, cls) => {
+                const b = el('button', {
+                  type: 'button',
+                  className: `btn btn-sm ${cls}`,
+                  text: label,
+                  onClick: async () => {
+                    const prevText = b.textContent;
+                    rowBtns.forEach((btn) => { btn.disabled = true; });
+                    b.textContent = 'Saving...';
+                    try {
+                      await apiFetch('/api/apps/cra-switch/hitl/review', {
+                        method: 'POST',
+                        body: JSON.stringify({ id: item.id, status: nextStatus }),
+                      });
+                      item.status = nextStatus;
+                      item.reviewedBy = 'founder';
+                      const msg = `Draft "${item.title}" marked ${nextStatus} — moved to ${nextStatus === 'approved' ? 'Approved (no auto-posting)' : 'Rejected'}.`;
+                      renderHitlContents();
+                      setSectionStatus(hitlStatusBar, msg, false);
+                      showToast(msg, false);
+                    } catch (err) {
+                      const errMsg = `HITL review failed: ${err.message}`;
+                      setSectionStatus(hitlStatusBar, errMsg, true);
+                      showToast(errMsg, true);
+                      b.textContent = prevText;
+                      rowBtns.forEach((btn) => { btn.disabled = false; });
+                    }
+                  },
+                });
+                rowBtns.push(b);
+                return b;
+              };
               const act = item.status === 'pending'
                 ? el('div', { className: 'row-actions' }, [
-                    el('button', {
-                      type: 'button',
-                      className: 'btn btn-primary btn-sm',
-                      text: 'Approve',
-                      onClick: async () => {
-                        await apiFetch('/api/apps/cra-switch/hitl/review', { method: 'POST', body: JSON.stringify({ id: item.id, status: 'approved' }) });
-                        await loadAndRenderActiveTab(true);
-                      },
-                    }),
-                    el('button', {
-                      type: 'button',
-                      className: 'btn btn-danger btn-sm',
-                      text: 'Reject',
-                      onClick: async () => {
-                        await apiFetch('/api/apps/cra-switch/hitl/review', { method: 'POST', body: JSON.stringify({ id: item.id, status: 'rejected' }) });
-                        await loadAndRenderActiveTab(true);
-                      },
-                    }),
+                    makeHitlBtn('Approve', 'approved', 'btn-primary'),
+                    makeHitlBtn('Reject', 'rejected', 'btn-danger'),
                   ])
-                : el('span', { className: 'mono subtle', text: item.reviewedBy || item.status });
+                : el('span', { className: 'mono subtle', text: item.reviewedBy ? `${item.status} · ${item.reviewedBy}` : item.status });
               return [
                 el('div', null, [pill(item.channel, 'cyan'), item.cveId ? el('div', { className: 'mono subtle', style: { marginTop: '0.2rem' }, text: item.cveId }) : null]),
                 appNode,
@@ -1733,7 +2134,29 @@
                 act,
               ];
             }),
+            activeDef.key === 'pending'
+              ? 'All caught up — 0 legacy HITL drafts pending review.'
+              : `No drafts in "${activeDef.label}".`,
           ),
+        );
+      }
+
+      renderHitlContents();
+
+      viewport.appendChild(
+        buildSectionPanel(
+          'HITL Social & Advisory Approval Queue',
+          'Legacy v2 social queue · Zero autonomous posting without founder approval',
+          hitlHeaderPill,
+          [
+            buildApprovalGuide([
+              { label: 'Approve', detail: 'Marks draft founder-approved and clears it into Approved (does NOT auto-post externally).' },
+              { label: 'Reject', detail: 'Clears draft from pending review into Rejected.' },
+            ]),
+            hitlFilterBar,
+            hitlStatusBar,
+            hitlTableContainer,
+          ],
         ),
       );
     }
@@ -1857,10 +2280,10 @@
         canaryBtn.textContent = 'Running...';
         try {
           const res = await apiFetch('/api/apps/nhi-as-code/canary', { method: 'POST', body: '{}' });
-          setGlobalBanner(`NHI As Code synthetic canary ${res.ok ? 'PASSED' : 'FAILED'}.`, !res.ok);
-          await loadAndRenderActiveTab(true);
+          showToast(`NHI As Code synthetic canary ${res.ok ? 'PASSED' : 'FAILED'}.`, !res.ok);
+          await loadAndRenderActiveTab(true, { preserveScroll: true });
         } catch (err) {
-          setGlobalBanner(`NHI canary failed: ${err.message}`, true);
+          showToast(`NHI canary failed: ${err.message}`, true);
         } finally {
           canaryBtn.disabled = false;
           canaryBtn.textContent = 'Run Canary Now';
@@ -1879,7 +2302,7 @@
         ]),
         el('div', { className: 'app-hero-actions' }, [
           canaryBtn,
-          el('button', { type: 'button', className: 'btn btn-sm', text: 'Refresh', onClick: () => loadAndRenderActiveTab(true) }),
+          el('button', { type: 'button', className: 'btn btn-sm', text: 'Refresh', onClick: () => loadAndRenderActiveTab(true, { preserveScroll: true }) }),
         ]),
       ]),
     );
@@ -2045,24 +2468,44 @@
       ]),
     );
 
-    // Organizations & Posture (with Live Toggle Public Trust + Pagination)
+    // Organizations & Posture (with Live Toggle Public Trust in-place + Pagination)
+    const orgTrustStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
     const orgRows = orgSummaries.map(({ org, latestSnapshot, auditCheckpoint }) => {
-      const nextEnable = org.trust_badge_public !== 1;
+      const slugRow = el('div', { className: 'row-actions mono subtle' });
+      function syncSlugRow() {
+        clearEl(slugRow);
+        slugRow.appendChild(el('span', { text: org.slug }));
+        if (org.trust_badge_public === 1) {
+          slugRow.appendChild(extLink('/trust ↗', `${base}/trust/${encodeURIComponent(org.slug)}`));
+        }
+      }
+      syncSlugRow();
+
       const toggleBtn = el('button', {
         type: 'button',
         className: 'btn btn-sm',
         text: org.trust_badge_public === 1 ? 'Disable Public Trust' : 'Enable Public Trust',
         onClick: async () => {
+          const nextEnable = org.trust_badge_public !== 1;
           toggleBtn.disabled = true;
+          toggleBtn.textContent = 'Saving...';
           try {
             await apiFetch('/api/apps/nhi-as-code/orgs/toggle-trust', {
               method: 'POST',
               body: JSON.stringify({ orgId: org.id, enable: nextEnable }),
             });
-            setGlobalBanner(`Updated public trust portal for ${org.slug}.`, false);
-            await loadAndRenderActiveTab(true);
+            org.trust_badge_public = nextEnable ? 1 : 0;
+            toggleBtn.textContent = nextEnable ? 'Disable Public Trust' : 'Enable Public Trust';
+            syncSlugRow();
+            const msg = `${org.slug}: Public Trust Portal ${nextEnable ? 'enabled' : 'disabled'} live in D1.`;
+            setSectionStatus(orgTrustStatusBar, msg, false);
+            showToast(msg, false);
           } catch (err) {
-            setGlobalBanner(`Trust toggle failed: ${err.message}`, true);
+            const errMsg = `Trust toggle failed for ${org.slug}: ${err.message}`;
+            setSectionStatus(orgTrustStatusBar, errMsg, true);
+            showToast(errMsg, true);
+            toggleBtn.textContent = org.trust_badge_public === 1 ? 'Disable Public Trust' : 'Enable Public Trust';
+          } finally {
             toggleBtn.disabled = false;
           }
         },
@@ -2070,10 +2513,7 @@
       return [
         el('div', null, [
           el('strong', { text: org.name }),
-          el('div', { className: 'row-actions mono subtle' }, [
-            el('span', { text: org.slug }),
-            org.trust_badge_public === 1 ? extLink('/trust ↗', `${base}/trust/${encodeURIComponent(org.slug)}`) : null,
-          ]),
+          slugRow,
         ]),
         pill(org.plan_tier || 'free', org.plan_tier === 'scale' ? 'amber' : org.plan_tier === 'growth' ? 'cyan' : org.plan_tier === 'team' ? 'emerald' : ''),
         latestSnapshot
@@ -2102,7 +2542,7 @@
                   text: 'Previous Page',
                   onClick: () => {
                     state.nhiPage = Math.max(1, state.nhiPage - 1);
-                    loadAndRenderActiveTab(true);
+                    loadAndRenderActiveTab(true, { preserveScroll: true });
                   },
                 })
               : el('span'),
@@ -2114,7 +2554,7 @@
                   text: 'Next Page',
                   onClick: () => {
                     state.nhiPage += 1;
-                    loadAndRenderActiveTab(true);
+                    loadAndRenderActiveTab(true, { preserveScroll: true });
                   },
                 })
               : el('span'),
@@ -2127,6 +2567,10 @@
         `Paginated single-query overview with cached Ed25519 audit checkpoints (Page ${data.page || 1})`,
         pill(`${orgSummaries.length} shown / ${k.totalOrgs || 0} total`),
         [
+          buildApprovalGuide([
+            { label: 'Enable / Disable Public Trust', detail: 'Immediately publishes or hides the organization’s public /trust/<slug> portal and posture badge in D1.' },
+          ]),
+          orgTrustStatusBar,
           buildTable(
             ['Organization', 'Plan', 'Latest Snapshot', 'Audit Checkpoint', 'Public Trust'],
             orgRows,
@@ -2366,7 +2810,8 @@
             state.mintedKeys[brand] = res;
             emailInput.value = '';
             await refreshPortfolio();
-            await loadAndRenderActiveTab(true);
+            await loadAndRenderActiveTab(true, { preserveScroll: true });
+            showToast(`Minted new ${title} license key.`, false);
           } catch (err) {
             mintBanner.textContent = err.message || String(err);
             mintBanner.className = 'ops-banner ops-banner-err';
@@ -2395,107 +2840,165 @@
     );
 
     // Subscribers & Quotas (with brand-locked Account Controls) + License Keys
+    // Subscribers & License Keys (in-place updates, zero scroll jump, explicit action guides)
+    const subStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
+    const keyStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
+
     viewport.appendChild(
       el('section', { className: 'grid-2' }, [
         buildSectionPanel(
           `${title} Subscribers & Quotas`,
           `Strictly filtered to brand="${brand}" · Reset monthly sweeps or toggle status`,
           pill(`${accounts.length} accounts`),
-          buildTable(
-            ['Email', 'Tier', 'Status', 'Sweeps', 'Controls'],
-            accounts.map((a) => {
-              const pct = a.sweeps_limit ? Math.round((Number(a.sweeps_used || 0) / Number(a.sweeps_limit)) * 100) : 0;
-              const resetBtn = el('button', {
-                type: 'button',
-                className: 'btn btn-sm btn-cyan',
-                text: 'Reset Sweeps',
-                onClick: async () => {
-                  resetBtn.disabled = true;
-                  try {
-                    await apiFetch(`/api/apps/${brand}/accounts/update`, {
-                      method: 'POST',
-                      body: JSON.stringify({ accountId: a.id, resetSweeps: true }),
-                    });
-                    setGlobalBanner(`Reset sweep quota for ${a.email}.`, false);
-                    await loadAndRenderActiveTab(true);
-                  } catch (err) {
-                    setGlobalBanner(`Reset failed: ${err.message}`, true);
-                    resetBtn.disabled = false;
-                  }
-                },
-              });
-              const nextStatus = a.status === 'active' ? 'canceled' : 'active';
-              const statusBtn = el('button', {
-                type: 'button',
-                className: `btn btn-sm ${a.status === 'active' ? 'btn-danger' : 'btn-primary'}`,
-                text: a.status === 'active' ? 'Suspend' : 'Activate',
-                onClick: async () => {
-                  statusBtn.disabled = true;
-                  try {
-                    await apiFetch(`/api/apps/${brand}/accounts/update`, {
-                      method: 'POST',
-                      body: JSON.stringify({ accountId: a.id, status: nextStatus }),
-                    });
-                    setGlobalBanner(`Updated ${a.email} status to ${nextStatus}.`, false);
-                    await Promise.all([refreshPortfolio(), loadAndRenderActiveTab(true)]);
-                  } catch (err) {
-                    setGlobalBanner(`Status update failed: ${err.message}`, true);
-                    statusBtn.disabled = false;
-                  }
-                },
-              });
-              return [
-                el('div', { className: 'wrap-anywhere' }, [el('strong', { text: a.email }), el('div', { className: 'mono subtle', text: `${a.id} · ${a.provider}` })]),
-                pill(a.tier, a.tier === 'team' ? 'amber' : 'cyan'),
-                pill(a.status, a.status === 'active' ? 'emerald' : 'crimson'),
-                el('div', { style: { minWidth: '100px' } }, [
-                  el('div', { className: 'mono', text: `${a.sweeps_used} / ${a.sweeps_limit}` }),
-                  buildProgressTrack(pct),
-                ]),
-                el('div', { className: 'row-actions' }, [resetBtn, statusBtn]),
-              ];
-            }),
-            `No ${title} subscribers yet.`,
-          ),
+          [
+            buildApprovalGuide([
+              { label: 'Reset Sweeps', detail: 'Zeroes the subscriber’s monthly sweep usage counter in D1 immediately.' },
+              { label: 'Suspend / Activate', detail: 'Immediately revokes or restores API sweep access and updates active MRR.' },
+            ]),
+            subStatusBar,
+            buildTable(
+              ['Email', 'Tier', 'Status', 'Sweeps', 'Controls'],
+              accounts.map((a) => {
+                const statusPill = pill(a.status, a.status === 'active' ? 'emerald' : 'crimson');
+                const sweepsLabel = el('div', { className: 'mono', text: `${a.sweeps_used} / ${a.sweeps_limit}` });
+                const sweepsTrackWrap = el('div', { style: { minWidth: '100px' } }, [
+                  sweepsLabel,
+                  buildProgressTrack(a.sweeps_limit ? Math.round((Number(a.sweeps_used || 0) / Number(a.sweeps_limit)) * 100) : 0),
+                ]);
+
+                const resetBtn = el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm btn-cyan',
+                  text: 'Reset Sweeps',
+                  onClick: async () => {
+                    resetBtn.disabled = true;
+                    resetBtn.textContent = 'Resetting...';
+                    try {
+                      await apiFetch(`/api/apps/${brand}/accounts/update`, {
+                        method: 'POST',
+                        body: JSON.stringify({ accountId: a.id, resetSweeps: true }),
+                      });
+                      a.sweeps_used = 0;
+                      sweepsLabel.textContent = `0 / ${a.sweeps_limit}`;
+                      if (sweepsTrackWrap.children[1]) {
+                        sweepsTrackWrap.replaceChild(buildProgressTrack(0), sweepsTrackWrap.children[1]);
+                      }
+                      const msg = `Reset monthly sweep quota for ${a.email} to 0 / ${a.sweeps_limit}.`;
+                      setSectionStatus(subStatusBar, msg, false);
+                      showToast(msg, false);
+                    } catch (err) {
+                      const errMsg = `Reset failed: ${err.message}`;
+                      setSectionStatus(subStatusBar, errMsg, true);
+                      showToast(errMsg, true);
+                    } finally {
+                      resetBtn.disabled = false;
+                      resetBtn.textContent = 'Reset Sweeps';
+                    }
+                  },
+                });
+                const statusBtn = el('button', {
+                  type: 'button',
+                  className: `btn btn-sm ${a.status === 'active' ? 'btn-danger' : 'btn-primary'}`,
+                  text: a.status === 'active' ? 'Suspend' : 'Activate',
+                  onClick: async () => {
+                    const nextStatus = a.status === 'active' ? 'canceled' : 'active';
+                    statusBtn.disabled = true;
+                    statusBtn.textContent = 'Saving...';
+                    try {
+                      await apiFetch(`/api/apps/${brand}/accounts/update`, {
+                        method: 'POST',
+                        body: JSON.stringify({ accountId: a.id, status: nextStatus }),
+                      });
+                      a.status = nextStatus;
+                      statusPill.textContent = nextStatus;
+                      statusPill.className = `pill pill-${nextStatus === 'active' ? 'emerald' : 'crimson'}`;
+                      statusBtn.textContent = nextStatus === 'active' ? 'Suspend' : 'Activate';
+                      statusBtn.className = `btn btn-sm ${nextStatus === 'active' ? 'btn-danger' : 'btn-primary'}`;
+                      const msg = `Updated ${a.email} status to ${nextStatus}.`;
+                      setSectionStatus(subStatusBar, msg, false);
+                      showToast(msg, false);
+                      refreshPortfolio().catch(() => undefined);
+                    } catch (err) {
+                      const errMsg = `Status update failed: ${err.message}`;
+                      setSectionStatus(subStatusBar, errMsg, true);
+                      showToast(errMsg, true);
+                      statusBtn.textContent = a.status === 'active' ? 'Suspend' : 'Activate';
+                    } finally {
+                      statusBtn.disabled = false;
+                    }
+                  },
+                });
+                return [
+                  el('div', { className: 'wrap-anywhere' }, [el('strong', { text: a.email }), el('div', { className: 'mono subtle', text: `${a.id} · ${a.provider}` })]),
+                  pill(a.tier, a.tier === 'team' ? 'amber' : 'cyan'),
+                  statusPill,
+                  sweepsTrackWrap,
+                  el('div', { className: 'row-actions' }, [resetBtn, statusBtn]),
+                ];
+              }),
+              `No ${title} subscribers yet.`,
+            ),
+          ],
         ),
         buildSectionPanel(
           `${title} License Keys`,
           'SHA-256 hashed credentials · One-click instant revocation',
           pill(`${keys.length} keys`),
-          buildTable(
-            ['Prefix', 'Account', 'Status', 'Last Used', 'Action'],
-            keys.map((key) => {
-              const revokeBtn = !key.revoked_at
-                ? el('button', {
+          [
+            buildApprovalGuide([
+              { label: 'Revoke', detail: 'Permanently invalidates the SHA-256 key hash in D1 immediately — cannot be undone.' },
+            ]),
+            keyStatusBar,
+            buildTable(
+              ['Prefix', 'Account', 'Status', 'Last Used', 'Action'],
+              keys.map((key) => {
+                const keyStatusPill = pill(key.revoked_at ? 'revoked' : 'active', key.revoked_at ? 'crimson' : 'emerald');
+                const actionCell = el('div', { className: 'row-actions' });
+                if (!key.revoked_at) {
+                  const revokeBtn = el('button', {
                     type: 'button',
                     className: 'btn btn-danger btn-sm',
                     text: 'Revoke',
                     onClick: async () => {
                       revokeBtn.disabled = true;
+                      revokeBtn.textContent = 'Revoking...';
                       try {
                         await apiFetch(`/api/apps/${brand}/keys/revoke`, {
                           method: 'POST',
                           body: JSON.stringify({ keyId: key.id }),
                         });
-                        setGlobalBanner(`Revoked ${title} key ${key.key_prefix}...`, false);
-                        await loadAndRenderActiveTab(true);
+                        key.revoked_at = new Date().toISOString();
+                        keyStatusPill.textContent = 'revoked';
+                        keyStatusPill.className = 'pill pill-crimson';
+                        clearEl(actionCell);
+                        actionCell.appendChild(el('span', { className: 'mono subtle', text: 'Revoked' }));
+                        const msg = `Revoked ${title} key ${key.key_prefix}... immediately.`;
+                        setSectionStatus(keyStatusBar, msg, false);
+                        showToast(msg, false);
                       } catch (err) {
-                        setGlobalBanner(`Revoke failed: ${err.message}`, true);
+                        const errMsg = `Revoke failed: ${err.message}`;
+                        setSectionStatus(keyStatusBar, errMsg, true);
+                        showToast(errMsg, true);
                         revokeBtn.disabled = false;
+                        revokeBtn.textContent = 'Revoke';
                       }
                     },
-                  })
-                : el('span', { className: 'subtle', text: '—' });
-              return [
-                el('span', { className: 'mono', text: `${key.key_prefix}...` }),
-                el('span', { className: 'mono subtle', text: key.account_id }),
-                pill(key.revoked_at ? 'revoked' : 'active', key.revoked_at ? 'crimson' : 'emerald'),
-                el('span', { className: 'mono subtle', text: shortTime(key.last_used_at) }),
-                revokeBtn,
-              ];
-            }),
-            `No ${title} license keys minted yet.`,
-          ),
+                  });
+                  actionCell.appendChild(revokeBtn);
+                } else {
+                  actionCell.appendChild(el('span', { className: 'subtle', text: '—' }));
+                }
+                return [
+                  el('span', { className: 'mono', text: `${key.key_prefix}...` }),
+                  el('span', { className: 'mono subtle', text: key.account_id }),
+                  keyStatusPill,
+                  el('span', { className: 'mono subtle', text: shortTime(key.last_used_at) }),
+                  actionCell,
+                ];
+              }),
+              `No ${title} license keys minted yet.`,
+            ),
+          ],
         ),
       ]),
     );
@@ -2831,9 +3334,9 @@
 
     // Wire header controls
     document.getElementById('refresh-all-btn').addEventListener('click', async function () {
-      setGlobalBanner('Refreshing live telemetry across all 6 Perseus apps...', false);
-      await Promise.all([refreshPortfolio(), loadAndRenderActiveTab(true)]);
-      setGlobalBanner('Telemetry refreshed.', false);
+      showToast('Refreshing live telemetry across all 6 Perseus apps...', false);
+      await Promise.all([refreshPortfolio(), loadAndRenderActiveTab(true, { preserveScroll: true })]);
+      showToast('Telemetry refreshed.', false);
     });
 
     document.getElementById('open-audit-btn').addEventListener('click', openAuditModal);
