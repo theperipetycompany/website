@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#070b11" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://perseus-admin-gateway.theperipetycompany.workers.dev http://127.0.0.1:* http://localhost:*; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';"
+  />
+  <title>Perseus Initiative · Command Platform</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <!-- Fail-Closed Operator Gate (zero operational telemetry rendered until authenticated) -->
+  <div id="auth-gate" class="gate-shell">
+    <section class="gate-card" aria-label="Perseus Operator Gate">
+      <div class="gate-header">
+        <div class="brand">
+          <svg class="brand-icon" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="7" fill="#0f172a" stroke="#263650" />
+            <path d="M16 4.5L26 9v7.5c0 5.8-4.1 10.4-10 11.5-5.9-1.1-10-5.7-10-11.5V9l10-4.5z" fill="none" stroke="#10b981" stroke-width="2" />
+            <path d="M12 16l3 3 5.5-6" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div>
+            <div class="brand-title">Perseus Initiative</div>
+            <div class="brand-sub">The Peripety Company · Unified Command</div>
+          </div>
+        </div>
+        <span class="pill pill-emerald">Gated Plane</span>
+      </div>
+
+      <h1 class="gate-title">Operator Authentication</h1>
+      <p class="muted gate-desc">
+        Unified control plane for <strong>Change Guard</strong>, <strong>Limit Guard</strong>,
+        <strong>CRA Switch</strong>, <strong>NHI As Code</strong>, <strong>Fusepin</strong>, and
+        <strong>Blastdrum</strong>. Sign in with your master Perseus operator token to open a
+        revocable server-side session.
+      </p>
+
+      <div id="gate-banner" class="ops-banner hidden" role="alert"></div>
+
+      <form id="login-form" class="gate-form" autocomplete="off">
+        <div>
+          <label class="field-label" for="master-token-input">Perseus Master Admin Token</label>
+          <input
+            id="master-token-input"
+            class="input"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Enter PERSEUS_ADMIN_TOKEN"
+          />
+        </div>
+
+        <details class="gateway-override">
+          <summary class="subtle mono">Gateway Endpoint Settings</summary>
+          <div class="gateway-override-body">
+            <label class="field-label" for="gateway-url-input">Control-Plane Gateway URL</label>
+            <input
+              id="gateway-url-input"
+              class="input"
+              type="url"
+              placeholder="https://perseus-admin-gateway.theperipetycompany.workers.dev"
+            />
+          </div>
+        </details>
+
+        <button id="login-submit-btn" type="submit" class="btn btn-primary btn-full">
+          Unlock Perseus Command Platform
+        </button>
+      </form>
+
+      <div class="gate-footer mono subtle">
+        Server-enforced D1 sessions &middot; Constant-time HMAC &middot; Strict CORS &middot; noindex
+      </div>
+    </section>
+  </div>
+
+  <!-- Authenticated 6-App Unified Command Platform -->
+  <div id="command-app" class="app-shell hidden">
+    <header class="top-header">
+      <div class="container top-header-inner">
+        <div class="header-left">
+          <a href="#change-guard" class="brand" id="brand-home-link">
+            <svg class="brand-icon" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="7" fill="#0f172a" stroke="#263650" />
+              <path d="M16 4.5L26 9v7.5c0 5.8-4.1 10.4-10 11.5-5.9-1.1-10-5.7-10-11.5V9l10-4.5z" fill="none" stroke="#10b981" stroke-width="2" />
+              <path d="M12 16l3 3 5.5-6" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Perseus Command</span>
+          </a>
+          <span id="global-status-pill" class="pill pill-cyan">Syncing&hellip;</span>
+        </div>
+
+        <div class="header-actions">
+          <span id="session-badge" class="mono subtle">Session &mdash;</span>
+          <button type="button" id="refresh-all-btn" class="btn btn-sm">Refresh</button>
+          <button type="button" id="open-audit-btn" class="btn btn-sm btn-cyan">Audit Log</button>
+          <button type="button" id="revoke-all-btn" class="btn btn-sm">Revoke All</button>
+          <button type="button" id="logout-btn" class="btn btn-sm btn-danger">Lock &amp; Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Distinct 6-App Tab Bar -->
+      <nav class="tab-bar" aria-label="Perseus Initiative Applications">
+        <div class="container tab-bar-inner" id="app-tablist" role="tablist">
+          <button type="button" role="tab" class="app-tab" data-tab="change-guard" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="change-guard"></span>
+            <span class="tab-label">Change Guard</span>
+            <span class="tab-tag mono">Forge</span>
+          </button>
+          <button type="button" role="tab" class="app-tab" data-tab="limit-guard" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="limit-guard"></span>
+            <span class="tab-label">Limit Guard</span>
+            <span class="tab-tag mono">Forge</span>
+          </button>
+          <button type="button" role="tab" class="app-tab" data-tab="cra-switch" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="cra-switch"></span>
+            <span class="tab-label">CRA Switch</span>
+            <span class="tab-tag mono">EU CRA</span>
+          </button>
+          <button type="button" role="tab" class="app-tab" data-tab="nhi-as-code" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="nhi-as-code"></span>
+            <span class="tab-label">NHI As Code</span>
+            <span class="tab-tag mono">NHI</span>
+          </button>
+          <button type="button" role="tab" class="app-tab" data-tab="fusepin" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="fusepin"></span>
+            <span class="tab-label">Fusepin</span>
+            <span class="tab-tag mono">CI/CD</span>
+          </button>
+          <button type="button" role="tab" class="app-tab" data-tab="blastdrum" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="blastdrum"></span>
+            <span class="tab-label">Blastdrum</span>
+            <span class="tab-tag mono">DAG</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <div class="container">
+        <div id="global-banner" class="ops-banner hidden" role="status"></div>
+
+        <!-- Unified Perseus Portfolio Telemetry Strip -->
+        <section class="portfolio-strip" aria-label="Perseus Portfolio Rollup">
+          <article class="card">
+            <div class="kpi-label">Combined Perseus MRR</div>
+            <div id="pf-mrr" class="kpi-value kpi-emerald">$0</div>
+            <div id="pf-arr" class="kpi-sub mono">ARR $0 across 6 apps</div>
+          </article>
+          <article class="card">
+            <div class="kpi-label">Active Installs &amp; Accounts</div>
+            <div id="pf-units" class="kpi-value">0</div>
+            <div id="pf-units-sub" class="kpi-sub mono">Forge + GitHub + Paid API</div>
+          </article>
+          <article class="card">
+            <div class="kpi-label">Initiative Health</div>
+            <div id="pf-health" class="kpi-value kpi-cyan">0 / 6</div>
+            <div id="pf-health-sub" class="kpi-sub mono">Live gateway rollup</div>
+          </article>
+          <article class="card">
+            <div class="kpi-label">Open Alerts &amp; Tickets</div>
+            <div id="pf-alerts" class="kpi-value">0</div>
+            <div id="pf-updated" class="kpi-sub mono">Snapshot: &mdash;</div>
+          </article>
+        </section>
+
+        <!-- Active App Tab Workspace -->
+        <section id="tab-viewport" class="tab-viewport" role="tabpanel" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Unified Audit Log Drawer / Modal -->
+  <div id="audit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Perseus Operator Audit Log">
+    <div class="modal-card">
+      <div class="section-top">
+        <div>
+          <h2>Unified Perseus Operator Audit Log</h2>
+          <div class="subtle">Append-only control-plane ledger across all 6 apps (<code>perseus_audit_log</code>)</div>
+        </div>
+        <button type="button" id="close-audit-btn" class="btn btn-sm">Close</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Seq</th>
+              <th>App</th>
+              <th>Action</th>
+              <th>Actor</th>
+              <th>Details</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="audit-modal-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
