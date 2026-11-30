@@ -1,0 +1,3384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
+  <title>Limit Guard for Jira Cloud — Perseus Interactive Explainer</title>
+  <style>
+    :root {
+      --bg-canvas: #070b11;
+      --bg-surface: #0d1420;
+      --bg-elevated: #131c2c;
+      --bg-inset: #090e17;
+      --border-subtle: #1d293d;
+      --border-strong: #2d3e59;
+      --text-primary: #eef3f9;
+      --text-secondary: #9aa9c0;
+      --text-muted: #6c7c94;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.13);
+      --emerald-border: rgba(16, 185, 129, 0.42);
+      --cyan: #38bdf8;
+      --cyan-bright: #7dd3fc;
+      --cyan-bg: rgba(56, 189, 248, 0.12);
+      --cyan-border: rgba(56, 189, 248, 0.38);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.44);
+      --crimson: #ef4444;
+      --crimson-bright: #f87171;
+      --crimson-bg: rgba(239, 68, 68, 0.15);
+      --crimson-border: rgba(239, 68, 68, 0.46);
+      --violet: #a78bfa;
+      --violet-bg: rgba(167, 139, 250, 0.14);
+      --violet-border: rgba(167, 139, 250, 0.42);
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(16, 185, 129, 0.10), transparent 72%),
+        radial-gradient(ellipse 65% 45% at 85% 110%, rgba(56, 189, 248, 0.08), transparent 70%);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full 16:9 cinema viewport scaling cleanly to 100vw x 100vh */
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #stage {
+      position: relative;
+      width: 1600px;
+      height: 900px;
+      flex-shrink: 0;
+      background: var(--bg-canvas);
+      overflow: hidden;
+      transform-origin: center center;
+      box-shadow: 0 0 0 1px rgba(45, 62, 89, 0.45), 0 32px 100px rgba(0, 0, 0, 0.85);
+    }
+
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 900px;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Subtle cinematic vignette + scanline overlay */
+    .cinema-fx {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 95% 90% at 50% 45%, transparent 56%, rgba(3, 6, 10, 0.65) 100%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 4px);
+    }
+
+    /* Top Cinema Telemetry HUD */
+    .top-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      padding: 0 36px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(7, 11, 17, 0.94) 0%, rgba(7, 11, 17, 0.62) 78%, transparent 100%);
+      border-bottom: 1px solid rgba(29, 41, 61, 0.65);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.16));
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 740;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .hud-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(13, 20, 32, 0.88);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-chapter-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      letter-spacing: 0.08em;
+    }
+
+    .hud-chapter-sep {
+      color: var(--border-strong);
+    }
+
+    .hud-chapter-name {
+      font-size: 13px;
+      font-weight: 640;
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border-strong);
+      background: rgba(13, 20, 32, 0.85);
+      color: var(--text-secondary);
+    }
+
+    .pill-emerald {
+      border-color: var(--emerald-border);
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+    }
+
+    .pill-cyan {
+      border-color: var(--cyan-border);
+      background: var(--cyan-bg);
+      color: var(--cyan-bright);
+    }
+
+    .pill-amber {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+    }
+
+    .pill-crimson {
+      border-color: var(--crimson-border);
+      background: var(--crimson-bg);
+      color: var(--crimson-bright);
+    }
+
+    .pill-violet {
+      border-color: var(--violet-border);
+      background: var(--violet-bg);
+      color: var(--violet);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Scene Containers */
+    .scenes-layer {
+      position: absolute;
+      top: 64px;
+      left: 0;
+      right: 0;
+      height: 646px;
+      z-index: 10;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 20px 38px 14px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.42s ease, visibility 0.42s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .scene-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .scene-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .scene-title {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 780;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .scene-title span.accent-emerald { color: var(--emerald-bright); }
+    .scene-title span.accent-cyan { color: var(--cyan-bright); }
+    .scene-title span.accent-amber { color: var(--amber-bright); }
+    .scene-title span.accent-crimson { color: var(--crimson-bright); }
+
+    .scene-meta {
+      text-align: right;
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 440px;
+      line-height: 1.4;
+    }
+
+    /* Reusable Obsidian Glass Cards */
+    .glass-card {
+      background: linear-gradient(180deg, rgba(16, 24, 38, 0.86) 0%, rgba(10, 16, 26, 0.90) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(8px);
+    }
+
+    .glass-card-strong {
+      background: linear-gradient(180deg, rgba(19, 28, 44, 0.92) 0%, rgba(11, 17, 28, 0.95) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* ==================== SCENE 1: THE SILENT JIRA CLIFF ==================== */
+    .s1-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      height: 526px;
+    }
+
+    .s1-analogy-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: linear-gradient(180deg, rgba(11, 18, 29, 0.32) 0%, rgba(7, 11, 17, 0.22) 100%);
+    }
+
+    .s1-tag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s1-hull-footer {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .hull-stat {
+      background: rgba(9, 14, 23, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+
+    .hull-stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .hull-stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .s1-tech-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .s1-gauge-card {
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .s1-gauge-card.breached {
+      border-color: var(--crimson-border);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.18), inset 0 0 22px rgba(239, 68, 68, 0.08);
+    }
+
+    .gauge-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .gauge-name {
+      font-size: 16px;
+      font-weight: 680;
+      color: var(--text-primary);
+    }
+
+    .gauge-scope {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-left: 8px;
+    }
+
+    .gauge-num {
+      font-size: 17px;
+      font-weight: 760;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(7, 11, 17, 0.9);
+      border: 1px solid rgba(45, 62, 89, 0.65);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: background-color 0.25s ease;
+    }
+
+    .bar-marker-75, .bar-marker-90 {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.26);
+    }
+    .bar-marker-75 { left: 75%; }
+    .bar-marker-90 { left: 90%; background: rgba(239, 68, 68, 0.7); }
+
+    .s1-crash-banner {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-radius: 13px;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.18) 0%, rgba(19, 28, 44, 0.92) 100%);
+      border: 1px solid var(--crimson-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      opacity: 0.42;
+      transform: translateY(4px);
+      transition: opacity 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .s1-crash-banner.triggered {
+      opacity: 1;
+      transform: translateY(0);
+      box-shadow: 0 0 36px rgba(239, 68, 68, 0.28);
+    }
+
+    .http-code {
+      font-size: 28px;
+      font-weight: 820;
+      color: var(--crimson-bright);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .crash-copy {
+      flex: 1;
+    }
+
+    .crash-title {
+      font-size: 15px;
+      font-weight: 720;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .crash-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ==================== SCENE 2: MEET LIMIT GUARD ==================== */
+    .s2-layout {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 28px;
+      height: 526px;
+    }
+
+    .s2-radar-frame {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid var(--emerald-border);
+      background: radial-gradient(circle at 46% 52%, rgba(16, 185, 129, 0.08), rgba(9, 14, 23, 0.38) 65%);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s2-boundary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s2-egress-box {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 210px;
+      padding: 14px 15px;
+      border-radius: 12px;
+      background: rgba(9, 14, 23, 0.92);
+      border: 1px dashed var(--crimson-border);
+    }
+
+    .s2-egress-title {
+      font-size: 11px;
+      font-weight: 740;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--crimson-bright);
+      margin-bottom: 6px;
+    }
+
+    .s2-egress-line {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .s2-radar-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(9, 14, 23, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 12.5px;
+    }
+
+    .s2-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .pillar-card {
+      padding: 18px 22px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      opacity: 0.25;
+      transform: translateX(18px);
+      transition: opacity 0.45s ease, transform 0.45s ease, border-color 0.35s ease;
+    }
+
+    .pillar-card.lit {
+      opacity: 1;
+      transform: translateX(0);
+      border-color: var(--emerald-border);
+    }
+
+    .pillar-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .pillar-icon.cyan {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan-bright);
+    }
+
+    .pillar-icon.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .pillar-title {
+      font-size: 18px;
+      font-weight: 720;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .pillar-body {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .pillar-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .micro-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(7, 11, 17, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--cyan-bright);
+    }
+
+    /* ==================== SCENE 3: UNDER THE HOOD ==================== */
+    .s3-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 526px;
+    }
+
+    .s3-pipeline-band {
+      height: 166px;
+      padding: 14px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background: linear-gradient(180deg, rgba(13, 20, 32, 0.72) 0%, rgba(9, 14, 23, 0.82) 100%);
+    }
+
+    .s3-pipe-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s3-stages-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 34px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stage-node {
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(7, 11, 17, 0.92);
+      border: 1px solid var(--border-strong);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .stage-node.active-stage {
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .stage-node.done-stage {
+      border-color: var(--emerald-border);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.16);
+    }
+
+    .stage-num {
+      font-size: 10.5px;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .stage-label {
+      font-size: 14.5px;
+      font-weight: 760;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .stage-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .s3-pipe-specs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .spec-chip {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(7, 11, 17, 0.82);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .spec-chip strong {
+      color: var(--emerald-bright);
+      font-weight: 680;
+    }
+
+    .s3-matrix-wrap {
+      flex: 1;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s3-matrix-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .band-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .band-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .limits-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    .limit-tile {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(7, 11, 17, 0.88);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .limit-tile.sev-critical { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.07); }
+    .limit-tile.sev-warning { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.06); }
+    .limit-tile.sev-healthy { border-color: rgba(16, 185, 129, 0.34); }
+    .limit-tile.sev-incomplete { border-color: rgba(167, 139, 250, 0.52); background: rgba(167, 139, 250, 0.08); }
+
+    .lt-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .lt-name {
+      font-size: 12.5px;
+      font-weight: 660;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .lt-pct {
+      font-size: 12px;
+      font-weight: 760;
+      flex-shrink: 0;
+    }
+
+    .lt-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(29, 41, 61, 0.85);
+      overflow: hidden;
+      margin: 7px 0 6px;
+    }
+
+    .lt-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    .lt-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ==================== SCENE 4: BLAST-RADIUS & CLEANUP PACK ==================== */
+    .s4-layout {
+      display: grid;
+      grid-template-columns: 1.22fr 0.78fr;
+      gap: 24px;
+      height: 526px;
+    }
+
+    .s4-graph-panel {
+      position: relative;
+      border-radius: 15px;
+      border: 1px solid var(--border-strong);
+      background: rgba(9, 14, 23, 0.36);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s4-graph-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .s4-mode-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .s4-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 680;
+      border: 1px solid var(--border-subtle);
+      background: rgba(13, 20, 32, 0.82);
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    .s4-tab.tab-amber-active {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+    }
+
+    .s4-tab.tab-emerald-active {
+      border-color: var(--emerald-border);
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+    }
+
+    .s4-graph-footer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .ref-pill-card {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(7, 11, 17, 0.88);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ref-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .ref-val {
+      font-size: 16px;
+      font-weight: 780;
+    }
+
+    .s4-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .s4-bloat-card {
+      padding: 16px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title-sm {
+      font-size: 15.5px;
+      font-weight: 720;
+      color: var(--text-primary);
+    }
+
+    .bloat-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bloat-row {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(7, 11, 17, 0.88);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .bloat-row.hot {
+      border-color: var(--crimson-border);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .bloat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .s4-export-card {
+      padding: 16px 18px;
+      border-color: var(--emerald-border);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.10) 0%, rgba(11, 17, 28, 0.94) 65%);
+    }
+
+    .owasp-demo {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(7, 11, 17, 0.92);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .owasp-bad { color: var(--crimson-bright); text-decoration: line-through; opacity: 0.8; }
+    .owasp-good { color: var(--emerald-bright); font-weight: 700; }
+
+    .export-formats {
+      display: flex;
+      gap: 10px;
+      margin-top: 11px;
+    }
+
+    .fmt-badge {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 720;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    /* ==================== SCENE 5: MARKET & REVENUE ENGINE ==================== */
+    .s5-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 526px;
+    }
+
+    .s5-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .kpi-card {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .s5-main-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 0.68fr;
+      gap: 22px;
+      flex: 1;
+    }
+
+    .s5-chart-panel {
+      position: relative;
+      padding: 16px 22px;
+      border-radius: 15px;
+      border: 1px solid var(--border-strong);
+      background: rgba(9, 14, 23, 0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s5-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .s5-arr-counter {
+      font-size: 32px;
+      font-weight: 840;
+      color: var(--emerald-bright);
+      letter-spacing: -0.03em;
+    }
+
+    .s5-moat-card {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .moat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin: 12px 0;
+    }
+
+    .moat-item {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
+    .moat-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .moat-item-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .moat-item-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .s5-lockup {
+      padding-top: 13px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ==================== AUDIENCE CAPTION DOCK ==================== */
+    .caption-dock {
+      position: absolute;
+      left: 38px;
+      right: 38px;
+      bottom: 74px;
+      height: 102px;
+      z-index: 25;
+      border-radius: 13px;
+      background: linear-gradient(180deg, rgba(11, 17, 27, 0.93) 0%, rgba(7, 11, 17, 0.96) 100%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      padding: 12px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .caption-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      transition: opacity 0.25s ease;
+    }
+
+    .caption-row.hidden {
+      display: none;
+    }
+
+    .cap-badge {
+      flex-shrink: 0;
+      width: 96px;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 760;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .cap-badge-layman {
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .cap-badge-tech {
+      background: var(--cyan-bg);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan-bright);
+    }
+
+    .cap-text-layman {
+      font-size: 16.5px;
+      font-weight: 560;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .cap-text-tech {
+      font-size: 14.5px;
+      color: #c6d7eb;
+      line-height: 1.35;
+    }
+
+    .caption-dock.mode-single .cap-text-layman {
+      font-size: 20px;
+      line-height: 1.42;
+    }
+
+    .caption-dock.mode-single .cap-text-tech {
+      font-size: 17.5px;
+      line-height: 1.44;
+    }
+
+    /* ==================== CINEMA PLAYER CONTROL BAR ==================== */
+    .player-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      padding: 0 38px;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(10, 15, 24, 0.96) 0%, rgba(6, 9, 14, 0.99) 100%);
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(19, 28, 44, 0.85);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(31, 45, 70, 0.95);
+      border-color: var(--cyan);
+    }
+
+    .ctrl-btn.primary {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: rgba(16, 185, 129, 0.28);
+    }
+
+    .ctrl-btn.active-toggle {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan-bright);
+    }
+
+    /* Timeline Scrubber */
+    .timeline-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 6px;
+    }
+
+    .scrubber {
+      position: relative;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .scrubber-rail {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(29, 41, 61, 0.95);
+      overflow: visible;
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald) 0%, var(--cyan) 100%);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+
+    .scrubber-knob {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--cyan);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      pointer-events: none;
+    }
+
+    .chapter-tick {
+      position: absolute;
+      top: -3px;
+      width: 2px;
+      height: 12px;
+      background: rgba(238, 243, 249, 0.45);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .chapter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .chapter-btn-mini {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .chapter-btn-mini:hover,
+    .chapter-btn-mini.current {
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+
+    .timecode {
+      font-size: 13px;
+      font-weight: 680;
+      color: var(--text-secondary);
+      min-width: 104px;
+      text-align: center;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: rgba(9, 14, 23, 0.9);
+    }
+
+    .seg-btn {
+      height: 34px;
+      padding: 0 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 680;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--emerald-bright);
+    }
+
+    .seg-btn + .seg-btn {
+      border-left: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <!-- 60fps HiDPI Animation Canvas -->
+      <canvas id="bg-canvas" width="1600" height="900"></canvas>
+      <div class="cinema-fx"></div>
+
+      <!-- TOP TELEMETRY HUD -->
+      <header class="top-hud">
+        <div class="brand-lockup">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L4 5.5V11.8C4 16.9 7.4 21.4 12 22.8C16.6 21.4 20 16.9 20 11.8V5.5L12 2Z" stroke="#34d399" stroke-width="2" fill="rgba(16,185,129,0.16)"/>
+              <path d="M8.5 12.2L11 14.7L15.8 9.6" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              Limit Guard <span style="color:var(--text-muted);font-weight:500;">for Jira Cloud</span>
+            </div>
+            <div class="brand-sub mono">The Peripety Company // Perseus Initiative</div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <span class="hud-chapter-num mono" id="hud-chapter-num">01 / 05</span>
+          <span class="hud-chapter-sep">|</span>
+          <span class="hud-chapter-name" id="hud-chapter-name">The Silent Jira Cliff</span>
+        </div>
+
+        <div class="hud-badges">
+          <span class="pill pill-emerald"><span class="live-dot"></span> RUNS ON ATLASSIAN</span>
+          <span class="pill pill-cyan mono">READ-ONLY · 0 EGRESS</span>
+        </div>
+      </header>
+
+      <!-- 5 CINEMATIC SCENES -->
+      <main class="scenes-layer">
+
+        <!-- ==================== SCENE 1: THE SILENT JIRA CLIFF ==================== -->
+        <section class="scene active" id="scene-0" aria-label="Scene 1: The Silent Jira Cliff">
+          <div class="scene-header">
+            <div>
+              <div class="scene-kicker mono">CHAPTER 01 // THE SILENT JIRA CLIFF</div>
+              <h1 class="scene-title">Unseen Compartments. <span class="accent-crimson">Sudden Hull Breach.</span></h1>
+            </div>
+            <div class="scene-meta">
+              Jira Cloud enforces hard structural guardrails across spaces, fields, and work items — with zero native early-warning radar.
+            </div>
+          </div>
+
+          <div class="s1-grid">
+            <!-- Left: Canvas Cargo Ship Overlay Frame -->
+            <div class="s1-analogy-zone">
+              <div class="s1-tag-row">
+                <span class="pill pill-cyan mono">PLAIN-ENGLISH ANALOGY</span>
+                <span class="pill pill-crimson mono" id="s1-hull-status">HULL STRESS: ELEVATED</span>
+              </div>
+              <!-- Canvas draws the animated cargo vessel + 6 compartments in x:48..815, y:215..565 -->
+              <div class="s1-hull-footer">
+                <div class="hull-stat">
+                  <div class="hull-stat-label mono">Bulkhead 04</div>
+                  <div class="hull-stat-val mono" id="s1-b4-val" style="color:var(--amber-bright);">91% LOAD</div>
+                </div>
+                <div class="hull-stat">
+                  <div class="hull-stat-label mono">Bulkhead 05</div>
+                  <div class="hull-stat-val mono" id="s1-b5-val" style="color:var(--crimson-bright);">98% CRITICAL</div>
+                </div>
+                <div class="hull-stat">
+                  <div class="hull-stat-label mono">Voyage Impact</div>
+                  <div class="hull-stat-val" id="s1-voyage-val" style="color:var(--text-primary);">Migration Halted</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Enforced Jira Cloud Guardrails Spiking -->
+            <div class="s1-tech-stack">
+              <div class="glass-card s1-gauge-card" id="s1-g1-card">
+                <div class="gauge-top">
+                  <div>
+                    <span class="gauge-name">Fields per Space</span>
+                    <span class="gauge-scope mono">SPACE GUARDRAIL</span>
+                  </div>
+                  <div class="gauge-num mono" id="s1-g1-num" style="color:var(--amber-bright);">642 / 700</div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" id="s1-g1-bar" style="width:91.7%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+                  <div class="bar-marker-75"></div>
+                  <div class="bar-marker-90"></div>
+                </div>
+              </div>
+
+              <div class="glass-card s1-gauge-card" id="s1-g2-card">
+                <div class="gauge-top">
+                  <div>
+                    <span class="gauge-name">Field Options per Custom Field</span>
+                    <span class="gauge-scope mono">GLOBAL GUARDRAIL</span>
+                  </div>
+                  <div class="gauge-num mono" id="s1-g2-num" style="color:var(--amber-bright);">18,900 / 20,000</div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" id="s1-g2-bar" style="width:94.5%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+                  <div class="bar-marker-75"></div>
+                  <div class="bar-marker-90"></div>
+                </div>
+              </div>
+
+              <div class="glass-card s1-gauge-card" id="s1-g3-card">
+                <div class="gauge-top">
+                  <div>
+                    <span class="gauge-name">Work-Item Payload Cap</span>
+                    <span class="gauge-scope mono">HTTP 413 BLOAT CAP</span>
+                  </div>
+                  <div class="gauge-num mono" id="s1-g3-num" style="color:var(--crimson-bright);">486 MB / 500 MB</div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" id="s1-g3-bar" style="width:97.2%;background:linear-gradient(90deg,#ef4444,#f87171);"></div>
+                  <div class="bar-marker-75"></div>
+                  <div class="bar-marker-90"></div>
+                </div>
+              </div>
+
+              <div class="s1-crash-banner" id="s1-crash-banner">
+                <div>
+                  <div class="http-code mono">HTTP 413</div>
+                  <div class="mono" style="font-size:11px;color:var(--crimson-bright);margin-top:4px;">PAYLOAD TOO LARGE</div>
+                </div>
+                <div class="crash-copy">
+                  <div class="crash-title">Workflow Transitions &amp; Cloud Migrations Break Mid-Flight</div>
+                  <div class="crash-desc">API updates fail silently, automations stall, and admins face blind emergency cleanup without knowing what breaks if deleted.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SCENE 2: MEET LIMIT GUARD ==================== -->
+        <section class="scene" id="scene-1" aria-label="Scene 2: Meet Limit Guard">
+          <div class="scene-header">
+            <div>
+              <div class="scene-kicker mono">CHAPTER 02 // MEET LIMIT GUARD</div>
+              <h1 class="scene-title">Early-Warning Radar. <span class="accent-emerald">100% Inside Atlassian Cloud.</span></h1>
+            </div>
+            <div class="scene-meta">
+              Built natively on Atlassian Forge (<span class="mono">nodejs22.x</span> + UI Kit) — zero external servers, zero write scopes, zero data egress.
+            </div>
+          </div>
+
+          <div class="s2-layout">
+            <!-- Left: Canvas Radar inside Atlassian Cloud Tenant Boundary -->
+            <div class="s2-radar-frame">
+              <div class="s2-boundary-top">
+                <span class="pill pill-emerald mono">ATLASSIAN CLOUD TENANT PERIMETER</span>
+                <span class="pill mono">jira:adminPage · render: native</span>
+              </div>
+
+              <!-- Canvas draws sweeping radar at left-center & blocked egress packets hitting right boundary -->
+              <div class="s2-egress-box">
+                <div class="s2-egress-title mono">EXTERNAL EGRESS: BLOCKED</div>
+                <div class="s2-egress-line">
+                  <span class="mono" style="color:var(--text-primary);">external.fetch:</span> none<br/>
+                  <span class="mono" style="color:var(--text-primary);">write:* scopes:</span> 0<br/>
+                  <span class="mono" style="color:var(--text-primary);">manage:* scopes:</span> 0<br/>
+                  <span class="mono" style="color:var(--emerald-bright);">Data Leaves Tenant:</span> 0 B
+                </div>
+              </div>
+
+              <div class="s2-radar-bottom mono">
+                <span><strong style="color:var(--emerald-bright);">ADMINISTER</strong> guard via <span style="color:var(--cyan-bright);">asUser()</span></span>
+                <span>Zero-PII Structured Logs</span>
+                <span style="color:var(--emerald-bright);">Runs on Atlassian Eligible</span>
+              </div>
+            </div>
+
+            <!-- Right: 3 Core Value Pillars -->
+            <div class="s2-pillars">
+              <div class="glass-card pillar-card" id="s2-p1">
+                <div class="pillar-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" opacity="0.6"/>
+                    <path d="M12 12L18 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Proactive Early-Warning Radar</div>
+                  <div class="pillar-body">Nightly scheduled scans plus on-demand scans track all 11 enforced Jira Cloud limits before teams ever hit a wall.</div>
+                  <div class="pillar-tags mono">
+                    <span class="micro-tag">Warning @ 75%</span>
+                    <span class="micro-tag">Critical @ 90%</span>
+                    <span class="micro-tag">Nightly + On-Demand</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card pillar-card" id="s2-p2">
+                <div class="pillar-icon cyan">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <circle cx="5" cy="12" r="2.5" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="19" cy="6" r="2.5" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="19" cy="18" r="2.5" stroke="currentColor" stroke-width="2"/>
+                    <path d="M7.3 11L16.7 7M7.3 13L16.7 17" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Safe Cleanup Map (Zero Guesswork)</div>
+                  <div class="pillar-body">Before deleting any custom field, status, or component, see every workflow, screen, JQL filter, and Agile board that depends on it.</div>
+                  <div class="pillar-tags mono">
+                    <span class="micro-tag">Zero-Reference Filter</span>
+                    <span class="micro-tag">Blast-Radius Modal</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card pillar-card" id="s2-p3">
+                <div class="pillar-icon amber">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
+                    <path d="M8 10V7a4 4 0 118 0v3" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="pillar-title">Strictly Read-Only Security Posture</div>
+                  <div class="pillar-body">Cannot alter a single Jira ticket or config. Tenant-isolated Forge SQL stores snapshots locally with automatic 90-day retention purging.</div>
+                  <div class="pillar-tags mono">
+                    <span class="micro-tag">Pure Forge SQL</span>
+                    <span class="micro-tag">0 Write Scopes</span>
+                    <span class="micro-tag">90-Day Purge</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SCENE 3: UNDER THE HOOD ==================== -->
+        <section class="scene" id="scene-2" aria-label="Scene 3: Under the Hood">
+          <div class="scene-header">
+            <div>
+              <div class="scene-kicker mono">CHAPTER 03 // TECHNICAL ARCHITECTURE</div>
+              <h1 class="scene-title">4-Stage Async Pipeline. <span class="accent-cyan">All 11 Enforced Guardrails.</span></h1>
+            </div>
+            <div class="scene-meta">
+              Chained <span class="mono">@forge/events</span> queue workers avoid 55s sync timeouts while scanning enterprise Jira sites safely.
+            </div>
+          </div>
+
+          <div class="s3-layout">
+            <!-- Top Band: 4-Stage Pipeline -->
+            <div class="glass-card s3-pipeline-band">
+              <div class="s3-pipe-head">
+                <span class="mono" style="font-size:12.5px;font-weight:720;color:var(--cyan-bright);letter-spacing:0.08em;">FORGE ASYNC EVENTS QUEUE · limit-guard-scan-queue</span>
+                <span class="mono" id="s3-pipe-telemetry" style="font-size:12px;color:var(--emerald-bright);">STAGE 1/4 · DISCOVERING SPACES</span>
+              </div>
+
+              <div class="s3-stages-row">
+                <div class="stage-node" id="pipe-stage-0">
+                  <div class="stage-num mono">STAGE 01</div>
+                  <div class="stage-label mono">DISCOVER</div>
+                  <div class="stage-desc">Enumerate active spaces &amp; initialize <span class="mono">scan_runs</span></div>
+                </div>
+                <div class="stage-node" id="pipe-stage-1">
+                  <div class="stage-num mono">STAGE 02</div>
+                  <div class="stage-label mono">GLOBAL_CONFIG</div>
+                  <div class="stage-desc">Field options, schemes, workflows &amp; statuses</div>
+                </div>
+                <div class="stage-node" id="pipe-stage-2">
+                  <div class="stage-num mono">STAGE 03</div>
+                  <div class="stage-label mono">SPACE_BATCH</div>
+                  <div class="stage-desc">Per-space limits + 500 MB bloat watchlist</div>
+                </div>
+                <div class="stage-node" id="pipe-stage-3">
+                  <div class="stage-num mono">STAGE 04</div>
+                  <div class="stage-label mono">DEPENDENCIES</div>
+                  <div class="stage-desc">Workflow, screen, JQL filter &amp; board edges</div>
+                </div>
+              </div>
+
+              <div class="s3-pipe-specs mono">
+                <span class="spec-chip">timeoutSeconds: <strong>600s</strong></span>
+                <span class="spec-chip">Pacing: <strong>Retry-After Deferral</strong></span>
+                <span class="spec-chip">Storage: <strong>Forge SQL (MySQL/TiDB)</strong></span>
+                <span class="spec-chip">Retention: <strong>90-Day Auto-Purge</strong></span>
+                <span class="spec-chip">Worker Auth: <strong>Persisted scan_runs DB Check</strong></span>
+              </div>
+            </div>
+
+            <!-- Bottom Band: All 11 Enforced Jira Cloud Limits -->
+            <div class="glass-card s3-matrix-wrap">
+              <div class="s3-matrix-head">
+                <span class="mono" style="font-size:13px;font-weight:740;color:var(--text-primary);letter-spacing:0.06em;">11 ENFORCED JIRA CLOUD LIMITS MONITORED</span>
+                <div class="band-legend mono">
+                  <span><i class="band-dot" style="background:var(--emerald);"></i>Healthy &lt;75%</span>
+                  <span><i class="band-dot" style="background:var(--amber);"></i>Warning 75–89%</span>
+                  <span><i class="band-dot" style="background:var(--crimson);"></i>Critical &ge;90%</span>
+                  <span><i class="band-dot" style="background:var(--violet);"></i>Incomplete (Truncated)</span>
+                </div>
+              </div>
+              <div class="limits-grid" id="s3-limits-grid">
+                <!-- Populated cleanly via inline script at init for exact 11 limits + Incomplete indicator tile -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SCENE 4: BLAST-RADIUS & CLEANUP PACK ==================== -->
+        <section class="scene" id="scene-3" aria-label="Scene 4: Blast-Radius Mapper and Cleanup Pack">
+          <div class="scene-header">
+            <div>
+              <div class="scene-kicker mono">CHAPTER 04 // BLAST-RADIUS MAPPER &amp; CLEANUP PACK</div>
+              <h1 class="scene-title">Inspect Dependencies. <span class="accent-emerald">Clean Safely. Export Formula-Safe.</span></h1>
+            </div>
+            <div class="scene-meta">
+              Trace every reference before deleting fields, isolate zero-reference candidates, and triage 500 MB bloated work items.
+            </div>
+          </div>
+
+          <div class="s4-layout">
+            <!-- Left: Animated Blast-Radius Canvas Graph Overlay -->
+            <div class="s4-graph-panel">
+              <div class="s4-graph-head">
+                <div>
+                  <div class="mono" style="font-size:11.5px;color:var(--text-muted);letter-spacing:0.08em;">BLAST-RADIUS DEPENDENCY GRAPH</div>
+                  <div id="s4-entity-title" style="font-size:18px;font-weight:740;color:var(--amber-bright);margin-top:2px;">cf_10412 · "Legacy Release Train" (16 Active References)</div>
+                </div>
+                <div class="s4-mode-tabs mono">
+                  <div class="s4-tab tab-amber-active" id="s4-tab-impact">HIGH BLAST RADIUS</div>
+                  <div class="s4-tab" id="s4-tab-zero">ZERO-REFERENCE SAFE</div>
+                </div>
+              </div>
+
+              <!-- Canvas renders the radial dependency graph in x:50..940, y:245..585 -->
+
+              <div class="s4-graph-footer mono">
+                <div class="ref-pill-card">
+                  <span class="ref-label">Workflows</span>
+                  <span class="ref-val" id="s4-cnt-wf" style="color:var(--amber-bright);">3</span>
+                </div>
+                <div class="ref-pill-card">
+                  <span class="ref-label">Screens</span>
+                  <span class="ref-val" id="s4-cnt-scr" style="color:var(--cyan-bright);">4</span>
+                </div>
+                <div class="ref-pill-card">
+                  <span class="ref-label">Saved JQL Filters</span>
+                  <span class="ref-val" id="s4-cnt-flt" style="color:var(--amber-bright);">7</span>
+                </div>
+                <div class="ref-pill-card">
+                  <span class="ref-label">Agile Boards</span>
+                  <span class="ref-val" id="s4-cnt-brd" style="color:var(--cyan-bright);">2</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: 500 MB Bloat Watchlist + OWASP Cleanup Pack Export -->
+            <div class="s4-right-col">
+              <div class="glass-card s4-bloat-card">
+                <div>
+                  <div class="card-kicker">
+                    <span class="card-title-sm">500 MB Bloat Watchlist</span>
+                    <span class="pill pill-crimson mono">HTTP 413 RISK</span>
+                  </div>
+                  <div class="bloat-rows mono">
+                    <div class="bloat-row hot">
+                      <div class="bloat-top">
+                        <span style="color:var(--text-primary);font-weight:700;">Work Item #88412</span>
+                        <span style="color:var(--crimson-bright);font-weight:760;">468 MB (93.6%)</span>
+                      </div>
+                      <div class="bar-track" style="height:6px;margin-bottom:5px;">
+                        <div class="bar-fill" style="width:93.6%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+                      </div>
+                      <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;">
+                        <span>14,820 comments · Bot loop detected</span>
+                        <span style="color:var(--crimson-bright);">ARCHIVE / SPLIT</span>
+                      </div>
+                    </div>
+
+                    <div class="bloat-row">
+                      <div class="bloat-top">
+                        <span style="color:var(--text-primary);font-weight:700;">Work Item #62109</span>
+                        <span style="color:var(--amber-bright);font-weight:760;">412 MB (82.4%)</span>
+                      </div>
+                      <div class="bar-track" style="height:6px;margin-bottom:5px;">
+                        <div class="bar-fill" style="width:82.4%;background:linear-gradient(90deg,#10b981,#f59e0b);"></div>
+                      </div>
+                      <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;">
+                        <span>11,340 comments · Large JSON logs</span>
+                        <span style="color:var(--amber-bright);">WATCHLIST</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card s4-export-card">
+                <div class="card-kicker" style="margin-bottom:6px;">
+                  <span class="card-title-sm">Admin Cleanup Pack Export</span>
+                  <span class="pill pill-emerald mono">OWASP SAFE</span>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);line-height:1.4;">
+                  RFC-4180 CSV &amp; structured JSON generated inside Jira with automatic spreadsheet formula-injection neutralization.
+                </div>
+                <div class="owasp-demo mono">
+                  <span style="color:var(--text-muted);">Neutralizer: </span>
+                  <span class="owasp-bad">=HYPERLINK("http://...")</span>
+                  <span style="color:var(--text-muted);"> &rarr; </span>
+                  <span class="owasp-good">'=HYPERLINK("http://...")</span>
+                </div>
+                <div class="export-formats mono">
+                  <div class="fmt-badge">CSV · RFC-4180 + OWASP</div>
+                  <div class="fmt-badge">JSON · Full Audit Pack</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SCENE 5: MARKET & REVENUE ENGINE ==================== -->
+        <section class="scene" id="scene-4" aria-label="Scene 5: Market and Revenue Engine">
+          <div class="scene-header">
+            <div>
+              <div class="scene-kicker mono">CHAPTER 05 // MARKET &amp; REVENUE ENGINE</div>
+              <h1 class="scene-title">Enterprise Cloud Scale. <span class="accent-emerald">Native Atlassian Revenue.</span></h1>
+            </div>
+            <div class="scene-meta">
+              High-margin Forge architecture monetized natively through Paid via Atlassian graduated Cloud licensing.
+            </div>
+          </div>
+
+          <div class="s5-layout">
+            <div class="s5-kpi-strip">
+              <div class="glass-card kpi-card">
+                <div>
+                  <div class="kpi-label mono">Addressable Ecosystem</div>
+                  <div class="kpi-val" style="color:var(--cyan-bright);">300,000+</div>
+                  <div class="kpi-sub">Atlassian Cloud customers scaling &amp; migrating Jira</div>
+                </div>
+                <span class="pill pill-cyan mono">MARKET</span>
+              </div>
+
+              <div class="glass-card kpi-card">
+                <div>
+                  <div class="kpi-label mono">Billing &amp; Distribution</div>
+                  <div class="kpi-val" style="color:var(--emerald-bright);">Paid via Atlassian</div>
+                  <div class="kpi-sub">Graduated Cloud user-tier licensing enabled natively</div>
+                </div>
+                <span class="pill pill-emerald mono">MARKETPLACE</span>
+              </div>
+
+              <div class="glass-card kpi-card">
+                <div>
+                  <div class="kpi-label mono">Unit Economics</div>
+                  <div class="kpi-val" style="color:var(--text-primary);">~95%+ Gross Margin</div>
+                  <div class="kpi-sub">Zero external infra COGS · Pure Atlassian Forge runtime</div>
+                </div>
+                <span class="pill pill-amber mono">PURE FORGE</span>
+              </div>
+            </div>
+
+            <div class="s5-main-grid">
+              <!-- Left: Canvas ARR Growth Curve -->
+              <div class="s5-chart-panel">
+                <div class="s5-chart-head">
+                  <div>
+                    <div class="mono" style="font-size:11.5px;color:var(--text-muted);letter-spacing:0.09em;">ENTERPRISE ARR GROWTH PROJECTION</div>
+                    <div style="font-size:16px;font-weight:680;color:var(--text-secondary);margin-top:2px;">40 &rarr; 150 &rarr; 500 Enterprise Jira Cloud Sites</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="mono" style="font-size:11px;color:var(--text-muted);letter-spacing:0.08em;">PROJECTED RUN-RATE</div>
+                    <div class="s5-arr-counter mono" id="s5-arr-counter">$1.8M+ ARR</div>
+                  </div>
+                </div>
+                <!-- Canvas draws animated spline + 3 illuminated milestone pillars in x:50..1010, y:365..670 -->
+              </div>
+
+              <!-- Right: Strategic Moat & Closing Lockup -->
+              <div class="glass-card-strong s5-moat-card">
+                <div>
+                  <div class="mono" style="font-size:11.5px;font-weight:740;color:var(--emerald-bright);letter-spacing:0.1em;">WHY LIMIT GUARD WINS</div>
+                  <div class="moat-list">
+                    <div class="moat-item">
+                      <div class="moat-check">1</div>
+                      <div>
+                        <div class="moat-item-title">Zero-Friction Enterprise Security Review</div>
+                        <div class="moat-item-desc">Runs on Atlassian + read-only scopes + zero egress eliminates months of vendor infosec friction.</div>
+                      </div>
+                    </div>
+                    <div class="moat-item">
+                      <div class="moat-check">2</div>
+                      <div>
+                        <div class="moat-item-title">Mission-Critical Migration &amp; Ops Hook</div>
+                        <div class="moat-item-desc">Mandatory before Server/DC-to-Cloud consolidations and indispensable as a nightly guardrail afterwards.</div>
+                      </div>
+                    </div>
+                    <div class="moat-item">
+                      <div class="moat-check">3</div>
+                      <div>
+                        <div class="moat-item-title">Zero-Server Scaling Economics</div>
+                        <div class="moat-item-desc">Runs on Atlassian Forge compute &amp; Forge SQL — scales from 40 to 500+ enterprise sites with near-zero ops overhead.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="s5-lockup">
+                  <div>
+                    <div style="font-size:16px;font-weight:760;color:var(--text-primary);">Limit Guard for Jira Cloud</div>
+                    <div class="mono" style="font-size:11px;color:var(--text-muted);margin-top:2px;">THE PERIPETY COMPANY · PERSEUS INITIATIVE</div>
+                  </div>
+                  <span class="pill pill-emerald mono">READY TO DEPLOY</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- LOWER-THIRD AUDIENCE CAPTION DOCK -->
+      <div class="caption-dock" id="caption-dock" aria-live="polite">
+        <div class="caption-row" id="cap-row-layman">
+          <span class="cap-badge cap-badge-layman mono">Layman</span>
+          <span class="cap-text-layman" id="cap-text-layman">Growing a Jira site without limit visibility is like loading a cargo ship with unseen compartments — everything sails smoothly until the hull cracks mid-voyage.</span>
+        </div>
+        <div class="caption-row" id="cap-row-tech">
+          <span class="cap-badge cap-badge-tech mono">Technical</span>
+          <span class="cap-text-tech mono" id="cap-text-tech">Jira Cloud enforces hard configuration guardrails: 700 fields/space, 20,000 field options, and a 500 MB work-item cap (HTTP 413).</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE CINEMA PLAYER BAR -->
+      <footer class="player-bar" role="region" aria-label="Explainer playback controls">
+        <div class="ctrl-group">
+          <button class="ctrl-btn primary" id="btn-play" title="Play / Pause (Space)" aria-label="Play or Pause">
+            <svg id="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            <span id="lbl-play">Pause</span>
+          </button>
+          <button class="ctrl-btn" id="btn-restart" title="Restart (R)" aria-label="Restart">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="ctrl-btn" id="btn-prev" title="Previous Scene (Left Arrow)" aria-label="Previous Scene">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button class="ctrl-btn" id="btn-next" title="Next Scene (Right Arrow)" aria-label="Next Scene">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+          </button>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="scrubber" id="scrubber" role="slider" aria-label="Timeline scrubber" aria-valuemin="0" aria-valuemax="72" aria-valuenow="0">
+            <div class="scrubber-rail" id="scrubber-rail">
+              <div class="scrubber-fill" id="scrubber-fill"></div>
+              <div class="chapter-tick" style="left:0%;"></div>
+              <div class="chapter-tick" style="left:19.44%;"></div>
+              <div class="chapter-tick" style="left:37.5%;"></div>
+              <div class="chapter-tick" style="left:59.72%;"></div>
+              <div class="chapter-tick" style="left:80.56%;"></div>
+              <div class="scrubber-knob" id="scrubber-knob"></div>
+            </div>
+          </div>
+          <div class="chapter-labels" id="chapter-labels">
+            <button class="chapter-btn-mini current" data-scene="0">01 Silent Cliff</button>
+            <button class="chapter-btn-mini" data-scene="1">02 Meet Limit Guard</button>
+            <button class="chapter-btn-mini" data-scene="2">03 4-Stage Pipeline</button>
+            <button class="chapter-btn-mini" data-scene="3">04 Blast-Radius &amp; Export</button>
+            <button class="chapter-btn-mini" data-scene="4">05 Market &amp; ARR</button>
+          </div>
+        </div>
+
+        <div class="timecode mono" id="timecode">00:00 / 01:12</div>
+
+        <div class="ctrl-group">
+          <button class="ctrl-btn mono" id="btn-speed" title="Playback Speed">1x</button>
+
+          <div class="seg-control" role="group" aria-label="Audience caption mode">
+            <button class="seg-btn active" data-capmode="both">Both</button>
+            <button class="seg-btn" data-capmode="layman">Layman</button>
+            <button class="seg-btn" data-capmode="tech">Technical</button>
+          </div>
+
+          <button class="ctrl-btn" id="btn-audio" title="Toggle Subtle Synth SFX (M)" aria-label="Toggle Sound Effects">
+            <svg id="icon-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <svg id="icon-sound" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span class="mono" style="font-size:11px;">SFX</span>
+          </button>
+
+          <button class="ctrl-btn" id="btn-fs" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== TIMELINE & SCENE DEFINITIONS ====================
+      const TOTAL_DURATION = 72.0;
+      const SCENES = [
+        {
+          id: 0,
+          num: '01 / 05',
+          title: 'The Silent Jira Cliff',
+          start: 0,
+          end: 14,
+          beats: [
+            {
+              at: 0,
+              layman: 'Growing a Jira site without limit visibility is like loading a cargo ship with unseen compartments — everything sails smoothly until the hull cracks mid-voyage.',
+              tech: 'Jira Cloud enforces hard guardrails: 700 fields/space, 20,000 field options/field, and a 500 MB work-item cap (HTTP 413).'
+            },
+            {
+              at: 7.2,
+              layman: 'One silent threshold breach freezes active workflows, stalls Cloud migrations, and forces risky weekend cleanup.',
+              tech: 'Without proactive telemetry, admins discover breached caps only when workflow updates, APIs, or JCMA migrations fail.'
+            }
+          ]
+        },
+        {
+          id: 1,
+          num: '02 / 05',
+          title: 'Meet Limit Guard',
+          start: 14,
+          end: 27,
+          beats: [
+            {
+              at: 14,
+              layman: 'Meet Limit Guard — an early-warning radar and safe cleanup map running natively inside your Jira Global Admin console.',
+              tech: '100% Pure Forge (nodejs22.x, @forge/react UI Kit jira:adminPage, render: native) with zero Connect modules and zero external egress.'
+            },
+            {
+              at: 20.5,
+              layman: 'It can only read, never alter your tickets — and zero company data ever leaves your Atlassian Cloud tenant.',
+              tech: 'Zero write:* or manage:* OAuth scopes, ADMINISTER enforced via asUser() in defineAdmin, tenant-isolated Forge SQL, zero-PII logs.'
+            }
+          ]
+        },
+        {
+          id: 2,
+          num: '03 / 05',
+          title: 'Under the Hood',
+          start: 27,
+          end: 43,
+          beats: [
+            {
+              at: 27,
+              layman: 'Even massive enterprise Jira sites scan smoothly — work is split into four paced background stages that never time out.',
+              tech: '4-stage @forge/events consumer (DISCOVER -> GLOBAL_CONFIG -> SPACE_BATCH -> DEPENDENCIES), 600s timeout, Retry-After deferral, 90-day Forge SQL retention.'
+            },
+            {
+              at: 35,
+              layman: 'All 11 enforced Jira limits are scored automatically into Healthy, Warning, Critical, or Incomplete bands.',
+              tech: 'Monitors all 11 guardrails (<75% Healthy, 75-89% Warning, >=90% Critical); truncated pagination flags INCOMPLETE — never falsely Healthy.'
+            }
+          ]
+        },
+        {
+          id: 3,
+          num: '04 / 05',
+          title: 'Blast-Radius & Cleanup Pack',
+          start: 43,
+          end: 58,
+          beats: [
+            {
+              at: 43,
+              layman: 'Before deleting a single custom field, light up every workflow, screen, filter, and board it touches — then isolate zero-reference safe wins.',
+              tech: 'dependencyMapper maps fields, statuses, and components across workflows, screens, saved JQL filters, and Agile boards to surface 0-ref candidates.'
+            },
+            {
+              at: 50.5,
+              layman: 'Spot 500 MB bloated tickets before API crashes hit and export a ready-to-execute cleanup pack for your admin team.',
+              tech: 'Bloat Watchlist ranks heavy work items by comment count & KB size; exports OWASP formula-safe RFC-4180 CSV & JSON Admin Cleanup Packs.'
+            }
+          ]
+        },
+        {
+          id: 4,
+          num: '05 / 05',
+          title: 'Market & Revenue Engine',
+          start: 58,
+          end: 72,
+          beats: [
+            {
+              at: 58,
+              layman: 'Over 300,000 organizations run on Atlassian — and every scaling Jira Cloud instance eventually confronts configuration sprawl.',
+              tech: 'Native Atlassian Marketplace distribution with Paid via Atlassian graduated Cloud licensing (licensing.enabled: true) and Runs on Atlassian trust.'
+            },
+            {
+              at: 65,
+              layman: 'Scaling from 40 to 500 enterprise sites builds a durable, high-margin ARR engine from $140k to $1.8M+ with near-zero cloud overhead.',
+              tech: 'ARR milestones: 40 sites ($140k) -> 150 sites ($540k) -> 500 enterprise sites ($1.8M+ ARR) powered by zero-server Pure Forge economics.'
+            }
+          ]
+        }
+      ];
+
+      // All 11 exact enforced Jira Cloud guardrails from src/domain/limits.ts + README.md
+      const ELEVEN_LIMITS = [
+        { name: 'Fields / space', current: 644, max: 700, unit: 'fields', scope: 'SPACE', sev: 'critical' },
+        { name: 'Work types / space', current: 118, max: 150, unit: 'types', scope: 'SPACE', sev: 'warning' },
+        { name: 'Field options / field', current: 18640, max: 20000, unit: 'opts', scope: 'GLOBAL', sev: 'critical' },
+        { name: 'Security levels / space', current: 19, max: 50, unit: 'levels', scope: 'SPACE', sev: 'healthy' },
+        { name: 'Permission grants / perm', current: 41, max: 50, unit: 'grants', scope: 'SCHEME', sev: 'warning' },
+        { name: 'Active releases / space', current: 9420, max: 15000, unit: 'vers', scope: 'SPACE', sev: 'healthy' },
+        { name: 'Workflows / scheme', current: 123, max: 150, unit: 'wfs', scope: 'SCHEME', sev: 'warning' },
+        { name: 'Statuses / workflow', current: 94, max: 200, unit: 'stats', scope: 'GLOBAL', sev: 'healthy' },
+        { name: 'Components / space', current: 4120, max: 10000, unit: 'comps', scope: 'SPACE', sev: 'healthy' },
+        { name: 'Priorities / space', current: 54, max: 100, unit: 'prios', scope: 'SPACE', sev: 'healthy' },
+        { name: 'Work-item payload cap', current: 468, max: 500, unit: 'MB', scope: 'WORK ITEM', sev: 'critical' },
+        { name: 'Truncated pagination guard', current: 0, max: 0, unit: 'TRUNC', scope: 'SAFETY', sev: 'incomplete' }
+      ];
+
+      // ==================== DOM REFERENCES ====================
+      const stageEl = document.getElementById('stage');
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const sceneEls = SCENES.map(function (s) { return document.getElementById('scene-' + s.id); });
+      const hudChapterNum = document.getElementById('hud-chapter-num');
+      const hudChapterName = document.getElementById('hud-chapter-name');
+      const captionDock = document.getElementById('caption-dock');
+      const capRowLayman = document.getElementById('cap-row-layman');
+      const capRowTech = document.getElementById('cap-row-tech');
+      const capTextLayman = document.getElementById('cap-text-layman');
+      const capTextTech = document.getElementById('cap-text-tech');
+
+      const btnPlay = document.getElementById('btn-play');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const lblPlay = document.getElementById('lbl-play');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnAudio = document.getElementById('btn-audio');
+      const iconMuted = document.getElementById('icon-muted');
+      const iconSound = document.getElementById('icon-sound');
+      const btnFs = document.getElementById('btn-fs');
+      const scrubber = document.getElementById('scrubber');
+      const scrubberRail = document.getElementById('scrubber-rail');
+      const scrubberFill = document.getElementById('scrubber-fill');
+      const scrubberKnob = document.getElementById('scrubber-knob');
+      const timecodeEl = document.getElementById('timecode');
+      const chapterBtns = Array.prototype.slice.call(document.querySelectorAll('.chapter-btn-mini'));
+      const capModeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-capmode]'));
+
+      // Scene-specific DOM references
+      const s1HullStatus = document.getElementById('s1-hull-status');
+      const s1B4Val = document.getElementById('s1-b4-val');
+      const s1B5Val = document.getElementById('s1-b5-val');
+      const s1VoyageVal = document.getElementById('s1-voyage-val');
+      const s1G1Card = document.getElementById('s1-g1-card');
+      const s1G2Card = document.getElementById('s1-g2-card');
+      const s1G3Card = document.getElementById('s1-g3-card');
+      const s1G1Num = document.getElementById('s1-g1-num');
+      const s1G2Num = document.getElementById('s1-g2-num');
+      const s1G3Num = document.getElementById('s1-g3-num');
+      const s1G1Bar = document.getElementById('s1-g1-bar');
+      const s1G2Bar = document.getElementById('s1-g2-bar');
+      const s1G3Bar = document.getElementById('s1-g3-bar');
+      const s1CrashBanner = document.getElementById('s1-crash-banner');
+
+      const s2Pillars = [
+        document.getElementById('s2-p1'),
+        document.getElementById('s2-p2'),
+        document.getElementById('s2-p3')
+      ];
+
+      const s3PipeTelemetry = document.getElementById('s3-pipe-telemetry');
+      const pipeStages = [0, 1, 2, 3].map(function (i) { return document.getElementById('pipe-stage-' + i); });
+      const s3LimitsGrid = document.getElementById('s3-limits-grid');
+
+      const s4EntityTitle = document.getElementById('s4-entity-title');
+      const s4TabImpact = document.getElementById('s4-tab-impact');
+      const s4TabZero = document.getElementById('s4-tab-zero');
+      const s4CntWf = document.getElementById('s4-cnt-wf');
+      const s4CntScr = document.getElementById('s4-cnt-scr');
+      const s4CntFlt = document.getElementById('s4-cnt-flt');
+      const s4CntBrd = document.getElementById('s4-cnt-brd');
+
+      const s5ArrCounter = document.getElementById('s5-arr-counter');
+
+      // ==================== BUILD SCENE 3 LIMIT TILES ====================
+      const limitBarEls = [];
+      const limitPctEls = [];
+      ELEVEN_LIMITS.forEach(function (lim) {
+        const tile = document.createElement('div');
+        tile.className = 'limit-tile sev-' + lim.sev;
+
+        const colorMap = {
+          critical: '#f87171',
+          warning: '#fbbf24',
+          healthy: '#34d399',
+          incomplete: '#a78bfa'
+        };
+        const barColorMap = {
+          critical: 'linear-gradient(90deg,#f59e0b,#ef4444)',
+          warning: 'linear-gradient(90deg,#10b981,#f59e0b)',
+          healthy: 'linear-gradient(90deg,#10b981,#34d399)',
+          incomplete: 'repeating-linear-gradient(45deg,#a78bfa,#a78bfa 5px,#4c3880 5px,#4c3880 10px)'
+        };
+        const pct = lim.sev === 'incomplete' ? 100 : Math.round((lim.current / lim.max) * 100);
+        const pctLabel = lim.sev === 'incomplete' ? 'INCOMPLETE' : pct + '%';
+        const footRight = lim.sev === 'incomplete'
+          ? 'Truncated Page'
+          : lim.current.toLocaleString() + ' / ' + lim.max.toLocaleString() + ' ' + lim.unit;
+
+        tile.innerHTML =
+          '<div class="lt-top">' +
+            '<span class="lt-name">' + lim.name + '</span>' +
+            '<span class="lt-pct mono" style="color:' + colorMap[lim.sev] + ';">' + pctLabel + '</span>' +
+          '</div>' +
+          '<div class="lt-bar"><div class="lt-bar-fill" style="width:' + pct + '%;background:' + barColorMap[lim.sev] + ';"></div></div>' +
+          '<div class="lt-foot mono"><span>' + lim.scope + '</span><span>' + footRight + '</span></div>';
+
+        s3LimitsGrid.appendChild(tile);
+        limitBarEls.push({ el: tile.querySelector('.lt-bar-fill'), target: pct, sev: lim.sev });
+        limitPctEls.push({ el: tile.querySelector('.lt-pct'), target: pct, sev: lim.sev });
+      });
+
+      // ==================== PLAYER STATE ====================
+      let currentTime = 0;
+      let isPlaying = true;
+      const SPEEDS = [1, 1.25, 1.5];
+      let speedIdx = 0;
+      let captionMode = 'both';
+      let activeSceneIdx = -1;
+      let lastBeatKey = '';
+      let isScrubbing = false;
+      let lastRafTime = null;
+      let dpr = 1;
+
+      // Ambient telemetry particles
+      const PARTICLES = [];
+      for (let i = 0; i < 46; i++) {
+        PARTICLES.push({
+          x: (i * 197.3) % 1600,
+          y: (i * 113.7) % 900,
+          vx: ((i % 5) - 2) * 5.5 + 4,
+          vy: ((i % 3) - 1) * 3.2 - 1.5,
+          r: 1.2 + (i % 3) * 0.7,
+          color: i % 3 === 0 ? 'rgba(16,185,129,0.28)' : 'rgba(56,189,248,0.24)'
+        });
+      }
+
+      // ==================== OPTIONAL WEB AUDIO SYNTH SFX ====================
+      let audioEnabled = false;
+      let audioCtx = null;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playSynth(type) {
+        if (!audioEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, now);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'scene') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'alert') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(145, now + 0.22);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.05, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'chime') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.04, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        }
+      }
+
+      // ==================== RESPONSIVE 16:9 STAGE SCALING + HIDPI CANVAS ====================
+      function resizeStage() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scale = Math.min(vw / 1600, vh / 900);
+        stageEl.style.transform = 'scale(' + scale.toFixed(5) + ')';
+
+        dpr = Math.min((window.devicePixelRatio || 1) * Math.max(1, scale), 2.5);
+        const targetW = Math.round(1600 * dpr);
+        const targetH = Math.round(900 * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        renderFrame(currentTime);
+      }
+
+      // ==================== HELPERS ====================
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * clamp(t, 0, 1);
+      }
+
+      function easeOutCubic(t) {
+        const c = clamp(t, 0, 1);
+        return 1 - Math.pow(1 - c, 3);
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+      }
+
+      function getSceneForTime(t) {
+        for (let i = 0; i < SCENES.length; i++) {
+          if (t < SCENES[i].end || i === SCENES.length - 1) return SCENES[i];
+        }
+        return SCENES[0];
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      // ==================== CANVAS RENDERERS PER SCENE ====================
+      function drawAmbientBackground(t) {
+        ctx.fillStyle = '#070b11';
+        ctx.fillRect(0, 0, 1600, 900);
+
+        // Top emerald + bottom-right cyan atmospheric glow
+        const g1 = ctx.createRadialGradient(800, -40, 20, 800, 120, 820);
+        g1.addColorStop(0, 'rgba(16, 185, 129, 0.11)');
+        g1.addColorStop(1, 'rgba(7, 11, 17, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, 1600, 900);
+
+        const g2 = ctx.createRadialGradient(1320, 760, 10, 1320, 760, 620);
+        g2.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+        g2.addColorStop(1, 'rgba(7, 11, 17, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, 1600, 900);
+
+        // Crisp tactical grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.022)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x <= 1600; x += 40) {
+          ctx.moveTo(x + 0.5, 0);
+          ctx.lineTo(x + 0.5, 900);
+        }
+        for (let y = 0; y <= 900; y += 40) {
+          ctx.moveTo(0, y + 0.5);
+          ctx.lineTo(1600, y + 0.5);
+        }
+        ctx.stroke();
+
+        // Drifting telemetry motes
+        for (let i = 0; i < PARTICLES.length; i++) {
+          const p = PARTICLES[i];
+          const px = ((p.x + p.vx * t) % 1600 + 1600) % 1600;
+          const py = ((p.y + p.vy * t) % 900 + 900) % 900;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // SCENE 1 CANVAS: Cargo Ship Cutaway + Unseen Compartments Overloading & Hull Crack
+      function drawScene1Canvas(localT) {
+        // Ship sits cleanly inside left panel: x 60..790, y 250..565
+        const prog = clamp(localT / 11.5, 0, 1);
+        const breach = clamp((localT - 7.0) / 2.2, 0, 1);
+        const bob = Math.sin(localT * 1.9) * 3.5;
+
+        ctx.save();
+        ctx.translate(0, bob);
+
+        // Animated ocean waterline behind/under hull
+        const waterY = 515;
+        ctx.beginPath();
+        ctx.moveTo(64, waterY);
+        for (let x = 64; x <= 790; x += 14) {
+          const wy = waterY + Math.sin(x * 0.022 + localT * 2.6) * 5.5 + Math.cos(x * 0.041 - localT * 1.8) * 2.5;
+          ctx.lineTo(x, wy);
+        }
+        ctx.lineTo(790, 575);
+        ctx.lineTo(64, 575);
+        ctx.closePath();
+        const wg = ctx.createLinearGradient(0, waterY - 8, 0, 580);
+        wg.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
+        wg.addColorStop(1, 'rgba(7, 11, 17, 0.02)');
+        ctx.fillStyle = wg;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let x = 64; x <= 790; x += 14) {
+          const wy = waterY + Math.sin(x * 0.022 + localT * 2.6) * 5.5 + Math.cos(x * 0.041 - localT * 1.8) * 2.5;
+          if (x === 64) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Bridge / superstructure on stern (left side of vessel)
+        ctx.fillStyle = 'rgba(19, 28, 44, 0.94)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.6;
+        drawRoundedRect(ctx, 130, 290, 96, 86, 6);
+        ctx.fill();
+        ctx.stroke();
+        // Bridge radar mast
+        ctx.beginPath();
+        ctx.moveTo(176, 290);
+        ctx.lineTo(176, 256);
+        ctx.moveTo(156, 268);
+        ctx.lineTo(196, 268);
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+        ctx.stroke();
+        // Bridge windows
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.fillRect(144, 306, 68, 12);
+
+        // Main Cargo Vessel Hull Cutaway Outline
+        ctx.beginPath();
+        ctx.moveTo(106, 376);
+        ctx.lineTo(748, 376);
+        ctx.lineTo(700, 524);
+        ctx.lineTo(132, 524);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(11, 17, 28, 0.94)';
+        ctx.fill();
+        ctx.strokeStyle = breach > 0.25 ? 'rgba(239, 68, 68, 0.85)' : 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // 6 Unseen Internal Cargo Compartments
+        const compStartX = 148;
+        const compW = 82;
+        const compGap = 9;
+        const compTop = 392;
+        const compH = 114;
+        const baseLoads = [0.54, 0.68, 0.77, 0.85, 0.91, 0.62];
+        const endLoads = [0.58, 0.76, 0.86, 0.96, 1.00, 0.72];
+        const compTags = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'];
+
+        for (let i = 0; i < 6; i++) {
+          const cx = compStartX + i * (compW + compGap);
+          const load = lerp(baseLoads[i], endLoads[i], prog);
+          const fillH = compH * clamp(load, 0, 1);
+
+          // Bulkhead bay frame
+          ctx.fillStyle = 'rgba(7, 11, 17, 0.95)';
+          ctx.fillRect(cx, compTop, compW, compH);
+          ctx.strokeStyle = 'rgba(45, 62, 89, 0.85)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(cx, compTop, compW, compH);
+
+          // Cargo fill color by load threshold (<75 emerald, 75-89 amber, >=90 crimson)
+          let cTop = '#34d399';
+          let cBot = 'rgba(16, 185, 129, 0.35)';
+          if (load >= 0.9) {
+            cTop = '#ef4444';
+            cBot = 'rgba(239, 68, 68, 0.38)';
+          } else if (load >= 0.75) {
+            cTop = '#f59e0b';
+            cBot = 'rgba(245, 158, 11, 0.35)';
+          }
+          const fg = ctx.createLinearGradient(0, compTop + compH - fillH, 0, compTop + compH);
+          fg.addColorStop(0, cTop);
+          fg.addColorStop(1, cBot);
+          ctx.fillStyle = fg;
+          ctx.fillRect(cx + 2, compTop + compH - fillH, compW - 4, fillH - 2);
+
+          // Horizontal cargo crate striations
+          ctx.strokeStyle = 'rgba(7, 11, 17, 0.45)';
+          ctx.lineWidth = 1;
+          for (let ly = compTop + compH - 18; ly > compTop + compH - fillH + 4; ly -= 16) {
+            ctx.beginPath();
+            ctx.moveTo(cx + 3, ly);
+            ctx.lineTo(cx + compW - 3, ly);
+            ctx.stroke();
+          }
+
+          // Compartment label & live %
+          ctx.fillStyle = '#eef3f9';
+          ctx.font = '700 11.5px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(compTags[i] + ' · ' + Math.round(load * 100) + '%', cx + compW / 2, compTop + 16);
+        }
+
+        // Deck cargo containers on top (looks calm from above — "unseen compartments")
+        const deckColors = ['rgba(16,185,129,0.28)', 'rgba(56,189,248,0.26)', 'rgba(16,185,129,0.22)'];
+        for (let d = 0; d < 6; d++) {
+          const dx = 250 + d * 74;
+          ctx.fillStyle = deckColors[d % deckColors.length];
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(dx, 344, 66, 30);
+          ctx.strokeRect(dx, 344, 66, 30);
+        }
+
+        // Hull Fracture Lightning + Crimson Sonar Pulse on Breach (Compartments 4 & 5)
+        if (breach > 0.02) {
+          const fx = 556;
+          const fy = 458;
+          const pulseR = 18 + ((localT * 95) % 115);
+          const pulseAlpha = Math.max(0, 1 - pulseR / 135) * breach;
+
+          ctx.beginPath();
+          ctx.arc(fx, fy, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(239, 68, 68, ' + (pulseAlpha * 0.85).toFixed(3) + ')';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // Jagged hull fracture crack
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 113, 113, ' + (0.65 + 0.35 * Math.sin(localT * 14)).toFixed(3) + ')';
+          ctx.lineWidth = 3.2;
+          ctx.shadowColor = '#ef4444';
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.moveTo(548, 376);
+          ctx.lineTo(564, 412);
+          ctx.lineTo(546, 444);
+          ctx.lineTo(570, 478);
+          ctx.lineTo(552, 524);
+          ctx.stroke();
+          ctx.restore();
+
+          // Floating breach callout tag
+          drawRoundedRect(ctx, 476, 286, 178, 34, 8);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#fca5a5';
+          ctx.font = '700 12px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('! HULL BREACH // LIMIT HIT', 565, 307);
+        }
+
+        ctx.restore();
+      }
+
+      // SCENE 2 CANVAS: Early-Warning Radar Inside Tenant Boundary + Blocked Egress Packets
+      function drawScene2Canvas(localT) {
+        const cx = 310;
+        const cy = 422;
+        const maxR = 168;
+
+        ctx.save();
+
+        // Concentric radar rings
+        for (let r = 1; r <= 4; r++) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, (maxR / 4) * r, 0, Math.PI * 2);
+          ctx.strokeStyle = r === 4 ? 'rgba(16, 185, 129, 0.48)' : 'rgba(16, 185, 129, 0.18)';
+          ctx.lineWidth = r === 4 ? 1.8 : 1;
+          ctx.stroke();
+        }
+
+        // Crosshairs
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - maxR, cy);
+        ctx.lineTo(cx + maxR, cy);
+        ctx.moveTo(cx, cy - maxR);
+        ctx.lineTo(cx, cy + maxR);
+        ctx.stroke();
+
+        // Sweeping phosphor wedge
+        const angle = (localT * 1.45) % (Math.PI * 2);
+        const sweepSpan = 0.72;
+        for (let i = 0; i < 18; i++) {
+          const a0 = angle - (sweepSpan * i) / 18;
+          const a1 = angle - (sweepSpan * (i + 1)) / 18;
+          const alpha = (1 - i / 18) * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, maxR, a1, a0);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(16, 185, 129, ' + alpha.toFixed(3) + ')';
+          ctx.fill();
+        }
+
+        // Leading sweep beam
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * maxR, cy + Math.sin(angle) * maxR);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Radar Blips (Jira Spaces & Limits)
+        const blips = [
+          { a: 0.55, d: 0.44, color: '#34d399', label: 'CORE 42%' },
+          { a: 1.75, d: 0.72, color: '#fbbf24', label: 'OPS 81%' },
+          { a: 2.95, d: 0.56, color: '#34d399', label: 'ENG 58%' },
+          { a: 4.15, d: 0.84, color: '#f87171', label: 'FIN 93%' },
+          { a: 5.35, d: 0.62, color: '#38bdf8', label: '0-REF x18' }
+        ];
+
+        for (let b = 0; b < blips.length; b++) {
+          const bl = blips[b];
+          const bx = cx + Math.cos(bl.a) * (maxR * bl.d);
+          const by = cy + Math.sin(bl.a) * (maxR * bl.d);
+          let diff = (angle - bl.a) % (Math.PI * 2);
+          if (diff < 0) diff += Math.PI * 2;
+          const glow = diff < 1.6 ? 1 - diff / 1.6 : 0.25;
+
+          ctx.beginPath();
+          ctx.arc(bx, by, 5 + glow * 4, 0, Math.PI * 2);
+          ctx.fillStyle = bl.color;
+          ctx.globalAlpha = 0.22 * glow;
+          ctx.fill();
+
+          ctx.globalAlpha = 0.45 + 0.55 * glow;
+          ctx.beginPath();
+          ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = bl.color;
+          ctx.fill();
+
+          ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(bl.label, bx + 8, by + 4);
+          ctx.globalAlpha = 1;
+        }
+
+        // Central Forge Shield Core
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.fillStyle = '#090e17';
+        ctx.fill();
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Animated Zero-Egress Wall Line between radar & external zone
+        const wallX = 562;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.moveTo(wallX, 260);
+        ctx.lineTo(wallX, 584);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.75)';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Blocked outbound packet pings bouncing off the tenant perimeter
+        for (let p = 0; p < 3; p++) {
+          const cycle = (localT * 0.75 + p * 0.33) % 1;
+          const py = 344 + p * 78;
+          const travel = cycle < 0.55 ? cycle / 0.55 : 1 - (cycle - 0.55) / 0.45;
+          const px = lerp(500, wallX - 8, travel);
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fillStyle = cycle < 0.55 ? '#38bdf8' : '#34d399';
+          ctx.fill();
+          if (cycle > 0.50 && cycle < 0.62) {
+            ctx.beginPath();
+            ctx.arc(wallX, py, 12, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // SCENE 3 CANVAS: Animated Packets Flowing Between 4 Forge Async Stages
+      function drawScene3Canvas(localT) {
+        // Connects the 4 stage cards horizontally across their exact vertical center
+        const y = 234;
+        const segments = [
+          { x1: 404, x2: 439 },
+          { x1: 783, x2: 817 },
+          { x1: 1161, x2: 1196 }
+        ];
+
+        ctx.save();
+        for (let i = 0; i < segments.length; i++) {
+          const seg = segments[i];
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, y);
+          ctx.lineTo(seg.x2, y);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // Arrowhead
+          ctx.beginPath();
+          ctx.moveTo(seg.x2 - 7, y - 5);
+          ctx.lineTo(seg.x2, y);
+          ctx.lineTo(seg.x2 - 7, y + 5);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Traveling glowing packet
+          const pt = (localT * 1.4 - i * 0.25) % 1;
+          const normPt = pt < 0 ? pt + 1 : pt;
+          const px = lerp(seg.x1, seg.x2, normPt);
+          ctx.beginPath();
+          ctx.arc(px, y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#34d399';
+          ctx.shadowColor = '#10b981';
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+      }
+
+      // SCENE 4 CANVAS: Live Blast-Radius Dependency Graph -> Zero-Reference Safe Candidates
+      function drawScene4Canvas(localT) {
+        const isZeroMode = localT >= 7.5;
+        const transitionT = isZeroMode ? clamp((localT - 7.5) / 1.2, 0, 1) : clamp(localT / 1.2, 0, 1);
+
+        const cx = 495;
+        const cy = 419;
+
+        ctx.save();
+
+        if (!isZeroMode) {
+          // Mode A: High Blast-Radius Field lighting up 4 dependency clusters
+          const clusters = [
+            { x: 195, y: 312, label: 'WORKFLOWS (3)', color: '#f59e0b', nodes: ['Deploy Flow', 'Change Mgmt', 'Release Gate'] },
+            { x: 795, y: 312, label: 'SCREENS (4)', color: '#38bdf8', nodes: ['Create Issue', 'Edit Screen', 'Resolve View'] },
+            { x: 195, y: 526, label: 'JQL FILTERS (7)', color: '#f59e0b', nodes: ['Q4 Exec Rollup', 'Prod Triage', '+5 Filters'] },
+            { x: 795, y: 526, label: 'AGILE BOARDS (2)', color: '#38bdf8', nodes: ['Platform Kanban', 'Release Scrum'] }
+          ];
+
+          for (let i = 0; i < clusters.length; i++) {
+            const cl = clusters[i];
+            const appear = easeOutCubic(clamp((localT - i * 0.55) / 0.8, 0, 1));
+            if (appear <= 0.01) continue;
+
+            // Curved glowing spline from center entity to cluster
+            const mx = (cx + cl.x) / 2;
+            const my = (cy + cl.y) / 2 + (i < 2 ? -24 : 24);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.quadraticCurveTo(mx, my, lerp(cx, cl.x, appear), lerp(cy, cl.y, appear));
+            ctx.strokeStyle = cl.color;
+            ctx.globalAlpha = 0.55 * appear;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+
+            // Animated telemetry dot along edge
+            const pt = (localT * 0.72 + i * 0.22) % 1;
+            const qx = (1 - pt) * (1 - pt) * cx + 2 * (1 - pt) * pt * mx + pt * pt * cl.x;
+            const qy = (1 - pt) * (1 - pt) * cy + 2 * (1 - pt) * pt * my + pt * pt * cl.y;
+            ctx.globalAlpha = appear;
+            ctx.beginPath();
+            ctx.arc(qx, qy, 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = cl.color;
+            ctx.fill();
+
+            // Cluster box
+            drawRoundedRect(ctx, cl.x - 106, cl.y - 44, 212, 88, 11);
+            ctx.fillStyle = 'rgba(11, 17, 28, 0.94)';
+            ctx.fill();
+            ctx.strokeStyle = cl.color;
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            ctx.fillStyle = cl.color;
+            ctx.font = '700 11.5px ui-monospace, Menlo, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(cl.label, cl.x, cl.y - 22);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '500 12px ui-sans-serif, system-ui, sans-serif';
+            for (let n = 0; n < cl.nodes.length; n++) {
+              ctx.fillText(cl.nodes[n], cl.x, cl.y - 2 + n * 17);
+            }
+          }
+
+          // Pulsing blast-radius warning halo around center node
+          const haloR = 64 + Math.sin(localT * 4.5) * 6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 56, 0, Math.PI * 2);
+          ctx.fillStyle = '#0d1420';
+          ctx.fill();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = '700 12px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('cf_10412', cx, cy - 10);
+          ctx.fillStyle = '#eef3f9';
+          ctx.font = '700 12.5px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('16 REFS', cx, cy + 8);
+          ctx.fillStyle = '#f87171';
+          ctx.font = '700 10px ui-monospace, Menlo, monospace';
+          ctx.fillText('DO NOT DELETE', cx, cy + 25);
+        } else {
+          // Mode B: Zero-Reference Safe Cleanup Candidates Isolated!
+          const candidates = [
+            { x: 225, y: 419, id: 'cf_10891', label: 'Q2 Temp Flag', kind: 'CUSTOM FIELD' },
+            { x: 495, y: 419, id: 'status_414', label: 'Old Staging QA', kind: 'STATUS' },
+            { x: 765, y: 419, id: 'comp_902', label: 'Legacy IE11', kind: 'COMPONENT' }
+          ];
+
+          // Emerald scan sweep ring
+          const sweepR = easeOutCubic(transitionT) * 380;
+          if (transitionT < 0.98) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, sweepR, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(16, 185, 129, ' + ((1 - transitionT) * 0.7).toFixed(3) + ')';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+
+          for (let i = 0; i < candidates.length; i++) {
+            const c = candidates[i];
+            const pop = easeOutCubic(clamp((localT - 7.5 - i * 0.25) / 0.6, 0, 1));
+            const pulse = 1 + Math.sin(localT * 3.5 + i) * 0.03;
+
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.scale(pop * pulse, pop * pulse);
+
+            // Outer emerald safe halo
+            ctx.beginPath();
+            ctx.arc(0, 0, 92, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.09)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.62)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Inner card circle
+            ctx.beginPath();
+            ctx.arc(0, 0, 74, 0, Math.PI * 2);
+            ctx.fillStyle = '#090e17';
+            ctx.fill();
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#34d399';
+            ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+            ctx.fillText(c.kind, 0, -28);
+
+            ctx.fillStyle = '#eef3f9';
+            ctx.font = '700 14px ui-sans-serif, system-ui, sans-serif';
+            ctx.fillText(c.label, 0, -6);
+
+            ctx.fillStyle = '#9aa9c0';
+            ctx.font = '600 11.5px ui-monospace, Menlo, monospace';
+            ctx.fillText(c.id, 0, 14);
+
+            drawRoundedRect(ctx, -46, 26, 92, 22, 11);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+            ctx.fill();
+            ctx.fillStyle = '#34d399';
+            ctx.font = '700 10.5px ui-monospace, Menlo, monospace';
+            ctx.fillText('0 REFS · SAFE', 0, 41);
+
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // SCENE 5 CANVAS: Animated ARR Scale Spline + Milestone Pillars (40 -> 150 -> 500 Sites)
+      function drawScene5Canvas(localT) {
+        const animP = easeOutCubic(clamp(localT / 6.2, 0, 1));
+        const chartLeft = 114;
+        const chartRight = 975;
+        const chartTop = 415;
+        const chartBottom = 636;
+        const curveHeight = 204;
+
+        ctx.save();
+
+        // Horizontal subtle reference lines
+        const yTicks = [
+          { y: chartBottom, lbl: '$0' },
+          { y: chartBottom - 68, lbl: '$600k' },
+          { y: chartBottom - 136, lbl: '$1.2M' },
+          { y: chartBottom - 204, lbl: '$1.8M+' }
+        ];
+        ctx.font = '600 11px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'right';
+        for (let i = 0; i < yTicks.length; i++) {
+          ctx.beginPath();
+          ctx.moveTo(chartLeft, yTicks[i].y + 0.5);
+          ctx.lineTo(chartRight, yTicks[i].y + 0.5);
+          ctx.strokeStyle = i === 0 ? 'rgba(45, 62, 89, 0.9)' : 'rgba(29, 41, 61, 0.65)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = '#6c7c94';
+          ctx.fillText(yTicks[i].lbl, chartLeft - 12, yTicks[i].y + 4);
+        }
+
+        // Milestones: 40 sites ($140k), 150 sites ($540k), 500 sites ($1.8M+)
+        const pts = [
+          { x: 122, y: chartBottom - 4 },
+          { x: 340, y: chartBottom - 34, sites: '40 SITES', arr: '$140k ARR', sub: 'Early Traction', at: 0.28 },
+          { x: 615, y: chartBottom - 98, sites: '150 SITES', arr: '$540k ARR', sub: 'Growth Inflection', at: 0.62 },
+          { x: 905, y: chartBottom - curveHeight, sites: '500 SITES', arr: '$1.8M+ ARR', sub: 'Enterprise Scale', at: 0.96 }
+        ];
+
+        // Sample smooth curve points
+        const steps = 80;
+        const maxStep = Math.max(2, Math.floor(steps * animP));
+        const curvePts = [];
+        for (let s = 0; s <= maxStep; s++) {
+          const u = s / steps;
+          const x = lerp(pts[0].x, pts[3].x, u);
+          // Smooth exponential-like growth passing closely through milestones
+          const y = chartBottom - 4 - (curveHeight - 4) * Math.pow(u, 1.95);
+          curvePts.push({ x: x, y: y });
+        }
+
+        // Area fill under ARR curve
+        ctx.beginPath();
+        ctx.moveTo(curvePts[0].x, chartBottom);
+        for (let k = 0; k < curvePts.length; k++) {
+          ctx.lineTo(curvePts[k].x, curvePts[k].y);
+        }
+        ctx.lineTo(curvePts[curvePts.length - 1].x, chartBottom);
+        ctx.closePath();
+        const areaGrad = ctx.createLinearGradient(0, chartTop, 0, chartBottom);
+        areaGrad.addColorStop(0, 'rgba(16, 185, 129, 0.34)');
+        areaGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
+        areaGrad.addColorStop(1, 'rgba(7, 11, 17, 0.0)');
+        ctx.fillStyle = areaGrad;
+        ctx.fill();
+
+        // Glowing spline stroke
+        ctx.beginPath();
+        for (let k = 0; k < curvePts.length; k++) {
+          if (k === 0) ctx.moveTo(curvePts[k].x, curvePts[k].y);
+          else ctx.lineTo(curvePts[k].x, curvePts[k].y);
+        }
+        const lineGrad = ctx.createLinearGradient(chartLeft, 0, chartRight, 0);
+        lineGrad.addColorStop(0, '#38bdf8');
+        lineGrad.addColorStop(0.55, '#10b981');
+        lineGrad.addColorStop(1, '#34d399');
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = 'rgba(16, 185, 129, 0.6)';
+        ctx.shadowBlur = 14;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Milestone pillars & glowing callout badges
+        for (let m = 1; m < pts.length; m++) {
+          const mp = pts[m];
+          const vis = clamp((animP - (mp.at - 0.18)) / 0.18, 0, 1);
+          if (vis <= 0.01) continue;
+
+          const u = (mp.x - pts[0].x) / (pts[3].x - pts[0].x);
+          const my = chartBottom - 4 - (curveHeight - 4) * Math.pow(u, 1.95);
+
+          // Vertical light beam
+          const bg = ctx.createLinearGradient(0, my, 0, chartBottom);
+          bg.addColorStop(0, m === 3 ? 'rgba(52, 211, 153, 0.45)' : 'rgba(56, 189, 248, 0.32)');
+          bg.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
+          ctx.fillStyle = bg;
+          ctx.fillRect(mp.x - 16, my, 32, chartBottom - my);
+
+          // Node dot + beacon pulse
+          const pulseR = 11 + Math.sin(localT * 4 + m) * 3;
+          ctx.beginPath();
+          ctx.arc(mp.x, my, pulseR, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(52, 211, 153, ' + (0.24 * vis).toFixed(3) + ')';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(mp.x, my, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = m === 3 ? '#34d399' : '#38bdf8';
+          ctx.fill();
+          ctx.strokeStyle = '#070b11';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Callout pill above node
+          ctx.globalAlpha = vis;
+          const cardW = 142;
+          const cardH = 54;
+          const cardX = mp.x - cardW / 2;
+          const cardY = my - cardH - 18;
+          drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 10);
+          ctx.fillStyle = 'rgba(11, 17, 28, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = m === 3 ? 'rgba(52, 211, 153, 0.72)' : 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = m === 3 ? '#34d399' : '#7dd3fc';
+          ctx.font = '800 15px ui-monospace, Menlo, monospace';
+          ctx.fillText(mp.arr, mp.x, cardY + 23);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 11px ui-monospace, Menlo, monospace';
+          ctx.fillText(mp.sites, mp.x, cardY + 42);
+
+          // X-axis label
+          ctx.fillStyle = '#9aa9c0';
+          ctx.font = '600 11.5px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText(mp.sub, mp.x, chartBottom + 22);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+      }
+
+      // ==================== DOM CHOREOGRAPHY PER SCENE ====================
+      function updateSceneDOM(scene, localT) {
+        if (scene.id === 0) {
+          // Scene 1: Live spiking Jira Cloud guardrail numbers
+          const p = clamp(localT / 10.5, 0, 1);
+          const fields = Math.round(lerp(628, 700, p));
+          const opts = Math.round(lerp(18400, 20000, p));
+          const mb = Math.round(lerp(462, 512, p));
+
+          s1G1Num.textContent = fields.toLocaleString() + ' / 700';
+          s1G1Bar.style.width = clamp((fields / 700) * 100, 0, 100).toFixed(1) + '%';
+          s1G1Card.classList.toggle('breached', fields >= 690);
+
+          s1G2Num.textContent = opts.toLocaleString() + ' / 20,000';
+          s1G2Bar.style.width = clamp((opts / 20000) * 100, 0, 100).toFixed(1) + '%';
+          s1G2Card.classList.toggle('breached', opts >= 19800);
+
+          s1G3Num.textContent = mb + ' MB / 500 MB';
+          s1G3Bar.style.width = clamp((mb / 500) * 100, 0, 100).toFixed(1) + '%';
+          s1G3Card.classList.toggle('breached', mb >= 500);
+
+          const isBreached = localT >= 7.0;
+          s1CrashBanner.classList.toggle('triggered', isBreached);
+          s1HullStatus.textContent = isBreached ? 'HULL BREACH // LIMIT HIT' : 'HULL STRESS: RISING';
+          s1B4Val.textContent = Math.round(lerp(85, 96, p)) + '% LOAD';
+          s1B5Val.textContent = Math.round(lerp(91, 100, p)) + '% CRITICAL';
+          s1VoyageVal.textContent = isBreached ? 'HTTP 413 Failure' : 'At Risk';
+        } else if (scene.id === 1) {
+          // Scene 2: Staggered illumination of 3 value pillars (first pillar visible immediately on entry)
+          s2Pillars[0].classList.toggle('lit', localT >= 0.0);
+          s2Pillars[1].classList.toggle('lit', localT >= 2.2);
+          s2Pillars[2].classList.toggle('lit', localT >= 4.4);
+        } else if (scene.id === 2) {
+          // Scene 3: 4-Stage Pipeline Progression + 11 Limits Fill Animation
+          const stageIdx = Math.min(3, Math.floor((localT / 11.0) * 4));
+          const stageMsgs = [
+            'STAGE 1/4 · DISCOVERING ACTIVE SPACES',
+            'STAGE 2/4 · AUDITING GLOBAL CONFIG & SCHEMES',
+            'STAGE 3/4 · SCANNING SPACE BATCHES + 500 MB BLOAT',
+            'STAGE 4/4 · MAPPING DEPENDENCY EDGES -> FORGE SQL'
+          ];
+          s3PipeTelemetry.textContent = stageMsgs[stageIdx];
+          for (let i = 0; i < 4; i++) {
+            pipeStages[i].classList.toggle('active-stage', i === stageIdx);
+            pipeStages[i].classList.toggle('done-stage', i < stageIdx);
+          }
+
+          const fillProg = easeOutCubic(clamp((localT - 0.5) / 4.2, 0.25, 1));
+          for (let j = 0; j < limitBarEls.length; j++) {
+            const item = limitBarEls[j];
+            const pctNow = item.sev === 'incomplete' ? 100 : Math.round(item.target * fillProg);
+            item.el.style.width = pctNow + '%';
+            if (item.sev !== 'incomplete') {
+              limitPctEls[j].el.textContent = pctNow + '%';
+            }
+          }
+        } else if (scene.id === 3) {
+          // Scene 4: Flip between High Blast Radius and Zero-Reference Safe Cleanup
+          const isZero = localT >= 7.5;
+          if (!isZero) {
+            s4EntityTitle.textContent = 'cf_10412 · "Legacy Release Train" (16 Active References)';
+            s4EntityTitle.style.color = '#fbbf24';
+            s4TabImpact.className = 's4-tab tab-amber-active';
+            s4TabZero.className = 's4-tab';
+            s4CntWf.textContent = '3';
+            s4CntScr.textContent = '4';
+            s4CntFlt.textContent = '7';
+            s4CntBrd.textContent = '2';
+          } else {
+            s4EntityTitle.textContent = 'Zero-Reference Filter Active — 3 Safe Cleanup Candidates Isolated';
+            s4EntityTitle.style.color = '#34d399';
+            s4TabImpact.className = 's4-tab';
+            s4TabZero.className = 's4-tab tab-emerald-active';
+            s4CntWf.textContent = '0';
+            s4CntScr.textContent = '0';
+            s4CntFlt.textContent = '0';
+            s4CntBrd.textContent = '0';
+          }
+        } else if (scene.id === 4) {
+          // Scene 5: Animated ARR Counter
+          const arrProg = easeOutCubic(clamp(localT / 6.2, 0.08, 1));
+          const arrK = Math.round(lerp(140, 1850, arrProg));
+          if (arrK >= 1800) {
+            s5ArrCounter.textContent = '$1.8M+ ARR';
+          } else if (arrK >= 1000) {
+            s5ArrCounter.textContent = '$' + (arrK / 1000).toFixed(2) + 'M ARR';
+          } else {
+            s5ArrCounter.textContent = '$' + arrK + 'k ARR';
+          }
+        }
+      }
+
+      // ==================== MASTER RENDER FUNCTION ====================
+      function renderFrame(t) {
+        const scene = getSceneForTime(t);
+        const localT = t - scene.start;
+
+        // Switch active scene cleanly
+        if (scene.id !== activeSceneIdx) {
+          activeSceneIdx = scene.id;
+          for (let i = 0; i < sceneEls.length; i++) {
+            sceneEls[i].classList.toggle('active', i === scene.id);
+          }
+          hudChapterNum.textContent = scene.num;
+          hudChapterName.textContent = scene.title;
+          for (let c = 0; c < chapterBtns.length; c++) {
+            chapterBtns[c].classList.toggle('current', c === scene.id);
+          }
+          playSynth(scene.id === 4 ? 'chime' : 'scene');
+        }
+
+        // Update timed captions
+        let activeBeat = scene.beats[0];
+        for (let b = 0; b < scene.beats.length; b++) {
+          if (t >= scene.beats[b].at) activeBeat = scene.beats[b];
+        }
+        const beatKey = scene.id + ':' + activeBeat.at;
+        if (beatKey !== lastBeatKey) {
+          lastBeatKey = beatKey;
+          capTextLayman.textContent = activeBeat.layman;
+          capTextTech.textContent = activeBeat.tech;
+          if (scene.id === 0 && activeBeat.at > 0) playSynth('alert');
+        }
+
+        // Update scrubber & timecode
+        const pct = (t / TOTAL_DURATION) * 100;
+        scrubberFill.style.width = pct.toFixed(3) + '%';
+        scrubberKnob.style.left = pct.toFixed(3) + '%';
+        scrubber.setAttribute('aria-valuenow', t.toFixed(1));
+        timecodeEl.textContent = formatTime(t) + ' / ' + formatTime(TOTAL_DURATION);
+
+        // Update DOM animations for current scene
+        updateSceneDOM(scene, localT);
+
+        // Render HiDPI 60fps Canvas
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawAmbientBackground(t);
+        if (scene.id === 0) drawScene1Canvas(localT);
+        else if (scene.id === 1) drawScene2Canvas(localT);
+        else if (scene.id === 2) drawScene3Canvas(localT);
+        else if (scene.id === 3) drawScene4Canvas(localT);
+        else if (scene.id === 4) drawScene5Canvas(localT);
+      }
+
+      // ==================== ANIMATION LOOP ====================
+      function tick(now) {
+        if (lastRafTime === null) lastRafTime = now;
+        const dt = Math.min(0.1, (now - lastRafTime) / 1000);
+        lastRafTime = now;
+
+        if (isPlaying && !isScrubbing) {
+          currentTime += dt * SPEEDS[speedIdx];
+          if (currentTime >= TOTAL_DURATION) {
+            currentTime = currentTime % TOTAL_DURATION;
+          }
+        }
+        renderFrame(currentTime);
+        window.requestAnimationFrame(tick);
+      }
+
+      // ==================== CONTROLS & INTERACTION ====================
+      function updatePlayButtonUI() {
+        iconPlay.style.display = isPlaying ? 'none' : 'block';
+        iconPause.style.display = isPlaying ? 'block' : 'none';
+        lblPlay.textContent = isPlaying ? 'Pause' : 'Play';
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        updatePlayButtonUI();
+      }
+
+      function seekTo(sec) {
+        currentTime = clamp(sec, 0, TOTAL_DURATION - 0.01);
+        renderFrame(currentTime);
+      }
+
+      function jumpScene(delta) {
+        const cur = getSceneForTime(currentTime).id;
+        const nextIdx = (cur + delta + SCENES.length) % SCENES.length;
+        seekTo(SCENES[nextIdx].start + 0.01);
+      }
+
+      function setCaptionMode(mode) {
+        captionMode = mode;
+        for (let i = 0; i < capModeBtns.length; i++) {
+          capModeBtns[i].classList.toggle('active', capModeBtns[i].getAttribute('data-capmode') === mode);
+        }
+        capRowLayman.classList.toggle('hidden', mode === 'tech');
+        capRowTech.classList.toggle('hidden', mode === 'layman');
+        captionDock.classList.toggle('mode-single', mode !== 'both');
+      }
+
+      function toggleAudio() {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) {
+          initAudio();
+          playSynth('chime');
+        }
+        iconMuted.style.display = audioEnabled ? 'none' : 'block';
+        iconSound.style.display = audioEnabled ? 'block' : 'none';
+        btnAudio.classList.toggle('active-toggle', audioEnabled);
+      }
+
+      function toggleFullscreen() {
+        const root = document.documentElement;
+        if (!document.fullscreenElement) {
+          if (root.requestFullscreen) {
+            root.requestFullscreen().catch(function () {});
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      btnPlay.addEventListener('click', togglePlay);
+      btnRestart.addEventListener('click', function () {
+        seekTo(0);
+        if (!isPlaying) togglePlay();
+      });
+      btnPrev.addEventListener('click', function () { jumpScene(-1); });
+      btnNext.addEventListener('click', function () { jumpScene(1); });
+
+      btnSpeed.addEventListener('click', function () {
+        speedIdx = (speedIdx + 1) % SPEEDS.length;
+        btnSpeed.textContent = SPEEDS[speedIdx] + 'x';
+      });
+
+      btnAudio.addEventListener('click', toggleAudio);
+      btnFs.addEventListener('click', toggleFullscreen);
+
+      chapterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const idx = parseInt(btn.getAttribute('data-scene'), 10);
+          if (!isNaN(idx) && SCENES[idx]) {
+            seekTo(SCENES[idx].start + 0.01);
+          }
+        });
+      });
+
+      capModeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setCaptionMode(btn.getAttribute('data-capmode'));
+        });
+      });
+
+      // Timeline scrubber drag & click
+      function scrubFromEvent(e) {
+        const rect = scrubberRail.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const frac = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+        seekTo(frac * TOTAL_DURATION);
+      }
+
+      scrubber.addEventListener('pointerdown', function (e) {
+        isScrubbing = true;
+        if (scrubber.setPointerCapture) scrubber.setPointerCapture(e.pointerId);
+        scrubFromEvent(e);
+      });
+
+      scrubber.addEventListener('pointermove', function (e) {
+        if (!isScrubbing) return;
+        scrubFromEvent(e);
+      });
+
+      scrubber.addEventListener('pointerup', function (e) {
+        if (!isScrubbing) return;
+        isScrubbing = false;
+        if (scrubber.releasePointerCapture) {
+          try { scrubber.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      scrubber.addEventListener('pointercancel', function () {
+        isScrubbing = false;
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          jumpScene(1);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          jumpScene(-1);
+        } else if (e.key === 'r' || e.key === 'R') {
+          seekTo(0);
+        } else if (e.key === 'm' || e.key === 'M') {
+          toggleAudio();
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        }
+      });
+
+      window.addEventListener('resize', resizeStage);
+
+      // ==================== INITIALIZE IMMEDIATELY AT t=0 ====================
+      updatePlayButtonUI();
+      setCaptionMode('both');
+      resizeStage(); // Calls renderFrame(0) synchronously for rich immediate t=0 frame
+      window.requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
+  <title>Change Guard for Jira Cloud — Interactive Explainer | The Peripety Company</title>
+  <style>
+    :root {
+      --bg-canvas: #070b11;
+      --bg-surface: #0d1420;
+      --bg-elevated: #131c2c;
+      --bg-inset: #090e17;
+      --border-subtle: #1d293d;
+      --border-strong: #2d3e59;
+      --text-primary: #eef3f9;
+      --text-secondary: #9aa9c0;
+      --text-muted: #6c7c94;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.13);
+      --emerald-border: rgba(16, 185, 129, 0.4);
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.12);
+      --cyan-border: rgba(56, 189, 248, 0.36);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(245, 158, 11, 0.4);
+      --crimson: #ef4444;
+      --crimson-bright: #f87171;
+      --crimson-bg: rgba(239, 68, 68, 0.14);
+      --crimson-border: rgba(239, 68, 68, 0.45);
+      --violet: #a78bfa;
+      --violet-bg: rgba(167, 139, 250, 0.12);
+      --violet-border: rgba(167, 139, 250, 0.38);
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --dock-h: 64px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Full-bleed ambient 60fps canvas */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Main layout container */
+    #cinema-shell {
+      position: relative;
+      z-index: 1;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Centered 16:9 viewport above dock */
+    #stage-viewport {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      height: calc(100vh - var(--dock-h));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* Logical 1280x720 16:9 cinema stage */
+    #stage {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(16, 185, 129, 0.08), transparent 68%),
+        radial-gradient(ellipse 65% 45% at 88% 85%, rgba(56, 189, 248, 0.06), transparent 65%),
+        rgba(7, 11, 17, 0.56);
+      border: 1px solid rgba(45, 62, 89, 0.55);
+      border-radius: 14px;
+      box-shadow:
+        0 28px 90px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle scanline & corner brackets for Perseus cinema framing */
+    #stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top HUD header inside 16:9 stage */
+    .stage-hud {
+      position: relative;
+      z-index: 10;
+      height: 54px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(29, 41, 61, 0.85);
+      background: rgba(9, 14, 23, 0.76);
+      flex-shrink: 0;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-shield {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.22));
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-left: 6px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .hud-chapter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .hud-chapter-num {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-chapter-name {
+      color: var(--text-primary);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      background: rgba(13, 20, 32, 0.85);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pill-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .pill-cyan {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .pill-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .pill-crimson {
+      background: var(--crimson-bg);
+      border-color: var(--crimson-border);
+      color: var(--crimson-bright);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* Scene host container */
+    .scenes-wrap {
+      position: relative;
+      z-index: 5;
+      flex: 1 1 auto;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 20px 30px 14px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      will-change: opacity, transform;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    /* Shared Scene Typography & Cards */
+    .scene-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scene-headline {
+      font-size: 30px;
+      font-weight: 760;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .scene-headline .accent-emerald { color: var(--emerald-bright); }
+    .scene-headline .accent-cyan { color: var(--cyan); }
+    .scene-headline .accent-amber { color: var(--amber-bright); }
+    .scene-headline .accent-crimson { color: var(--crimson-bright); }
+
+    .panel {
+      background: rgba(13, 20, 32, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(29, 41, 61, 0.8);
+      background: rgba(9, 14, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== SCENE 1: AUDIT NIGHTMARE ==================== */
+    .s1-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.18fr 0.92fr;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .s1-bridge-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .s1-bridge-stage {
+      flex: 1;
+      position: relative;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s1-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .s1-metric {
+      background: rgba(9, 14, 23, 0.82);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .s1-metric-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .s1-metric-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .s1-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .s1-ticket-stack {
+      flex: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ticket-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: rgba(19, 28, 44, 0.78);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      will-change: transform, opacity;
+    }
+
+    .ticket-row.risk-crimson {
+      border-color: var(--crimson-border);
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), rgba(19, 28, 44, 0.84));
+    }
+
+    .ticket-row.risk-amber {
+      border-color: var(--amber-border);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(19, 28, 44, 0.84));
+    }
+
+    .ticket-key {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      color: var(--cyan);
+      min-width: 74px;
+    }
+
+    .ticket-desc {
+      flex: 1;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ticket-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .tamper-alert-card {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(9, 14, 23, 0.94));
+      border: 1px solid var(--crimson-border);
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.16);
+    }
+
+    .tamper-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--crimson-bright);
+      margin-bottom: 6px;
+    }
+
+    .tamper-diff {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      background: rgba(7, 11, 17, 0.78);
+      border-radius: 6px;
+      padding: 7px 10px;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .diff-del { color: var(--crimson-bright); text-decoration: line-through; }
+    .diff-add { color: var(--amber-bright); font-weight: 700; }
+
+    /* ==================== SCENE 2: MEET CHANGE GUARD ==================== */
+    .s2-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .fortress-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-color: var(--emerald-border);
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 45%, rgba(16, 185, 129, 0.09), transparent 72%),
+        rgba(13, 20, 32, 0.9);
+    }
+
+    .fortress-body {
+      flex: 1;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .s2-flow-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s2-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .s2-pillar {
+      background: rgba(9, 14, 23, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .s2-pillar-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      margin-bottom: 3px;
+    }
+
+    .s2-pillar-text {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .s2-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scope-list {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .scope-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(9, 14, 23, 0.86);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .scope-chip .scope-name { color: var(--cyan); font-weight: 600; }
+    .scope-chip .scope-mode {
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .zero-egress-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.13), rgba(9, 14, 23, 0.92));
+      border: 1px solid var(--emerald-border);
+    }
+
+    .zero-egress-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .zero-stat {
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 7px;
+      background: rgba(7, 11, 17, 0.72);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .zero-stat strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      color: var(--emerald-bright);
+    }
+
+    .zero-stat span {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    /* ==================== SCENE 3: UNDER THE HOOD ==================== */
+    .s3-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .s3-pipeline-panel {
+      padding: 10px 16px;
+      height: 142px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .s3-controls-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 11px;
+      min-height: 0;
+    }
+
+    .ctrl-card {
+      background: rgba(13, 20, 32, 0.88);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      will-change: transform, opacity;
+    }
+
+    .ctrl-card.lit {
+      border-color: var(--emerald-border);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.14);
+    }
+
+    .ctrl-card.lit-amber {
+      border-color: var(--amber-border);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.14);
+    }
+
+    .ctrl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .ctrl-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--cyan-bg);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .ctrl-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .ctrl-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .ctrl-desc {
+      font-size: 11.2px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .ctrl-meta {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(29, 41, 61, 0.7);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ==================== SCENE 4: LIVE BINDER & VERIFY ==================== */
+    .s4-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.92fr 0.93fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .artifact-list {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .artifact-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(9, 14, 23, 0.86);
+      border: 1px solid var(--border-subtle);
+      will-change: transform, opacity;
+    }
+
+    .artifact-card.sealed {
+      border-color: var(--emerald-border);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.11), rgba(9, 14, 23, 0.9));
+    }
+
+    .artifact-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .artifact-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .artifact-name {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .artifact-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .artifact-hash {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.09);
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .sampler-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .seed-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(7, 11, 17, 0.85);
+      border: 1px solid var(--cyan-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .seed-label {
+      color: var(--text-muted);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .seed-val {
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex: 1;
+      align-content: center;
+    }
+
+    .sample-cell {
+      padding: 7px 4px;
+      text-align: center;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      background: rgba(19, 28, 44, 0.65);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .sample-cell.picked {
+      background: var(--cyan-bg);
+      border-color: var(--cyan);
+      color: var(--text-primary);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
+
+    .verify-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      text-align: center;
+    }
+
+    .verify-hashes {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .hash-line {
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: rgba(7, 11, 17, 0.85);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+
+    .hash-line.matched {
+      border-color: var(--emerald-border);
+    }
+
+    .hash-k {
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .hash-v {
+      color: var(--emerald-bright);
+      word-break: break-all;
+      font-size: 10.5px;
+    }
+
+    /* ==================== SCENE 5: MARKET & REVENUE ENGINE ==================== */
+    .s5-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .s5-tailwinds {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .tailwind-card {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(13, 20, 32, 0.88);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tw-num {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.05;
+    }
+
+    .tw-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .s5-main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 0.96fr 1.04fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .pricing-body {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 6px;
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: 118px 1fr 108px;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: rgba(9, 14, 23, 0.82);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .tier-row.free-tier {
+      border-color: var(--emerald-border);
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    .tier-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(29, 41, 61, 0.85);
+      overflow: hidden;
+    }
+
+    .tier-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      transform-origin: left center;
+    }
+
+    .tier-price {
+      text-align: right;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pricing-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .arr-body {
+      padding: 10px 14px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* ==================== AUDIENCE CAPTION DECK (INSIDE STAGE) ==================== */
+    .caption-deck {
+      position: relative;
+      z-index: 12;
+      flex-shrink: 0;
+      min-height: 92px;
+      padding: 10px 28px 13px;
+      background: linear-gradient(180deg, rgba(7, 11, 17, 0.15) 0%, rgba(7, 11, 17, 0.92) 24%, rgba(9, 14, 23, 0.97) 100%);
+      border-top: 1px solid rgba(29, 41, 61, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .caption-line {
+      display: flex;
+      align-items: baseline;
+      gap: 11px;
+      line-height: 1.35;
+      transition: opacity 0.2s ease;
+    }
+
+    .caption-line.hidden-mode {
+      display: none;
+    }
+
+    .cap-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .cap-badge-layman {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .cap-badge-tech {
+      background: var(--cyan-bg);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .cap-text {
+      font-size: 14.5px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .cap-text-tech {
+      font-family: var(--font-mono);
+      font-size: 12.6px;
+      color: #c8dcf2;
+    }
+
+    .caption-deck.single-mode .cap-text {
+      font-size: 17px;
+      line-height: 1.42;
+    }
+
+    .caption-deck.single-mode .cap-text-tech {
+      font-size: 14.5px;
+      line-height: 1.45;
+    }
+
+    /* ==================== BOTTOM INTERACTIVE CINEMA PLAYER BAR ==================== */
+    #player-bar {
+      position: relative;
+      z-index: 20;
+      height: var(--dock-h);
+      width: 100%;
+      background: rgba(9, 14, 23, 0.94);
+      border-top: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Scrubber track */
+    .scrubber-wrap {
+      position: relative;
+      height: 18px;
+      width: 100%;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .scrubber-rail {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(45, 62, 89, 0.65);
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.55);
+      pointer-events: none;
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--emerald);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      pointer-events: none;
+    }
+
+    .chapter-marker {
+      position: absolute;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 2px solid var(--text-muted);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 3;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .chapter-marker:hover,
+    .chapter-marker.active {
+      border-color: var(--cyan);
+      background: var(--emerald);
+      transform: translate(-50%, -50%) scale(1.28);
+    }
+
+    .scrubber-tooltip {
+      position: absolute;
+      bottom: 20px;
+      transform: translateX(-50%);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(13, 20, 32, 0.96);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+      z-index: 30;
+    }
+
+    .scrubber-wrap:hover .scrubber-tooltip {
+      opacity: 1;
+    }
+
+    /* Controls Row */
+    .controls-row {
+      flex: 1;
+      padding: 0 14px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(19, 28, 44, 0.82);
+      color: var(--text-primary);
+      border-radius: 7px;
+      height: 30px;
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(29, 41, 61, 0.95);
+      border-color: var(--border-strong);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 1px;
+    }
+
+    .btn-primary {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+      min-width: 34px;
+    }
+
+    .btn-primary:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .btn-active {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    .timecode {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .timecode strong {
+      color: var(--text-primary);
+    }
+
+    .dock-scene-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+      padding-left: 6px;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    /* Segmented toggle for Audience Mode & Speed */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(7, 11, 17, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.36);
+    }
+
+    .seg-btn.active-amber {
+      background: var(--amber-bg);
+      color: var(--amber-bright);
+      box-shadow: inset 0 0 0 1px var(--amber-border);
+    }
+
+    .seg-btn.active-emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+      box-shadow: inset 0 0 0 1px var(--emerald-border);
+    }
+
+    .seg-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 0 4px 0 6px;
+    }
+
+    /* Pause overlay indicator (brief fade) */
+    #play-toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(9, 14, 23, 0.84);
+      border: 1px solid var(--emerald-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 25;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #play-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Responsive dock adjustments for compact iframes */
+    @media (max-width: 920px) {
+      .dock-scene-label, .seg-label { display: none; }
+      .btn { padding: 0 7px; font-size: 10.5px; }
+      .seg-btn { padding: 0 6px; font-size: 10px; }
+    }
+
+    @media (max-width: 640px) {
+      :root { --dock-h: 60px; }
+      .timecode { display: none; }
+      .controls-row { padding: 0 8px 4px; gap: 5px; }
+      .ctrl-group { gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <div id="cinema-shell">
+    <div id="stage-viewport" title="Click to Play / Pause (Space)">
+      <div id="stage" role="region" aria-label="Change Guard for Jira Cloud Animated Explainer">
+        <!-- Top Perseus Telemetry HUD -->
+        <header class="stage-hud">
+          <div class="hud-brand">
+            <div class="brand-shield" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L4 5.5V11.8C4 16.9 7.4 21.3 12 22.8C16.6 21.3 20 16.9 20 11.8V5.5L12 2Z" stroke="#34d399" stroke-width="2" fill="rgba(16,185,129,0.18)"/>
+                <path d="M8.8 12.2L11 14.4L15.6 9.6" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="brand-title">Change Guard for Jira Cloud</span>
+            <span class="brand-sub">The Peripety Company · Perseus Initiative</span>
+          </div>
+
+          <div class="hud-chapter">
+            <span class="hud-chapter-num" id="hud-ch-num">01 / 05</span>
+            <span class="hud-chapter-name" id="hud-ch-name">THE AUDIT NIGHTMARE</span>
+          </div>
+
+          <div class="hud-badges">
+            <span class="pill pill-emerald"><span class="live-dot"></span>100% Runs on Atlassian</span>
+            <span class="pill pill-cyan">Read-Only</span>
+          </div>
+        </header>
+
+        <!-- 5 Timed Cinema Scenes -->
+        <main class="scenes-wrap">
+          <!-- ==================== SCENE 1: THE AUDIT NIGHTMARE ==================== -->
+          <section class="scene active" id="scene-0" aria-label="Scene 1: The Audit Nightmare">
+            <div class="scene-kicker">
+              <span>CHAPTER 01 · THE PROBLEM</span>
+              <span class="pill pill-crimson" style="padding:2px 8px;font-size:9.5px;">SOC 2 CC8.1 · ISO 27001 A.8.32 · DORA</span>
+            </div>
+            <h1 class="scene-headline">
+              Proving every <span class="accent-amber">bridge bolt</span> was inspected — from <span class="accent-crimson">10,000 messy Jira tickets</span>.
+            </h1>
+
+            <div class="s1-grid">
+              <!-- Left: Animated Bridge Analogy SVG -->
+              <div class="panel s1-bridge-panel">
+                <div class="panel-header">
+                  <span>PLAIN-ENGLISH ANALOGY · CHANGE INSPECTION GAP</span>
+                  <span style="color:var(--amber-bright);" id="s1-scan-status">INSPECTING 10,000+ CHANGES…</span>
+                </div>
+                <div class="s1-bridge-stage">
+                  <svg id="s1-bridge-svg" viewBox="0 0 640 245" width="100%" height="232" aria-label="Suspension bridge bolt inspection analogy">
+                    <defs>
+                      <linearGradient id="bridgeDeckGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#1d293d"/>
+                        <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.7"/>
+                        <stop offset="100%" stop-color="#1d293d"/>
+                      </linearGradient>
+                      <linearGradient id="scanBeamGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ef4444" stop-opacity="0.34"/>
+                        <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- Water / horizon -->
+                    <line x1="20" y1="215" x2="620" y2="215" stroke="#1d293d" stroke-width="1.5" stroke-dasharray="4 4"/>
+                    <!-- Suspension towers -->
+                    <g stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2.5" fill="rgba(19,28,44,0.85)">
+                      <rect x="148" y="42" width="20" height="173" rx="2"/>
+                      <rect x="472" y="42" width="20" height="173" rx="2"/>
+                      <line x1="148" y1="86" x2="168" y2="86" stroke-width="2"/>
+                      <line x1="148" y1="126" x2="168" y2="126" stroke-width="2"/>
+                      <line x1="472" y1="86" x2="492" y2="86" stroke-width="2"/>
+                      <line x1="472" y1="126" x2="492" y2="126" stroke-width="2"/>
+                    </g>
+                    <!-- Main suspension cables -->
+                    <path d="M24 166 Q90 120 158 46 Q320 176 482 46 Q550 120 616 166" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-opacity="0.75"/>
+                    <!-- Vertical suspender cables -->
+                    <g stroke="#2d3e59" stroke-width="1.3">
+                      <line x1="76" y1="133" x2="76" y2="166"/>
+                      <line x1="114" y1="98" x2="114" y2="166"/>
+                      <line x1="204" y1="81" x2="204" y2="166"/>
+                      <line x1="252" y1="104" x2="252" y2="166"/>
+                      <line x1="300" y1="115" x2="300" y2="166"/>
+                      <line x1="340" y1="115" x2="340" y2="166"/>
+                      <line x1="388" y1="104" x2="388" y2="166"/>
+                      <line x1="436" y1="81" x2="436" y2="166"/>
+                      <line x1="526" y1="98" x2="526" y2="166"/>
+                      <line x1="564" y1="133" x2="564" y2="166"/>
+                    </g>
+                    <!-- Road deck -->
+                    <rect x="20" y="164" width="600" height="10" rx="3" fill="url(#bridgeDeckGrad)" stroke="#38bdf8" stroke-opacity="0.45"/>
+                    <!-- Moving traffic pulses (production deploys) -->
+                    <g id="s1-traffic">
+                      <rect id="s1-car-1" x="60" y="155" width="32" height="6" rx="3" fill="#38bdf8"/>
+                      <rect id="s1-car-2" x="260" y="155" width="40" height="6" rx="3" fill="#34d399"/>
+                      <rect id="s1-car-3" x="450" y="155" width="28" height="6" rx="3" fill="#fbbf24"/>
+                    </g>
+                    <!-- Scanner beam -->
+                    <rect id="s1-scan-beam" x="180" y="34" width="76" height="162" fill="url(#scanBeamGrad)"/>
+                    <line id="s1-scan-line" x1="218" y1="34" x2="218" y2="196" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/>
+
+                    <!-- Bolts along bridge deck (some verified, several unverified/red) -->
+                    <g id="s1-bolts">
+                      <circle cx="76" cy="169" r="5.5" fill="#10b981" stroke="#070b11" stroke-width="1.5"/>
+                      <circle cx="114" cy="169" r="5.5" fill="#10b981" stroke="#070b11" stroke-width="1.5"/>
+                      <circle cx="204" cy="169" r="6.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" id="s1-bolt-a"/>
+                      <circle cx="252" cy="169" r="5.5" fill="#f59e0b" stroke="#070b11" stroke-width="1.5"/>
+                      <circle cx="300" cy="169" r="5.5" fill="#10b981" stroke="#070b11" stroke-width="1.5"/>
+                      <circle cx="340" cy="169" r="6.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" id="s1-bolt-b"/>
+                      <circle cx="388" cy="169" r="5.5" fill="#f59e0b" stroke="#070b11" stroke-width="1.5"/>
+                      <circle cx="436" cy="169" r="5.5" fill="#10b981" stroke="#070b11" stroke-width="1.5"/>
+                      <circle cx="526" cy="169" r="6.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" id="s1-bolt-c"/>
+                      <circle cx="564" cy="169" r="5.5" fill="#10b981" stroke="#070b11" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Callout annotations -->
+                    <g font-family="ui-monospace, monospace" font-size="10.5">
+                      <rect x="176" y="10" width="166" height="24" rx="5" fill="rgba(239,68,68,0.18)" stroke="#ef4444"/>
+                      <text x="259" y="26" text-anchor="middle" fill="#f87171" font-weight="700">BOLT #4182: NO SIGN-OFF</text>
+
+                      <rect x="400" y="186" width="214" height="24" rx="5" fill="rgba(245,158,11,0.16)" stroke="#f59e0b"/>
+                      <text x="507" y="202" text-anchor="middle" fill="#fbbf24" font-weight="700">LIVE TRAFFIC = PROD DEPLOYS</text>
+                    </g>
+                  </svg>
+
+                  <div class="s1-metrics-row">
+                    <div class="s1-metric">
+                      <div class="s1-metric-val" style="color:var(--amber-bright);" id="s1-ticket-count">10,482</div>
+                      <div class="s1-metric-lbl">Jira / JSM tickets to reconcile</div>
+                    </div>
+                    <div class="s1-metric">
+                      <div class="s1-metric-val" style="color:var(--crimson-bright);" id="s1-hours-count">48 hrs</div>
+                      <div class="s1-metric-lbl">Manual CSV &amp; screenshot scramble</div>
+                    </div>
+                    <div class="s1-metric">
+                      <div class="s1-metric-val" style="color:var(--crimson-bright);">0%</div>
+                      <div class="s1-metric-lbl">Tamper proof in static spreadsheets</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Messy Ticket Chaos + Post-Closure Tampering Alert -->
+              <div class="s1-right-col">
+                <div class="panel" style="flex:1;display:flex;flex-direction:column;">
+                  <div class="panel-header">
+                    <span>AUDIT SCRAMBLE · LIVE FAILURE SIGNALS</span>
+                    <span style="color:var(--crimson-bright);">4 EXCEPTIONS</span>
+                  </div>
+                  <div class="s1-ticket-stack">
+                    <div class="ticket-row risk-crimson" id="s1-tk-0">
+                      <span class="ticket-key">CHG-1042</span>
+                      <span class="ticket-desc">Prod DB migration — self-approved by deployer</span>
+                      <span class="ticket-tag" style="background:var(--crimson-bg);color:var(--crimson-bright);border:1px solid var(--crimson-border);">SoD FAIL</span>
+                    </div>
+                    <div class="ticket-row risk-amber" id="s1-tk-1">
+                      <span class="ticket-key">REL-4420</span>
+                      <span class="ticket-desc">Auth service hotfix — approved 3h AFTER deploy</span>
+                      <span class="ticket-tag" style="background:var(--amber-bg);color:var(--amber-bright);border:1px solid var(--amber-border);">LATE APPROVE</span>
+                    </div>
+                    <div class="ticket-row risk-amber" id="s1-tk-2">
+                      <span class="ticket-key">PROD-8891</span>
+                      <span class="ticket-desc">Billing webhook — no PR link or rollback plan</span>
+                      <span class="ticket-tag" style="background:var(--amber-bg);color:var(--amber-bright);border:1px solid var(--amber-border);">NO EVIDENCE</span>
+                    </div>
+                    <div class="ticket-row risk-crimson" id="s1-tk-3">
+                      <span class="ticket-key">CHG-0917</span>
+                      <span class="ticket-desc">Firewall rule — skipped CAB Review status</span>
+                      <span class="ticket-tag" style="background:var(--crimson-bg);color:var(--crimson-bright);border:1px solid var(--crimson-border);">SKIPPED GATE</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Post-Closure Tampering Card -->
+                <div class="tamper-alert-card" id="s1-tamper-card">
+                  <div class="tamper-head">
+                    <span>⚠ POST-CLOSURE TAMPERING · UNDETECTED IN CSV EXPORTS</span>
+                    <span>+11 DAYS POST-DEPLOY</span>
+                  </div>
+                  <div class="tamper-diff">
+                    <div><span style="color:var(--text-muted);">CHG-1042 · description:</span> <span class="diff-del">"Emergency bypass — no rollback tested"</span></div>
+                    <div><span style="color:var(--text-muted);">CHG-1042 · description:</span> <span class="diff-add">"Standard tested change; rollback verified"</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCENE 2: MEET CHANGE GUARD ==================== -->
+          <section class="scene" id="scene-1" aria-label="Scene 2: Meet Change Guard">
+            <div class="scene-kicker">
+              <span>CHAPTER 02 · THE SOLUTION</span>
+              <span class="pill pill-emerald" style="padding:2px 8px;font-size:9.5px;">PURE ATLASSIAN FORGE · ZERO EXTERNAL SERVERS</span>
+            </div>
+            <h1 class="scene-headline">
+              Meet <span class="accent-emerald">Change Guard</span>: 1-click Evidence Binders <span class="accent-cyan">100% inside Jira Cloud</span>.
+            </h1>
+
+            <div class="s2-grid">
+              <!-- Left: Atlassian Tenant Fortress Diagram -->
+              <div class="panel fortress-panel">
+                <div class="panel-header">
+                  <span>ATLASSIAN CLOUD TENANT PERIMETER · RUNS ON ATLASSIAN</span>
+                  <span style="color:var(--emerald-bright);">DATA NEVER LEAVES TENANT</span>
+                </div>
+                <div class="fortress-body">
+                  <div class="s2-flow-wrap">
+                    <svg id="s2-fortress-svg" viewBox="0 0 700 228" width="100%" height="222" aria-label="Change Guard inside Jira Cloud tenant">
+                      <defs>
+                        <linearGradient id="fortressStroke" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#10b981"/>
+                          <stop offset="100%" stop-color="#38bdf8"/>
+                        </linearGradient>
+                      </defs>
+
+                      <!-- Outer Tenant Perimeter Shield -->
+                      <rect x="12" y="10" width="530" height="208" rx="14" fill="rgba(16,185,129,0.05)" stroke="url(#fortressStroke)" stroke-width="2" stroke-dasharray="8 4" id="s2-perimeter"/>
+                      <rect x="26" y="1" width="246" height="19" rx="5" fill="#0d1420" stroke="#10b981" stroke-width="1"/>
+                      <text x="149" y="14" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="10" font-weight="700">CUSTOMER JIRA CLOUD TENANT BOUNDARY</text>
+
+                      <!-- Box 1: Jira & JSM Issues -->
+                      <g id="s2-node-jira">
+                        <rect x="30" y="54" width="136" height="118" rx="10" fill="#090e17" stroke="#2d3e59" stroke-width="1.5"/>
+                        <text x="98" y="77" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">JIRA &amp; JSM</text>
+                        <rect x="44" y="88" width="108" height="16" rx="4" fill="#131c2c" stroke="#1d293d"/>
+                        <text x="98" y="99" text-anchor="middle" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="9">Change Issues</text>
+                        <rect x="44" y="110" width="108" height="16" rx="4" fill="#131c2c" stroke="#1d293d"/>
+                        <text x="98" y="121" text-anchor="middle" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="9">Full Changelogs</text>
+                        <rect x="44" y="132" width="108" height="16" rx="4" fill="#131c2c" stroke="#1d293d"/>
+                        <text x="98" y="143" text-anchor="middle" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="9">JSM Approvals</text>
+                      </g>
+
+                      <!-- Arrow 1 -> 2 -->
+                      <line x1="166" y1="113" x2="210" y2="113" stroke="#38bdf8" stroke-width="2"/>
+                      <circle id="s2-pulse-1" cx="188" cy="113" r="4.5" fill="#38bdf8"/>
+
+                      <!-- Box 2: Change Guard Forge App -->
+                      <g id="s2-node-app">
+                        <rect x="210" y="44" width="154" height="138" rx="11" fill="rgba(16,185,129,0.11)" stroke="#10b981" stroke-width="2"/>
+                        <text x="287" y="67" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="11" font-weight="700">CHANGE GUARD</text>
+                        <text x="287" y="81" text-anchor="middle" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="9">Jira Admin → Apps</text>
+                        <!-- 1-click button mockup -->
+                        <rect x="228" y="94" width="118" height="30" rx="7" fill="#10b981" id="s2-run-btn"/>
+                        <text x="287" y="113" text-anchor="middle" fill="#070b11" font-family="ui-sans-serif, sans-serif" font-size="11.5" font-weight="800">▶ Run Audit Scan</text>
+                        <text x="287" y="144" text-anchor="middle" fill="#eef3f9" font-family="ui-monospace, monospace" font-size="9.5">Forge UI Kit + SQL</text>
+                        <text x="287" y="160" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="9">nodejs22.x Native</text>
+                      </g>
+
+                      <!-- Arrow 2 -> 3 -->
+                      <line x1="364" y1="113" x2="404" y2="113" stroke="#10b981" stroke-width="2"/>
+                      <circle id="s2-pulse-2" cx="384" cy="113" r="4.5" fill="#34d399"/>
+
+                      <!-- Box 3: Sealed Evidence Binder -->
+                      <g id="s2-node-binder">
+                        <rect x="404" y="54" width="122" height="118" rx="10" fill="#090e17" stroke="#34d399" stroke-width="1.8"/>
+                        <text x="465" y="77" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">EVIDENCE BINDER</text>
+                        <text x="465" y="98" text-anchor="middle" fill="#eef3f9" font-family="ui-monospace, monospace" font-size="9.5">6 Signed Artifacts</text>
+                        <text x="465" y="116" text-anchor="middle" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="9">RFC-8785 SHA-256</text>
+                        <rect x="422" y="130" width="86" height="24" rx="12" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+                        <text x="465" y="146" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">✓ AUDITOR READY</text>
+                      </g>
+
+                      <!-- Blocked External Egress Wall -->
+                      <g id="s2-egress-block">
+                        <line x1="542" y1="113" x2="594" y2="113" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 4" stroke-opacity="0.7"/>
+                        <circle cx="568" cy="113" r="14" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="2"/>
+                        <line x1="561" y1="106" x2="575" y2="120" stroke="#f87171" stroke-width="2.2"/>
+                        <line x1="575" y1="106" x2="561" y2="120" stroke="#f87171" stroke-width="2.2"/>
+                        <rect x="596" y="74" width="94" height="78" rx="9" fill="rgba(239,68,68,0.06)" stroke="#ef4444" stroke-opacity="0.5" stroke-dasharray="3 3"/>
+                        <text x="643" y="102" text-anchor="middle" fill="#f87171" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">EXTERNAL</text>
+                        <text x="643" y="116" text-anchor="middle" fill="#f87171" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">SERVERS</text>
+                        <text x="643" y="137" text-anchor="middle" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="8.5">0 EGRESS</text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <div class="s2-pillars">
+                    <div class="s2-pillar" id="s2-p-0">
+                      <div class="s2-pillar-title">1. Click Once, Lock Everything</div>
+                      <div class="s2-pillar-text">Captures the full matching JQL population and seals it before anyone can edit history.</div>
+                    </div>
+                    <div class="s2-pillar" id="s2-p-1">
+                      <div class="s2-pillar-title">2. Fast InfoSec Sign-Off</div>
+                      <div class="s2-pillar-text">Zero external SaaS vendors, zero data egress, zero Connect modules — installs in minutes.</div>
+                    </div>
+                    <div class="s2-pillar" id="s2-p-2">
+                      <div class="s2-pillar-title">3. Zero PII in Logs</div>
+                      <div class="s2-pillar-text">Stores only anonymized audit metadata, control verdicts, and cryptographic SHA-256 digests.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Strictly Read-Only Scopes & Zero Egress Proof -->
+              <div class="s2-side">
+                <div class="panel" style="flex:1;display:flex;flex-direction:column;">
+                  <div class="panel-header">
+                    <span>OAUTH 2.0 SCOPES · STRICTLY READ-ONLY</span>
+                    <span style="color:var(--emerald-bright);">0 WRITE SCOPES</span>
+                  </div>
+                  <div class="scope-list">
+                    <div class="scope-chip"><span class="scope-name">read:jira-work</span><span class="scope-mode">READ-ONLY</span></div>
+                    <div class="scope-chip"><span class="scope-name">read:jira-user</span><span class="scope-mode">READ-ONLY</span></div>
+                    <div class="scope-chip"><span class="scope-name">read:servicedesk-request</span><span class="scope-mode">JSM READ</span></div>
+                    <div class="scope-chip"><span class="scope-name">read:permission:jira</span><span class="scope-mode">ADMIN GATE</span></div>
+                    <div class="scope-chip"><span class="scope-name">read:field:jira · read:status:jira</span><span class="scope-mode">SCHEMA</span></div>
+                    <div class="scope-chip"><span class="scope-name">storage:app (Forge SQL)</span><span class="scope-mode">TENANT DB</span></div>
+                  </div>
+                </div>
+
+                <div class="zero-egress-box">
+                  <div style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--emerald-bright);letter-spacing:0.06em;">SECURITY ARCHITECTURE GUARANTEE</div>
+                  <div class="zero-egress-grid">
+                    <div class="zero-stat"><strong>0</strong><span>External Servers</span></div>
+                    <div class="zero-stat"><strong>0</strong><span>external.fetch</span></div>
+                    <div class="zero-stat"><strong>0</strong><span>write:* Scopes</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCENE 3: UNDER THE HOOD ==================== -->
+          <section class="scene" id="scene-2" aria-label="Scene 3: Under the Hood Technical Architecture">
+            <div class="scene-kicker">
+              <span>CHAPTER 03 · TECHNICAL ARCHITECTURE</span>
+              <span class="pill pill-cyan" style="padding:2px 8px;font-size:9.5px;">FORGE ASYNC EVENTS · RFC-8785 · FORGE SQL MYSQL/TIDB</span>
+            </div>
+            <h1 class="scene-headline">
+              Async population lock → <span class="accent-cyan">RFC-8785 SHA-256</span> → <span class="accent-emerald">6 Deterministic Controls</span>.
+            </h1>
+
+            <div class="s3-wrap">
+              <!-- Top Animated Pipeline -->
+              <div class="panel s3-pipeline-panel">
+                <svg id="s3-pipe-svg" viewBox="0 0 1188 122" width="100%" height="120" aria-label="Change Guard Forge pipeline">
+                  <!-- Connector lines -->
+                  <line x1="256" y1="61" x2="314" y2="61" stroke="#2d3e59" stroke-width="3"/>
+                  <line x1="564" y1="61" x2="622" y2="61" stroke="#2d3e59" stroke-width="3"/>
+                  <line x1="872" y1="61" x2="930" y2="61" stroke="#2d3e59" stroke-width="3"/>
+
+                  <!-- Active glowing rails -->
+                  <line id="s3-rail-1" x1="256" y1="61" x2="314" y2="61" stroke="#38bdf8" stroke-width="3"/>
+                  <line id="s3-rail-2" x1="564" y1="61" x2="622" y2="61" stroke="#10b981" stroke-width="3"/>
+                  <line id="s3-rail-3" x1="872" y1="61" x2="930" y2="61" stroke="#34d399" stroke-width="3"/>
+
+                  <!-- Flowing packets -->
+                  <circle id="s3-pkt-1" cx="285" cy="61" r="5" fill="#38bdf8"/>
+                  <circle id="s3-pkt-2" cx="593" cy="61" r="5" fill="#34d399"/>
+                  <circle id="s3-pkt-3" cx="901" cy="61" r="5" fill="#fbbf24"/>
+
+                  <!-- Stage 1 -->
+                  <g id="s3-stage-1">
+                    <rect x="6" y="14" width="250" height="94" rx="10" fill="#090e17" stroke="#38bdf8" stroke-width="1.6"/>
+                    <text x="20" y="35" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="10" font-weight="700">01 · JIRA &amp; JSM INGEST</text>
+                    <text x="20" y="56" fill="#eef3f9" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="700">Chunked Async Queue</text>
+                    <text x="20" y="75" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="9.5">change-guard-audit-queue (600s)</text>
+                    <text x="20" y="92" fill="#6c7c94" font-family="ui-monospace, monospace" font-size="9.5">/search/jql · /changelog · JSM</text>
+                  </g>
+
+                  <!-- Stage 2 -->
+                  <g id="s3-stage-2">
+                    <rect x="314" y="14" width="250" height="94" rx="10" fill="#090e17" stroke="#10b981" stroke-width="1.6"/>
+                    <text x="328" y="35" fill="#34d399" font-family="ui-monospace, monospace" font-size="10" font-weight="700">02 · CANONICAL SEAL</text>
+                    <text x="328" y="56" fill="#eef3f9" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="700">RFC-8785 SHA-256 Lock</text>
+                    <text x="328" y="75" fill="#34d399" font-family="ui-monospace, monospace" font-size="9.5">POPULATION_SHA256: 9f4e2a…</text>
+                    <text x="328" y="92" fill="#6c7c94" font-family="ui-monospace, monospace" font-size="9.5">UTF-8 sorted immutable manifest</text>
+                  </g>
+
+                  <!-- Stage 3 -->
+                  <g id="s3-stage-3">
+                    <rect x="622" y="14" width="250" height="94" rx="10" fill="#090e17" stroke="#38bdf8" stroke-width="1.6"/>
+                    <text x="636" y="35" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="10" font-weight="700">03 · TENANT PERSISTENCE</text>
+                    <text x="636" y="56" fill="#eef3f9" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="700">Forge SQL (MySQL/TiDB)</text>
+                    <text x="636" y="75" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="9.5">Tenant-isolated relational store</text>
+                    <text x="636" y="92" fill="#6c7c94" font-family="ui-monospace, monospace" font-size="9.5">Idempotent migrations + retention</text>
+                  </g>
+
+                  <!-- Stage 4 -->
+                  <g id="s3-stage-4">
+                    <rect x="930" y="14" width="252" height="94" rx="10" fill="rgba(16,185,129,0.1)" stroke="#34d399" stroke-width="1.8"/>
+                    <text x="944" y="35" fill="#34d399" font-family="ui-monospace, monospace" font-size="10" font-weight="700">04 · CONTROL ENGINE</text>
+                    <text x="944" y="56" fill="#eef3f9" font-family="ui-sans-serif, sans-serif" font-size="13" font-weight="700">6 Deterministic Controls</text>
+                    <text x="944" y="75" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="9.5">+ Native JSM Approvals API</text>
+                    <text x="944" y="92" fill="#9aa9c0" font-family="ui-monospace, monospace" font-size="9.5">Zero LLM guesswork · 100% repeatable</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- 6 Deterministic Compliance Controls Grid -->
+              <div class="s3-controls-grid">
+                <div class="ctrl-card" id="s3-c-0">
+                  <div>
+                    <div class="ctrl-top">
+                      <span class="ctrl-num">CONTROL 01</span>
+                      <span class="ctrl-status" style="background:var(--emerald-bg);color:var(--emerald-bright);border:1px solid var(--emerald-border);">PASS · 98.4%</span>
+                    </div>
+                    <div class="ctrl-title">Segregation of Duties (SoD)</div>
+                    <div class="ctrl-desc">Independent approver distinct from historical Assignee at deployment &amp; Deployer across every deploy cycle.</div>
+                  </div>
+                  <div class="ctrl-meta"><span>Approver ≠ Implementer</span><span style="color:var(--cyan);">+ JSM Approvals</span></div>
+                </div>
+
+                <div class="ctrl-card" id="s3-c-1">
+                  <div>
+                    <div class="ctrl-top">
+                      <span class="ctrl-num">CONTROL 02</span>
+                      <span class="ctrl-status" style="background:var(--emerald-bg);color:var(--emerald-bright);border:1px solid var(--emerald-border);">PASS · 99.1%</span>
+                    </div>
+                    <div class="ctrl-title">Approval Before Deployment</div>
+                    <div class="ctrl-desc">Enforces strict chronological pre-deployment timestamps, including multi-stage JSM approvals &amp; redeploys.</div>
+                  </div>
+                  <div class="ctrl-meta"><span>t(approved) &lt; t(deployed)</span><span style="color:var(--cyan);">Redeploy-aware</span></div>
+                </div>
+
+                <div class="ctrl-card" id="s3-c-2">
+                  <div>
+                    <div class="ctrl-top">
+                      <span class="ctrl-num">CONTROL 03</span>
+                      <span class="ctrl-status" style="background:var(--emerald-bg);color:var(--emerald-bright);border:1px solid var(--emerald-border);">PASS · 97.6%</span>
+                    </div>
+                    <div class="ctrl-title">Complete Workflow Trail</div>
+                    <div class="ctrl-desc">Verifies chronological traversal of all required workflow states with zero skipped gates or out-of-order jumps.</div>
+                  </div>
+                  <div class="ctrl-meta"><span>Paginated /changelog</span><span style="color:var(--cyan);">Ordered FSM</span></div>
+                </div>
+
+                <div class="ctrl-card" id="s3-c-3">
+                  <div>
+                    <div class="ctrl-top">
+                      <span class="ctrl-num">CONTROL 04</span>
+                      <span class="ctrl-status" style="background:var(--emerald-bg);color:var(--emerald-bright);border:1px solid var(--emerald-border);">PASS · 96.8%</span>
+                    </div>
+                    <div class="ctrl-title">Code / PR Traceability</div>
+                    <div class="ctrl-desc">Validates PR/commit remote links, linked issues, or organization-configured custom traceability fields.</div>
+                  </div>
+                  <div class="ctrl-meta"><span>Remote Links / Custom Fields</span><span style="color:var(--cyan);">PR → Ticket</span></div>
+                </div>
+
+                <div class="ctrl-card" id="s3-c-4">
+                  <div>
+                    <div class="ctrl-top">
+                      <span class="ctrl-num">CONTROL 05</span>
+                      <span class="ctrl-status" style="background:var(--emerald-bg);color:var(--emerald-bright);border:1px solid var(--emerald-border);">PASS · 95.9%</span>
+                    </div>
+                    <div class="ctrl-title">Testing / Rollback Evidence</div>
+                    <div class="ctrl-desc">Verifies configured plain-text or Atlassian Document Format (ADF) fields, or pre-deploy attachments &amp; comments.</div>
+                  </div>
+                  <div class="ctrl-meta"><span>Plain Text · ADF · Attachments</span><span style="color:var(--cyan);">Pre-Deploy Proof</span></div>
+                </div>
+
+                <div class="ctrl-card" id="s3-c-5">
+                  <div>
+                    <div class="ctrl-top">
+                      <span class="ctrl-num">CONTROL 06</span>
+                      <span class="ctrl-status" style="background:var(--amber-bg);color:var(--amber-bright);border:1px solid var(--amber-border);">FLAG · 2 EDITS</span>
+                    </div>
+                    <div class="ctrl-title">Post-Closure Tampering Flag</div>
+                    <div class="ctrl-desc">Detects any post-deployment edits to watched fields (description, priority, summary, fixVersions) from first deploy.</div>
+                  </div>
+                  <div class="ctrl-meta"><span>Watched Field Diffs</span><span style="color:var(--amber-bright);">Tamper Radar</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCENE 4: LIVE BINDER & VERIFY MANIFEST ==================== -->
+          <section class="scene" id="scene-3" aria-label="Scene 4: Live Binder and Verify Manifest">
+            <div class="scene-kicker">
+              <span>CHAPTER 04 · CRYPTOGRAPHIC PROOF</span>
+              <span class="pill pill-emerald" style="padding:2px 8px;font-size:9.5px;">6-ARTIFACT BINDER · SEEDED SAMPLER · VERIFY MANIFEST</span>
+            </div>
+            <h1 class="scene-headline">
+              6-Artifact <span class="accent-emerald">Evidence Binder</span>, Deterministic Sampling &amp; <span class="accent-cyan">SHA-256 Verification</span>.
+            </h1>
+
+            <div class="s4-grid">
+              <!-- Col 1: 6-Artifact Binder Export -->
+              <div class="panel" style="display:flex;flex-direction:column;">
+                <div class="panel-header">
+                  <span>6-ARTIFACT EVIDENCE BINDER</span>
+                  <span style="color:var(--emerald-bright);">FORMULA-SAFE</span>
+                </div>
+                <div class="artifact-list">
+                  <div class="artifact-card" id="s4-art-0">
+                    <div class="artifact-icon" style="background:var(--cyan-bg);color:var(--cyan);border:1px solid var(--cyan-border);">CSV</div>
+                    <div class="artifact-info">
+                      <div class="artifact-name">population.csv</div>
+                      <div class="artifact-sub">Locked JQL ticket population (1,420 rows)</div>
+                    </div>
+                    <span class="artifact-hash">8c1e…4a9b</span>
+                  </div>
+                  <div class="artifact-card" id="s4-art-1">
+                    <div class="artifact-icon" style="background:var(--cyan-bg);color:var(--cyan);border:1px solid var(--cyan-border);">CSV</div>
+                    <div class="artifact-info">
+                      <div class="artifact-name">controls-matrix.csv</div>
+                      <div class="artifact-sub">All 6 deterministic pass/fail control verdicts</div>
+                    </div>
+                    <span class="artifact-hash">d40f…72c1</span>
+                  </div>
+                  <div class="artifact-card" id="s4-art-2">
+                    <div class="artifact-icon" style="background:var(--cyan-bg);color:var(--cyan);border:1px solid var(--cyan-border);">CSV</div>
+                    <div class="artifact-info">
+                      <div class="artifact-name">changelogs.csv</div>
+                      <div class="artifact-sub">Full per-ticket transition &amp; field edit log</div>
+                    </div>
+                    <span class="artifact-hash">2b77…e108</span>
+                  </div>
+                  <div class="artifact-card" id="s4-art-3">
+                    <div class="artifact-icon" style="background:var(--amber-bg);color:var(--amber-bright);border:1px solid var(--amber-border);">HTM</div>
+                    <div class="artifact-info">
+                      <div class="artifact-name">executive-report.html</div>
+                      <div class="artifact-sub">Printable scorecard &amp; exceptions summary</div>
+                    </div>
+                    <span class="artifact-hash">5f90…b314</span>
+                  </div>
+                  <div class="artifact-card" id="s4-art-4">
+                    <div class="artifact-icon" style="background:var(--violet-bg);color:var(--violet);border:1px solid var(--violet-border);">JSN</div>
+                    <div class="artifact-info">
+                      <div class="artifact-name">evidence-binder.json</div>
+                      <div class="artifact-sub">Complete structured machine-readable bundle</div>
+                    </div>
+                    <span class="artifact-hash">a7c3…90fe</span>
+                  </div>
+                  <div class="artifact-card" id="s4-art-5">
+                    <div class="artifact-icon" style="background:var(--emerald-bg);color:var(--emerald-bright);border:1px solid var(--emerald-border);">SHA</div>
+                    <div class="artifact-info">
+                      <div class="artifact-name">manifest.sha256.json</div>
+                      <div class="artifact-sub">RFC-8785 canonical hash chain seal</div>
+                    </div>
+                    <span class="artifact-hash">9f4e…c821</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Col 2: Deterministic Random Sampler -->
+              <div class="panel" style="display:flex;flex-direction:column;">
+                <div class="panel-header">
+                  <span>DETERMINISTIC SAMPLER</span>
+                  <span style="color:var(--cyan);">FISHER–YATES</span>
+                </div>
+                <div class="sampler-body">
+                  <div class="seed-box">
+                    <div class="seed-label">PORTABLE SHA-256(seed:counter) STREAM</div>
+                    <div class="seed-val">seed: a4f9c20e7b118d03 · n=25 / 1,420</div>
+                  </div>
+                  <div class="sample-grid" id="s4-sample-grid">
+                    <div class="sample-cell">CHG-0104</div>
+                    <div class="sample-cell">CHG-0188</div>
+                    <div class="sample-cell">CHG-0241</div>
+                    <div class="sample-cell">CHG-0319</div>
+                    <div class="sample-cell">CHG-0402</div>
+                    <div class="sample-cell">CHG-0517</div>
+                    <div class="sample-cell">CHG-0623</div>
+                    <div class="sample-cell">CHG-0744</div>
+                    <div class="sample-cell">CHG-0812</div>
+                    <div class="sample-cell">CHG-0905</div>
+                    <div class="sample-cell">CHG-1042</div>
+                    <div class="sample-cell">CHG-1118</div>
+                    <div class="sample-cell">CHG-1209</div>
+                    <div class="sample-cell">CHG-1301</div>
+                    <div class="sample-cell">CHG-1366</div>
+                    <div class="sample-cell">CHG-1415</div>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-secondary);line-height:1.38;background:rgba(7,11,17,0.72);padding:8px 10px;border-radius:7px;border:1px solid var(--border-subtle);">
+                    Independently reproducible by any auditor in <span class="mono" style="color:var(--cyan);">Python, Go, or Node</span> over UTF-8-sorted ticket keys — zero cherry-picking possible.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Col 3: Verify Manifest Cryptographic Seal -->
+              <div class="panel" style="display:flex;flex-direction:column;border-color:var(--emerald-border);">
+                <div class="panel-header">
+                  <span>VERIFY MANIFEST TAB</span>
+                  <span style="color:var(--emerald-bright);" id="s4-verify-badge">CHECKING…</span>
+                </div>
+                <div class="verify-body">
+                  <svg id="s4-seal-svg" viewBox="0 0 210 190" width="204" height="184" aria-label="Cryptographic SHA-256 verification seal">
+                    <circle cx="105" cy="95" r="76" fill="rgba(16,185,129,0.06)" stroke="#1d293d" stroke-width="2"/>
+                    <circle id="s4-ring-outer" cx="105" cy="95" r="76" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="478" stroke-dashoffset="478" transform="rotate(-90 105 95)"/>
+                    <circle id="s4-ring-dash" cx="105" cy="95" r="62" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 6" stroke-opacity="0.7"/>
+                    <path d="M105 46L66 62V96C66 122 83 142 105 150C127 142 144 122 144 96V62L105 46Z" fill="rgba(16,185,129,0.16)" stroke="#34d399" stroke-width="2.2"/>
+                    <path id="s4-check" d="M87 97L99 110L125 82" fill="none" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="62" stroke-dashoffset="62"/>
+                    <text x="105" y="182" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="11" font-weight="800" id="s4-seal-label">RECOMPUTING SHA-256…</text>
+                  </svg>
+
+                  <div class="verify-hashes">
+                    <div class="hash-line" id="s4-hash-pop">
+                      <div class="hash-k"><span>POPULATION_SHA256</span><span style="color:var(--emerald-bright);" id="s4-h1-ok">MATCH</span></div>
+                      <div class="hash-v">9f4e2a7c18b3d05e6a41b9e2c7f1083d…c821</div>
+                    </div>
+                    <div class="hash-line" id="s4-hash-chain">
+                      <div class="hash-k"><span>BINDER_CHAIN_SHA256</span><span style="color:var(--emerald-bright);" id="s4-h2-ok">MATCH</span></div>
+                      <div class="hash-v">3e8b5c01f9a24d77e310a8c5b4d291f0…4e7a</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCENE 5: MARKET & REVENUE ENGINE ==================== -->
+          <section class="scene" id="scene-4" aria-label="Scene 5: Market and Revenue Engine">
+            <div class="scene-kicker">
+              <span>CHAPTER 05 · COMMERCIAL ENGINE</span>
+              <span class="pill pill-emerald" style="padding:2px 8px;font-size:9.5px;">PAID VIA ATLASSIAN · ~95%+ GROSS MARGIN</span>
+            </div>
+            <h1 class="scene-headline">
+              High-margin <span class="accent-cyan">Atlassian Marketplace</span> engine built for <span class="accent-emerald">$2.5M+ ARR</span>.
+            </h1>
+
+            <div class="s5-wrap">
+              <!-- Market Sizing Tailwinds -->
+              <div class="s5-tailwinds">
+                <div class="tailwind-card">
+                  <div>
+                    <div class="tw-num">300k+</div>
+                    <div class="tw-label">Atlassian Cloud customers globally; enterprise Jira &amp; JSM footprint</div>
+                  </div>
+                  <span class="pill pill-cyan">TAM</span>
+                </div>
+                <div class="tailwind-card">
+                  <div>
+                    <div class="tw-num" style="color:var(--amber-bright);">SOC 2 · ISO · DORA</div>
+                    <div class="tw-label">Mandatory annual change-control audits driving non-discretionary spend</div>
+                  </div>
+                  <span class="pill pill-amber">DEMAND</span>
+                </div>
+                <div class="tailwind-card">
+                  <div>
+                    <div class="tw-num" style="color:var(--emerald-bright);">$0 Infra COGS</div>
+                    <div class="tw-label">100% Runs on Atlassian Forge + Solution Partner reseller channel</div>
+                  </div>
+                  <span class="pill pill-emerald">MARGIN</span>
+                </div>
+              </div>
+
+              <!-- Pricing Ladder + ARR Chart -->
+              <div class="s5-main-grid">
+                <!-- Left: Exact Graduated Cloud Pricing -->
+                <div class="panel" style="display:flex;flex-direction:column;">
+                  <div class="panel-header">
+                    <span>GRADUATED JIRA CLOUD PRICING</span>
+                    <span style="color:var(--cyan);">PAID VIA ATLASSIAN</span>
+                  </div>
+                  <div class="pricing-body">
+                    <div class="tier-row free-tier" id="s5-tier-0">
+                      <span style="color:var(--emerald-bright);font-weight:700;">1–10 users</span>
+                      <div class="tier-bar-track"><div class="tier-bar-fill" style="width:14%;background:var(--emerald);"></div></div>
+                      <span class="tier-price" style="color:var(--emerald-bright);">$0.00 FREE</span>
+                    </div>
+                    <div class="tier-row" id="s5-tier-1">
+                      <span>11–100 users</span>
+                      <div class="tier-bar-track"><div class="tier-bar-fill" style="width:100%;"></div></div>
+                      <span class="tier-price">$2.25 /u/mo</span>
+                    </div>
+                    <div class="tier-row" id="s5-tier-2">
+                      <span>101–250 users</span>
+                      <div class="tier-bar-track"><div class="tier-bar-fill" style="width:68%;"></div></div>
+                      <span class="tier-price">$1.50 /u/mo</span>
+                    </div>
+                    <div class="tier-row" id="s5-tier-3">
+                      <span>251–1,000</span>
+                      <div class="tier-bar-track"><div class="tier-bar-fill" style="width:46%;"></div></div>
+                      <span class="tier-price">$1.00 /u/mo</span>
+                    </div>
+                    <div class="tier-row" id="s5-tier-4">
+                      <span>1,001–2,500</span>
+                      <div class="tier-bar-track"><div class="tier-bar-fill" style="width:28%;"></div></div>
+                      <span class="tier-price">$0.60 /u/mo</span>
+                    </div>
+                    <div class="tier-row" id="s5-tier-5">
+                      <span>2,501+ users</span>
+                      <div class="tier-bar-track"><div class="tier-bar-fill" style="width:18%;"></div></div>
+                      <span class="tier-price">$0.35 / $0.20</span>
+                    </div>
+
+                    <div class="pricing-foot">
+                      <span class="pill pill-amber" style="padding:3px 9px;">1.5× Multi-Instance Multiplier</span>
+                      <span class="pill pill-emerald" style="padding:3px 9px;">Partner Reseller Enabled</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Animated ARR Scale Chart -->
+                <div class="panel" style="display:flex;flex-direction:column;border-color:var(--emerald-border);">
+                  <div class="panel-header">
+                    <span>ARR SCALE TRAJECTORY · MID-MARKET &amp; ENTERPRISE</span>
+                    <span style="color:var(--emerald-bright);" id="s5-arr-live">$2.5M+ ARR</span>
+                  </div>
+                  <div class="arr-body">
+                    <svg id="s5-arr-svg" viewBox="0 0 580 238" width="100%" height="226" aria-label="Change Guard ARR Scale Chart">
+                      <defs>
+                        <linearGradient id="barGrad1" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#38bdf8"/>
+                          <stop offset="100%" stop-color="rgba(56,189,248,0.18)"/>
+                        </linearGradient>
+                        <linearGradient id="barGrad2" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#10b981"/>
+                          <stop offset="100%" stop-color="rgba(16,185,129,0.2)"/>
+                        </linearGradient>
+                        <linearGradient id="barGrad3" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#34d399"/>
+                          <stop offset="55%" stop-color="#10b981"/>
+                          <stop offset="100%" stop-color="rgba(56,189,248,0.25)"/>
+                        </linearGradient>
+                      </defs>
+
+                      <!-- Horizontal grid lines -->
+                      <g stroke="#1d293d" stroke-width="1" stroke-dasharray="4 4">
+                        <line x1="48" y1="36" x2="554" y2="36"/>
+                        <line x1="48" y1="86" x2="554" y2="86"/>
+                        <line x1="48" y1="136" x2="554" y2="136"/>
+                        <line x1="48" y1="186" x2="554" y2="186"/>
+                      </g>
+
+                      <!-- Y-axis labels -->
+                      <g fill="#6c7c94" font-family="ui-monospace, monospace" font-size="10" text-anchor="end">
+                        <text x="42" y="40">$2.5M</text>
+                        <text x="42" y="90">$1.5M</text>
+                        <text x="42" y="140">$750k</text>
+                        <text x="42" y="190">$0</text>
+                      </g>
+
+                      <!-- Bars (animated heights via JS) -->
+                      <rect id="s5-bar-1" x="88" y="164" width="104" height="22" rx="6" fill="url(#barGrad1)" stroke="#38bdf8" stroke-width="1.2"/>
+                      <rect id="s5-bar-2" x="248" y="128" width="104" height="58" rx="6" fill="url(#barGrad2)" stroke="#10b981" stroke-width="1.2"/>
+                      <rect id="s5-bar-3" x="408" y="34" width="104" height="152" rx="6" fill="url(#barGrad3)" stroke="#34d399" stroke-width="1.6"/>
+
+                      <!-- Growth curve -->
+                      <path id="s5-curve" d="M140 162 Q235 148 300 124 T460 32" fill="none" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="420" stroke-dashoffset="0"/>
+                      <circle id="s5-dot-1" cx="140" cy="162" r="5" fill="#fbbf24" stroke="#070b11" stroke-width="2"/>
+                      <circle id="s5-dot-2" cx="300" cy="124" r="5" fill="#fbbf24" stroke="#070b11" stroke-width="2"/>
+                      <circle id="s5-dot-3" cx="460" cy="32" r="6" fill="#34d399" stroke="#ffffff" stroke-width="2"/>
+
+                      <!-- Value labels -->
+                      <g font-family="ui-monospace, monospace" text-anchor="middle" font-weight="800">
+                        <text id="s5-val-1" x="140" y="150" fill="#38bdf8" font-size="14">$180k</text>
+                        <text id="s5-val-2" x="300" y="112" fill="#34d399" font-size="15">$720k</text>
+                        <text id="s5-val-3" x="460" y="21" fill="#34d399" font-size="17">$2.5M+</text>
+                      </g>
+
+                      <!-- X-axis customer tiers -->
+                      <g font-family="ui-monospace, monospace" text-anchor="middle" font-size="10.5">
+                        <text x="140" y="206" fill="#eef3f9" font-weight="700">25 Customers</text>
+                        <text x="140" y="221" fill="#6c7c94" font-size="9.5">Seed Validation</text>
+
+                        <text x="300" y="206" fill="#eef3f9" font-weight="700">100 Customers</text>
+                        <text x="300" y="221" fill="#6c7c94" font-size="9.5">Marketplace Flywheel</text>
+
+                        <text x="460" y="206" fill="#34d399" font-weight="700">350 Customers</text>
+                        <text x="460" y="221" fill="#9aa9c0" font-size="9.5">Enterprise + 1.5× Multi-Site</text>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Synchronized Audience Caption Deck (Both | Layman | Technical) -->
+        <footer class="caption-deck" id="caption-deck" aria-live="polite">
+          <div class="caption-line" id="cap-row-layman">
+            <span class="cap-badge cap-badge-layman">LAYMAN</span>
+            <span class="cap-text" id="cap-text-layman">Imagine proving to inspectors that every bolt on a bridge was checked before cars crossed — by digging through 10,000 messy Jira tickets by hand.</span>
+          </div>
+          <div class="caption-line" id="cap-row-tech">
+            <span class="cap-badge cap-badge-tech">TECHNICAL</span>
+            <span class="cap-text cap-text-tech" id="cap-text-tech">SOC 2 CC8.1, ISO 27001 A.8.32 &amp; DORA demand complete change populations, pre-deploy approvals, and tamper-evident audit trails across Jira Cloud &amp; JSM.</span>
+          </div>
+        </footer>
+
+        <!-- Brief Play/Pause Feedback Toast -->
+        <div id="play-toast" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Cinema Player Bar -->
+    <nav id="player-bar" aria-label="Explainer Video Controls">
+      <div class="scrubber-wrap" id="scrubber-wrap" role="slider" aria-label="Timeline Scrubber" aria-valuemin="0" aria-valuemax="70" aria-valuenow="0" tabindex="0">
+        <div class="scrubber-tooltip" id="scrubber-tooltip">00:00 · The Audit Nightmare</div>
+        <div class="scrubber-rail" id="scrubber-rail">
+          <div class="scrubber-fill" id="scrubber-fill"></div>
+          <div class="scrubber-thumb" id="scrubber-thumb"></div>
+          <!-- 5 Chapter Markers injected by JS -->
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <!-- Left Transport Controls -->
+        <div class="ctrl-group">
+          <button type="button" class="btn btn-primary" id="btn-play" title="Play / Pause (Space)" aria-label="Play or Pause">❚❚</button>
+          <button type="button" class="btn" id="btn-restart" title="Restart (R)" aria-label="Restart">↺</button>
+          <button type="button" class="btn" id="btn-prev" title="Previous Scene (←)" aria-label="Previous Scene">⏮</button>
+          <button type="button" class="btn" id="btn-next" title="Next Scene (→)" aria-label="Next Scene">⏭</button>
+          <div class="timecode"><strong id="tc-cur">00:00</strong> / <span id="tc-tot">01:10</span></div>
+          <div class="dock-scene-label" id="dock-scene-label">1. The Audit Nightmare</div>
+        </div>
+
+        <!-- Right Mode, Speed, Audio, Fullscreen Controls -->
+        <div class="ctrl-group">
+          <!-- Audience Caption Mode Toggle -->
+          <div class="seg-group" role="group" aria-label="Audience Caption Mode">
+            <span class="seg-label">Captions</span>
+            <button type="button" class="seg-btn active-emerald" data-cap-mode="both" id="cap-btn-both">Both</button>
+            <button type="button" class="seg-btn" data-cap-mode="layman" id="cap-btn-layman">Layman</button>
+            <button type="button" class="seg-btn" data-cap-mode="tech" id="cap-btn-tech">Technical</button>
+          </div>
+
+          <!-- Speed Toggle -->
+          <div class="seg-group" role="group" aria-label="Playback Speed">
+            <button type="button" class="seg-btn active" data-speed="1">1x</button>
+            <button type="button" class="seg-btn" data-speed="1.25">1.25x</button>
+            <button type="button" class="seg-btn" data-speed="1.5">1.5x</button>
+          </div>
+
+          <!-- Optional Web Audio Synth SFX Toggle (Muted by default) -->
+          <button type="button" class="btn" id="btn-sfx" title="Toggle Subtle Synth SFX (M)" aria-pressed="false">🔇 SFX</button>
+
+          <!-- Fullscreen Toggle -->
+          <button type="button" class="btn" id="btn-fs" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. TIMELINE & SCENE DATA (70.0 SECONDS TOTAL — 5 TIMED CHAPTERS)
+         ===================================================================== */
+      const SCENES = [
+        {
+          id: 0,
+          num: '01 / 05',
+          shortTitle: '1. The Audit Nightmare',
+          hudTitle: 'THE AUDIT NIGHTMARE',
+          start: 0.0,
+          end: 14.0,
+          accent: [239, 68, 68],
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Imagine proving to inspectors that every bolt on a bridge was checked before cars crossed — by digging through 10,000 messy Jira tickets by hand.',
+              tech: 'SOC 2 CC8.1, ISO 27001 A.8.32 & DORA demand complete change populations, pre-deploy approvals, and immutable trails across Jira Cloud & JSM.'
+            },
+            {
+              at: 0.52,
+              layman: 'Worse yet: spreadsheets never catch when someone quietly edits a closed ticket weeks after a release to cover up missing sign-offs.',
+              tech: 'Manual JQL CSV exports break chain-of-custody, risk formula injection, and miss silent post-closure mutations to description, priority & fixVersions.'
+            }
+          ]
+        },
+        {
+          id: 1,
+          num: '02 / 05',
+          shortTitle: '2. Meet Change Guard',
+          hudTitle: 'MEET CHANGE GUARD',
+          start: 14.0,
+          end: 27.0,
+          accent: [16, 185, 129],
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Meet Change Guard: a 1-click tamper-evident Evidence Binder that lives 100% inside your own Jira Cloud — your data never leaves Atlassian.',
+              tech: 'Pure Atlassian Forge app (nodejs22.x, Forge UI Kit) with zero Connect modules, zero external servers, and zero external.fetch egress.'
+            },
+            {
+              at: 0.52,
+              layman: 'Because it is strictly read-only and stores no personal data in logs, InfoSec approves it in minutes and auditors get proof they trust.',
+              tech: 'Strictly read-only OAuth 2.0 scopes (read:jira-work, read:jira-user, read:servicedesk-request) with tenant-isolated Forge SQL persistence.'
+            }
+          ]
+        },
+        {
+          id: 2,
+          num: '03 / 05',
+          shortTitle: '3. Under the Hood',
+          hudTitle: 'UNDER THE HOOD · ARCHITECTURE',
+          start: 27.0,
+          end: 43.0,
+          accent: [56, 189, 248],
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Behind one click, Change Guard freezes the exact list of changes, seals it with a cryptographic fingerprint, and inspects every ticket automatically.',
+              tech: 'Forge Async Events (change-guard-audit-queue, 600s worker) locks populations and seals an RFC-8785 SHA-256 Population Manifest in Forge SQL.'
+            },
+            {
+              at: 0.48,
+              layman: 'All 6 controls run deterministically: nobody approved their own deploy, approvals came first, PR links & rollback plans exist, and closed tickets stay untouched.',
+              tech: 'Evaluates 6 deterministic controls — SoD (+ native JSM approvals), pre-deploy timing, workflow trail, PR traceability, ADF/rollback evidence & post-closure edits.'
+            }
+          ]
+        },
+        {
+          id: 3,
+          num: '04 / 05',
+          shortTitle: '4. Live Binder & Verify',
+          hudTitle: 'EVIDENCE BINDER & VERIFY MANIFEST',
+          start: 43.0,
+          end: 57.0,
+          accent: [16, 185, 129],
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Export a 6-file Evidence Binder in one click and draw a fair, reproducible random sample so auditors never worry about cherry-picked tickets.',
+              tech: 'Generates 6 formula-safe artifacts (Population, Controls, Changelogs CSVs, HTML Report, JSON Binder, manifest.sha256.json) + SHA-256(seed:counter) Fisher–Yates sampler.'
+            },
+            {
+              at: 0.52,
+              layman: 'Paste the manifest into the built-in Verify tab: if even one comma changed after export, the green cryptographic seal catches it instantly.',
+              tech: 'Verify Manifest independently recomputes POPULATION_SHA256 & BINDER_CHAIN_SHA256 to prove end-to-end RFC-8785 cryptographic integrity.'
+            }
+          ]
+        },
+        {
+          id: 4,
+          num: '05 / 05',
+          shortTitle: '5. Market & Revenue Engine',
+          hudTitle: 'MARKET & REVENUE ENGINE',
+          start: 57.0,
+          end: 70.0,
+          accent: [245, 158, 11],
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Every growing Jira Cloud org faces SOC 2, ISO 27001, or DORA audits — and Change Guard bills seamlessly through Atlassian Marketplace.',
+              tech: 'Graduated Cloud pricing: 1–10 Free, $2.25 → $1.50 → $1.00 → $0.60 → $0.35/$0.20 per user/mo, plus 1.5x multi-instance & Solution Partner channel.'
+            },
+            {
+              at: 0.50,
+              layman: 'With zero external servers to run, growing from 25 to 350 customers unlocks $180k to $2.5M+ in recurring revenue at software-best margins.',
+              tech: 'Near-zero infra COGS on Forge yields ~95%+ gross margin: 25 / 100 / 350 mid-market & enterprise accounts scale to $180k / $720k / $2.5M+ ARR.'
+            }
+          ]
+        }
+      ];
+
+      const TOTAL_DURATION = SCENES[SCENES.length - 1].end; // 70.0s
+
+      /* =====================================================================
+         2. STATE & DOM REFERENCES
+         ===================================================================== */
+      const state = {
+        time: 0.0,
+        playing: true,
+        speed: 1.0,
+        captionMode: 'both', // 'both' | 'layman' | 'tech'
+        sfxEnabled: false,
+        activeSceneIdx: 0,
+        lastFrameTs: null,
+        dragging: false,
+        lastSfxMilestone: ''
+      };
+
+      const elStageViewport = document.getElementById('stage-viewport');
+      const elStage = document.getElementById('stage');
+      const elHudChNum = document.getElementById('hud-ch-num');
+      const elHudChName = document.getElementById('hud-ch-name');
+      const elDockSceneLabel = document.getElementById('dock-scene-label');
+      const elTcCur = document.getElementById('tc-cur');
+      const elTcTot = document.getElementById('tc-tot');
+      const elBtnPlay = document.getElementById('btn-play');
+      const elBtnRestart = document.getElementById('btn-restart');
+      const elBtnPrev = document.getElementById('btn-prev');
+      const elBtnNext = document.getElementById('btn-next');
+      const elBtnSfx = document.getElementById('btn-sfx');
+      const elBtnFs = document.getElementById('btn-fs');
+      const elScrubberWrap = document.getElementById('scrubber-wrap');
+      const elScrubberRail = document.getElementById('scrubber-rail');
+      const elScrubberFill = document.getElementById('scrubber-fill');
+      const elScrubberThumb = document.getElementById('scrubber-thumb');
+      const elScrubberTooltip = document.getElementById('scrubber-tooltip');
+      const elCaptionDeck = document.getElementById('caption-deck');
+      const elCapRowLayman = document.getElementById('cap-row-layman');
+      const elCapRowTech = document.getElementById('cap-row-tech');
+      const elCapTextLayman = document.getElementById('cap-text-layman');
+      const elCapTextTech = document.getElementById('cap-text-tech');
+      const elPlayToast = document.getElementById('play-toast');
+
+      const sceneEls = SCENES.map((s) => document.getElementById('scene-' + s.id));
+      const chapterMarkerEls = [];
+
+      // Scene 1 interactive elements
+      const s1Car1 = document.getElementById('s1-car-1');
+      const s1Car2 = document.getElementById('s1-car-2');
+      const s1Car3 = document.getElementById('s1-car-3');
+      const s1ScanBeam = document.getElementById('s1-scan-beam');
+      const s1ScanLine = document.getElementById('s1-scan-line');
+      const s1TicketCount = document.getElementById('s1-ticket-count');
+      const s1HoursCount = document.getElementById('s1-hours-count');
+      const s1ScanStatus = document.getElementById('s1-scan-status');
+      const s1Tickets = [0, 1, 2, 3].map((i) => document.getElementById('s1-tk-' + i));
+      const s1TamperCard = document.getElementById('s1-tamper-card');
+      const s1BoltsAlert = ['s1-bolt-a', 's1-bolt-b', 's1-bolt-c'].map((id) => document.getElementById(id));
+
+      // Scene 2 elements
+      const s2Pulse1 = document.getElementById('s2-pulse-1');
+      const s2Pulse2 = document.getElementById('s2-pulse-2');
+      const s2RunBtn = document.getElementById('s2-run-btn');
+      const s2Perimeter = document.getElementById('s2-perimeter');
+      const s2Pillars = [0, 1, 2].map((i) => document.getElementById('s2-p-' + i));
+
+      // Scene 3 elements
+      const s3Pkt1 = document.getElementById('s3-pkt-1');
+      const s3Pkt2 = document.getElementById('s3-pkt-2');
+      const s3Pkt3 = document.getElementById('s3-pkt-3');
+      const s3Controls = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById('s3-c-' + i));
+
+      // Scene 4 elements
+      const s4Artifacts = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById('s4-art-' + i));
+      const s4SampleCells = Array.from(document.querySelectorAll('#s4-sample-grid .sample-cell'));
+      const s4PickedIndices = [0, 2, 5, 7, 10, 13, 15];
+      const s4RingOuter = document.getElementById('s4-ring-outer');
+      const s4RingDash = document.getElementById('s4-ring-dash');
+      const s4Check = document.getElementById('s4-check');
+      const s4SealLabel = document.getElementById('s4-seal-label');
+      const s4VerifyBadge = document.getElementById('s4-verify-badge');
+      const s4HashPop = document.getElementById('s4-hash-pop');
+      const s4HashChain = document.getElementById('s4-hash-chain');
+
+      // Scene 5 elements
+      const s5Tiers = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById('s5-tier-' + i));
+      const s5Bar1 = document.getElementById('s5-bar-1');
+      const s5Bar2 = document.getElementById('s5-bar-2');
+      const s5Bar3 = document.getElementById('s5-bar-3');
+      const s5Curve = document.getElementById('s5-curve');
+      const s5Dot1 = document.getElementById('s5-dot-1');
+      const s5Dot2 = document.getElementById('s5-dot-2');
+      const s5Dot3 = document.getElementById('s5-dot-3');
+      const s5Val1 = document.getElementById('s5-val-1');
+      const s5Val2 = document.getElementById('s5-val-2');
+      const s5Val3 = document.getElementById('s5-val-3');
+      const s5ArrLive = document.getElementById('s5-arr-live');
+
+      /* =====================================================================
+         3. UTILITY HELPERS
+         ===================================================================== */
+      function clamp01(v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+      }
+
+      function easeOutCubic(x) {
+        const t = clamp01(x);
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeOutExpo(x) {
+        const t = clamp01(x);
+        return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec + 0.0001));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+      }
+
+      function getSceneForTime(t) {
+        for (let i = SCENES.length - 1; i >= 0; i--) {
+          if (t >= SCENES[i].start) return SCENES[i];
+        }
+        return SCENES[0];
+      }
+
+      /* =====================================================================
+         4. OPTIONAL WEB AUDIO API SYNTH ENGINE (MUTED BY DEFAULT)
+         ===================================================================== */
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!state.sfxEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, gainPeak, delaySec) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + (delaySec || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak || 0.035, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      }
+
+      function playSceneChime(sceneId) {
+        if (!state.sfxEnabled) return;
+        const chords = [
+          [220, 277.18],       // Scene 1: tense minor-ish
+          [261.63, 329.63, 392], // Scene 2: clean major relief
+          [293.66, 440, 523.25], // Scene 3: tech clarity
+          [329.63, 493.88, 659.25], // Scene 4: cryptographic chime
+          [261.63, 392, 523.25, 659.25] // Scene 5: executive uplift
+        ];
+        const notes = chords[sceneId] || chords[0];
+        notes.forEach(function (n, idx) {
+          playTone(n, 0.42, 'triangle', 0.024, idx * 0.045);
+        });
+      }
+
+      function playSealChime() {
+        if (!state.sfxEnabled) return;
+        playTone(587.33, 0.25, 'sine', 0.03, 0);
+        playTone(880, 0.45, 'sine', 0.032, 0.07);
+      }
+
+      /* =====================================================================
+         5. RESPONSIVE 16:9 STAGE SCALING (IFRAME + FULLSCREEN)
+         ===================================================================== */
+      function fitStage() {
+        const vw = elStageViewport.clientWidth || window.innerWidth;
+        const vh = elStageViewport.clientHeight || (window.innerHeight - 64);
+        const pad = vw < 700 ? 6 : 16;
+        const scale = Math.min((vw - pad) / 1280, (vh - pad) / 720);
+        elStage.style.transform = 'scale(' + Math.max(0.2, scale).toFixed(4) + ')';
+      }
+
+      /* =====================================================================
+         6. 60FPS HiDPI AMBIENT DATA-PARTICLE CANVAS
+         ===================================================================== */
+      const bgCanvas = document.getElementById('bg-canvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      let bgW = 1280;
+      let bgH = 720;
+      const PARTICLES = [];
+
+      for (let i = 0; i < 64; i++) {
+        PARTICLES.push({
+          x: ((i * 197.3) % 1000) / 1000,
+          y: ((i * 353.7) % 1000) / 1000,
+          vx: (((i % 7) - 3) * 0.0045) || 0.006,
+          vy: ((((i * 3) % 9) - 4) * 0.0032) || -0.004,
+          r: 1.2 + (i % 4) * 0.65,
+          phase: i * 0.7
+        });
+      }
+
+      function resizeBgCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgW = window.innerWidth;
+        bgH = window.innerHeight;
+        bgCanvas.width = Math.floor(bgW * dpr);
+        bgCanvas.height = Math.floor(bgH * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawAmbientCanvas(t, scene) {
+        bgCtx.clearRect(0, 0, bgW, bgH);
+
+        // Subtle scene-reactive atmospheric glow
+        const rgb = scene.accent;
+        const grad = bgCtx.createRadialGradient(
+          bgW * (0.25 + 0.5 * ((Math.sin(t * 0.25) + 1) * 0.5)),
+          bgH * 0.18,
+          20,
+          bgW * 0.5,
+          bgH * 0.45,
+          Math.max(bgW, bgH) * 0.75
+        );
+        grad.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0.11)');
+        grad.addColorStop(0.55, 'rgba(13,20,32,0.04)');
+        grad.addColorStop(1, 'rgba(7,11,17,0)');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgW, bgH);
+
+        // Compute deterministic particle positions from t so scrubbing moves smoothly too
+        const pts = [];
+        for (let i = 0; i < PARTICLES.length; i++) {
+          const p = PARTICLES[i];
+          const px = (((p.x + p.vx * t) % 1) + 1) % 1;
+          const py = (((p.y + p.vy * t) % 1) + 1) % 1;
+          const x = px * bgW;
+          const y = py * bgH;
+          pts.push({ x: x, y: y, r: p.r, phase: p.phase });
+        }
+
+        // Subtle constellation edges
+        bgCtx.lineWidth = 0.8;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            const dx = pts[i].x - pts[j].x;
+            const dy = pts[i].y - pts[j].y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 14500) {
+              const alpha = (1 - Math.sqrt(d2) / 120) * 0.14;
+              bgCtx.strokeStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha.toFixed(3) + ')';
+              bgCtx.beginPath();
+              bgCtx.moveTo(pts[i].x, pts[i].y);
+              bgCtx.lineTo(pts[j].x, pts[j].y);
+              bgCtx.stroke();
+            }
+          }
+        }
+
+        // Glowing nodes
+        for (let i = 0; i < pts.length; i++) {
+          const pt = pts[i];
+          const pulse = 0.45 + 0.45 * Math.sin(t * 2.2 + pt.phase);
+          bgCtx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (0.28 + pulse * 0.45).toFixed(3) + ')';
+          bgCtx.beginPath();
+          bgCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      }
+
+      /* =====================================================================
+         7. DETERMINISTIC SCENE ANIMATORS (RICH FRAME AT t=0 & ANY SCRUB POS)
+         ===================================================================== */
+      function animateScene0(p, t) {
+        // Bridge traffic smoothly crossing the span
+        const c1 = 26 + ((t * 58) % 564);
+        const c2 = 26 + ((t * 44 + 210) % 564);
+        const c3 = 26 + ((t * 68 + 390) % 564);
+        s1Car1.setAttribute('x', c1.toFixed(1));
+        s1Car2.setAttribute('x', c2.toFixed(1));
+        s1Car3.setAttribute('x', c3.toFixed(1));
+
+        // Red inspection radar sweeping across bridge
+        const sweep = 62 + ((Math.sin(t * 1.15) + 1) * 0.5) * 470;
+        s1ScanBeam.setAttribute('x', (sweep - 38).toFixed(1));
+        s1ScanLine.setAttribute('x1', sweep.toFixed(1));
+        s1ScanLine.setAttribute('x2', sweep.toFixed(1));
+
+        // Alert bolts pulsing
+        const boltPulse = 5.6 + Math.abs(Math.sin(t * 4.5)) * 2.4;
+        for (let i = 0; i < s1BoltsAlert.length; i++) {
+          s1BoltsAlert[i].setAttribute('r', boltPulse.toFixed(2));
+        }
+
+        // Animated counters (already rich at t=0, escalating smoothly)
+        const tkCount = Math.floor(8240 + easeOutCubic(p * 1.35) * 2242);
+        const hrsCount = Math.floor(32 + easeOutCubic(p * 1.35) * 16);
+        s1TicketCount.textContent = tkCount.toLocaleString();
+        s1HoursCount.textContent = hrsCount + ' hrs';
+        s1ScanStatus.textContent = p > 0.55 ? '⚠ POST-CLOSURE TAMPERING DETECTED' : 'INSPECTING 10,000+ CHANGES…';
+
+        // Ticket stack kinetic entrance (visible immediately at t=0, refined stagger)
+        for (let i = 0; i < s1Tickets.length; i++) {
+          const prog = easeOutCubic((p + 0.16 - i * 0.08) / 0.25);
+          s1Tickets[i].style.opacity = (0.35 + 0.65 * prog).toFixed(3);
+          s1Tickets[i].style.transform = 'translateX(' + ((1 - prog) * 14).toFixed(1) + 'px)';
+        }
+
+        // Tamper card highlight pulse in second half of scene
+        const tamperGlow = p > 0.45 ? 0.22 + 0.14 * Math.sin(t * 5) : 0.12;
+        s1TamperCard.style.boxShadow = '0 0 30px rgba(239,68,68,' + tamperGlow.toFixed(3) + ')';
+        s1TamperCard.style.opacity = (0.65 + 0.35 * easeOutCubic((p - 0.15) / 0.35)).toFixed(3);
+      }
+
+      function animateScene1(p, t) {
+        // Animated dashed tenant boundary
+        s2Perimeter.setAttribute('stroke-dashoffset', (-t * 18).toFixed(1));
+
+        // Data pulses flowing strictly inside the Atlassian perimeter
+        const u1 = (t * 0.85) % 1;
+        const u2 = (t * 0.85 + 0.45) % 1;
+        s2Pulse1.setAttribute('cx', (168 + u1 * 40).toFixed(1));
+        s2Pulse2.setAttribute('cx', (366 + u2 * 36).toFixed(1));
+
+        // Subtle pulse on 1-click "Run Audit Scan" button
+        const btnPulse = 0.88 + 0.12 * Math.sin(t * 4.2);
+        s2RunBtn.setAttribute('fill-opacity', btnPulse.toFixed(3));
+
+        // 3 value pillars reveal
+        for (let i = 0; i < s2Pillars.length; i++) {
+          const prog = easeOutCubic((p + 0.1 - i * 0.18) / 0.28);
+          s2Pillars[i].style.opacity = (0.3 + 0.7 * prog).toFixed(3);
+          s2Pillars[i].style.transform = 'translateY(' + ((1 - prog) * 10).toFixed(1) + 'px)';
+        }
+      }
+
+      function animateScene2(p, t) {
+        // Pipeline packets streaming left -> right
+        const u1 = (t * 1.1) % 1;
+        const u2 = (t * 1.1 + 0.33) % 1;
+        const u3 = (t * 1.1 + 0.66) % 1;
+        s3Pkt1.setAttribute('cx', (258 + u1 * 54).toFixed(1));
+        s3Pkt2.setAttribute('cx', (566 + u2 * 54).toFixed(1));
+        s3Pkt3.setAttribute('cx', (874 + u3 * 54).toFixed(1));
+
+        // Sequential illumination of all 6 deterministic controls
+        for (let i = 0; i < s3Controls.length; i++) {
+          const threshold = 0.08 + i * 0.12;
+          const prog = easeOutCubic((p + 0.12 - i * 0.09) / 0.22);
+          const card = s3Controls[i];
+          card.style.opacity = (0.35 + 0.65 * prog).toFixed(3);
+          card.style.transform = 'translateY(' + ((1 - prog) * 8).toFixed(1) + 'px)';
+          const isLit = p >= threshold;
+          if (i === 5) {
+            card.classList.toggle('lit-amber', isLit);
+          } else {
+            card.classList.toggle('lit', isLit);
+          }
+        }
+      }
+
+      function animateScene3(p, t) {
+        // 6 artifacts sequentially sealing
+        for (let i = 0; i < s4Artifacts.length; i++) {
+          const prog = easeOutCubic((p + 0.1 - i * 0.09) / 0.2);
+          const card = s4Artifacts[i];
+          card.style.opacity = (0.35 + 0.65 * prog).toFixed(3);
+          card.style.transform = 'translateX(' + ((1 - prog) * -10).toFixed(1) + 'px)';
+          card.classList.toggle('sealed', p >= 0.1 + i * 0.09);
+        }
+
+        // Deterministic Random Sampler picking tickets progressively
+        const pickedCount = Math.min(s4PickedIndices.length, Math.floor(1 + p * (s4PickedIndices.length + 2)));
+        for (let i = 0; i < s4SampleCells.length; i++) {
+          const rank = s4PickedIndices.indexOf(i);
+          s4SampleCells[i].classList.toggle('picked', rank !== -1 && rank < pickedCount);
+        }
+
+        // Verify Manifest ring + checkmark animation
+        const sealProg = easeOutCubic((p - 0.12) / 0.52);
+        const ringOffset = 478 * (1 - sealProg);
+        s4RingOuter.setAttribute('stroke-dashoffset', ringOffset.toFixed(1));
+        s4RingDash.setAttribute('transform', 'rotate(' + ((t * 22) % 360).toFixed(1) + ' 105 95)');
+
+        const checkProg = easeOutCubic((p - 0.5) / 0.22);
+        s4Check.setAttribute('stroke-dashoffset', (62 * (1 - checkProg)).toFixed(1));
+
+        const verified = p >= 0.56;
+        s4VerifyBadge.textContent = verified ? '✓ VERIFIED' : 'VERIFYING…';
+        s4SealLabel.textContent = verified ? 'ZERO TAMPERING DETECTED' : 'RECOMPUTING SHA-256…';
+        s4HashPop.classList.toggle('matched', p >= 0.42);
+        s4HashChain.classList.toggle('matched', verified);
+
+        if (verified && state.playing && state.lastSfxMilestone !== 's4-verified') {
+          state.lastSfxMilestone = 's4-verified';
+          playSealChime();
+        }
+      }
+
+      function animateScene4(p) {
+        // Pricing tiers cascade in
+        for (let i = 0; i < s5Tiers.length; i++) {
+          const prog = easeOutCubic((p + 0.14 - i * 0.06) / 0.22);
+          s5Tiers[i].style.opacity = (0.35 + 0.65 * prog).toFixed(3);
+          s5Tiers[i].style.transform = 'translateX(' + ((1 - prog) * -10).toFixed(1) + 'px)';
+        }
+
+        // Animated rising ARR bars
+        const b1 = easeOutExpo((p + 0.08) / 0.35);
+        const b2 = easeOutExpo((p - 0.05) / 0.42);
+        const b3 = easeOutExpo((p - 0.16) / 0.48);
+
+        const h1 = Math.max(8, 28 * b1);
+        const h2 = Math.max(12, 68 * b2);
+        const h3 = Math.max(18, 152 * b3);
+
+        const y1 = 186 - h1;
+        const y2 = 186 - h2;
+        const y3 = 186 - h3;
+
+        s5Bar1.setAttribute('y', y1.toFixed(1));
+        s5Bar1.setAttribute('height', h1.toFixed(1));
+        s5Dot1.setAttribute('cy', (y1 - 2).toFixed(1));
+        s5Val1.setAttribute('y', (y1 - 14).toFixed(1));
+
+        s5Bar2.setAttribute('y', y2.toFixed(1));
+        s5Bar2.setAttribute('height', h2.toFixed(1));
+        s5Dot2.setAttribute('cy', (y2 - 2).toFixed(1));
+        s5Val2.setAttribute('y', (y2 - 14).toFixed(1));
+
+        s5Bar3.setAttribute('y', y3.toFixed(1));
+        s5Bar3.setAttribute('height', h3.toFixed(1));
+        s5Dot3.setAttribute('cy', (y3 - 2).toFixed(1));
+        s5Val3.setAttribute('y', (y3 - 13).toFixed(1));
+
+        // Curve draw-in
+        const curveProg = easeOutCubic((p - 0.08) / 0.56);
+        s5Curve.setAttribute('stroke-dashoffset', (420 * (1 - curveProg)).toFixed(1));
+
+        // Dynamic ARR readout
+        const arr1 = Math.round(180 * b1);
+        const arr2 = Math.round(720 * b2);
+        const arr3 = (2.5 * b3).toFixed(1);
+        s5Val1.textContent = '$' + arr1 + 'k';
+        s5Val2.textContent = '$' + arr2 + 'k';
+        s5Val3.textContent = b3 > 0.96 ? '$2.5M+' : '$' + arr3 + 'M';
+        s5ArrLive.textContent = b3 > 0.96 ? '$2.5M+ ARR TARGET' : 'SCALING TO $' + arr3 + 'M ARR';
+      }
+
+      /* =====================================================================
+         8. MASTER RENDER FUNCTION (SYNCS SCENES, CAPTIONS, HUD, SCRUBBER)
+         ===================================================================== */
+      function updateCaptions(scene, sceneProgress) {
+        let beat = scene.beats[0];
+        for (let i = scene.beats.length - 1; i >= 0; i--) {
+          if (sceneProgress >= scene.beats[i].at) {
+            beat = scene.beats[i];
+            break;
+          }
+        }
+        if (elCapTextLayman.textContent !== beat.layman) {
+          elCapTextLayman.textContent = beat.layman;
+        }
+        if (elCapTextTech.textContent !== beat.tech) {
+          elCapTextTech.textContent = beat.tech;
+        }
+      }
+
+      function applyCaptionMode(mode) {
+        state.captionMode = mode;
+        elCapRowLayman.classList.toggle('hidden-mode', mode === 'tech');
+        elCapRowTech.classList.toggle('hidden-mode', mode === 'layman');
+        elCaptionDeck.classList.toggle('single-mode', mode !== 'both');
+
+        document.querySelectorAll('[data-cap-mode]').forEach(function (btn) {
+          const m = btn.getAttribute('data-cap-mode');
+          btn.classList.remove('active', 'active-amber', 'active-emerald');
+          if (m === mode) {
+            if (m === 'both') btn.classList.add('active-emerald');
+            else if (m === 'layman') btn.classList.add('active-amber');
+            else btn.classList.add('active');
+          }
+        });
+      }
+
+      function renderFrame(t) {
+        const clampedT = ((t % TOTAL_DURATION) + TOTAL_DURATION) % TOTAL_DURATION;
+        const scene = getSceneForTime(clampedT);
+        const sceneDur = scene.end - scene.start;
+        const sceneProgress = clamp01((clampedT - scene.start) / sceneDur);
+
+        // Scene switching
+        if (state.activeSceneIdx !== scene.id) {
+          state.activeSceneIdx = scene.id;
+          state.lastSfxMilestone = '';
+          if (state.playing) playSceneChime(scene.id);
+        }
+
+        for (let i = 0; i < sceneEls.length; i++) {
+          sceneEls[i].classList.toggle('active', i === scene.id);
+        }
+
+        // Update HUD & dock metadata
+        elHudChNum.textContent = scene.num;
+        elHudChName.textContent = scene.hudTitle;
+        elDockSceneLabel.textContent = scene.shortTitle;
+
+        // Update scrubber & timecode
+        const pct = (clampedT / TOTAL_DURATION) * 100;
+        elScrubberFill.style.width = pct.toFixed(3) + '%';
+        elScrubberThumb.style.left = pct.toFixed(3) + '%';
+        elScrubberWrap.setAttribute('aria-valuenow', clampedT.toFixed(1));
+        elTcCur.textContent = formatTime(clampedT);
+        elTcTot.textContent = formatTime(TOTAL_DURATION);
+
+        for (let i = 0; i < chapterMarkerEls.length; i++) {
+          chapterMarkerEls[i].classList.toggle('active', i === scene.id);
+        }
+
+        // Update synchronized captions
+        updateCaptions(scene, sceneProgress);
+
+        // Animate active scene visuals deterministically
+        if (scene.id === 0) animateScene0(sceneProgress, clampedT);
+        else if (scene.id === 1) animateScene1(sceneProgress, clampedT);
+        else if (scene.id === 2) animateScene2(sceneProgress, clampedT);
+        else if (scene.id === 3) animateScene3(sceneProgress, clampedT);
+        else if (scene.id === 4) animateScene4(sceneProgress, clampedT);
+
+        // Render 60fps ambient particle canvas
+        drawAmbientCanvas(clampedT, scene);
+      }
+
+      /* =====================================================================
+         9. TRANSPORT CONTROLS, SCRUBBER & KEYBOARD SHORTCUTS
+         ===================================================================== */
+      let toastTimer = null;
+      function showPlayToast(symbol) {
+        elPlayToast.innerHTML = '<span style="font-size:24px;color:#34d399;">' + symbol + '</span>';
+        elPlayToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          elPlayToast.classList.remove('show');
+        }, 420);
+      }
+
+      function setPlaying(nextPlaying, showToast) {
+        state.playing = nextPlaying;
+        elBtnPlay.textContent = nextPlaying ? '❚❚' : '▶';
+        elBtnPlay.setAttribute('aria-label', nextPlaying ? 'Pause' : 'Play');
+        if (showToast) showPlayToast(nextPlaying ? '▶' : '❚❚');
+      }
+
+      function seekTo(sec) {
+        state.time = Math.max(0, Math.min(TOTAL_DURATION - 0.01, sec));
+        state.lastSfxMilestone = '';
+        renderFrame(state.time);
+      }
+
+      function jumpScene(delta) {
+        const cur = getSceneForTime(state.time);
+        // If going back and more than 2s into current scene, restart current scene
+        if (delta < 0 && (state.time - cur.start) > 2.2) {
+          seekTo(cur.start);
+          return;
+        }
+        const nextIdx = (cur.id + delta + SCENES.length) % SCENES.length;
+        seekTo(SCENES[nextIdx].start);
+      }
+
+      // Build 5 clickable chapter markers on scrubber
+      SCENES.forEach(function (scene, idx) {
+        const marker = document.createElement('button');
+        marker.type = 'button';
+        marker.className = 'chapter-marker' + (idx === 0 ? ' active' : '');
+        marker.style.left = ((scene.start / TOTAL_DURATION) * 100).toFixed(3) + '%';
+        marker.title = scene.shortTitle + ' (' + formatTime(scene.start) + ')';
+        marker.setAttribute('aria-label', 'Jump to ' + scene.shortTitle);
+        marker.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          seekTo(scene.start);
+        });
+        elScrubberRail.appendChild(marker);
+        chapterMarkerEls.push(marker);
+      });
+
+      // Scrubber pointer drag + hover tooltip
+      function timeFromPointer(clientX) {
+        const rect = elScrubberRail.getBoundingClientRect();
+        const ratio = clamp01((clientX - rect.left) / (rect.width || 1));
+        return ratio * TOTAL_DURATION;
+      }
+
+      function updateHoverTooltip(clientX) {
+        const t = timeFromPointer(clientX);
+        const sc = getSceneForTime(t);
+        const rect = elScrubberWrap.getBoundingClientRect();
+        const xPx = Math.max(70, Math.min(rect.width - 70, clientX - rect.left));
+        elScrubberTooltip.style.left = xPx + 'px';
+        elScrubberTooltip.textContent = formatTime(t) + ' · ' + sc.shortTitle;
+      }
+
+      elScrubberWrap.addEventListener('pointerdown', function (ev) {
+        if (ev.target.classList.contains('chapter-marker')) return;
+        state.dragging = true;
+        elScrubberWrap.setPointerCapture(ev.pointerId);
+        seekTo(timeFromPointer(ev.clientX));
+        updateHoverTooltip(ev.clientX);
+      });
+
+      elScrubberWrap.addEventListener('pointermove', function (ev) {
+        updateHoverTooltip(ev.clientX);
+        if (state.dragging) {
+          seekTo(timeFromPointer(ev.clientX));
+        }
+      });
+
+      elScrubberWrap.addEventListener('pointerup', function (ev) {
+        if (state.dragging) {
+          state.dragging = false;
+          try { elScrubberWrap.releasePointerCapture(ev.pointerId); } catch (_) {}
+        }
+      });
+
+      // Button events
+      elBtnPlay.addEventListener('click', function () {
+        setPlaying(!state.playing, false);
+      });
+
+      elBtnRestart.addEventListener('click', function () {
+        seekTo(0);
+        setPlaying(true, false);
+      });
+
+      elBtnPrev.addEventListener('click', function () {
+        jumpScene(-1);
+      });
+
+      elBtnNext.addEventListener('click', function () {
+        jumpScene(1);
+      });
+
+      elStageViewport.addEventListener('click', function () {
+        setPlaying(!state.playing, true);
+      });
+
+      // Caption Mode Buttons
+      document.querySelectorAll('[data-cap-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyCaptionMode(btn.getAttribute('data-cap-mode'));
+        });
+      });
+
+      // Speed Buttons
+      document.querySelectorAll('[data-speed]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.speed = parseFloat(btn.getAttribute('data-speed')) || 1.0;
+          document.querySelectorAll('[data-speed]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      // SFX Toggle (Muted by default)
+      function toggleSfx() {
+        state.sfxEnabled = !state.sfxEnabled;
+        elBtnSfx.textContent = state.sfxEnabled ? '🔊 SFX' : '🔇 SFX';
+        elBtnSfx.classList.toggle('btn-active', state.sfxEnabled);
+        elBtnSfx.setAttribute('aria-pressed', state.sfxEnabled ? 'true' : 'false');
+        if (state.sfxEnabled) {
+          ensureAudio();
+          playTone(523.25, 0.22, 'sine', 0.028, 0);
+        }
+      }
+      elBtnSfx.addEventListener('click', toggleSfx);
+
+      // Fullscreen Toggle
+      function toggleFullscreen() {
+        const doc = document;
+        const root = doc.documentElement;
+        if (!doc.fullscreenElement) {
+          if (root.requestFullscreen) {
+            root.requestFullscreen().catch(function () {});
+          }
+        } else {
+          if (doc.exitFullscreen) {
+            doc.exitFullscreen().catch(function () {});
+          }
+        }
+      }
+      elBtnFs.addEventListener('click', toggleFullscreen);
+      document.addEventListener('fullscreenchange', function () {
+        elBtnFs.classList.toggle('btn-active', Boolean(document.fullscreenElement));
+        fitStage();
+        resizeBgCanvas();
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', function (ev) {
+        if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+        if (ev.code === 'Space') {
+          ev.preventDefault();
+          setPlaying(!state.playing, true);
+        } else if (ev.code === 'ArrowRight') {
+          ev.preventDefault();
+          jumpScene(1);
+        } else if (ev.code === 'ArrowLeft') {
+          ev.preventDefault();
+          jumpScene(-1);
+        } else if (ev.key === 'r' || ev.key === 'R') {
+          seekTo(0);
+          setPlaying(true, false);
+        } else if (ev.key === 'm' || ev.key === 'M') {
+          toggleSfx();
+        } else if (ev.key === 'f' || ev.key === 'F') {
+          toggleFullscreen();
+        } else if (ev.key === 'c' || ev.key === 'C') {
+          const order = ['both', 'layman', 'tech'];
+          const next = order[(order.indexOf(state.captionMode) + 1) % order.length];
+          applyCaptionMode(next);
+        }
+      });
+
+      /* =====================================================================
+         10. MAIN 60FPS ANIMATION LOOP & IMMEDIATE t=0 BOOT
+         ===================================================================== */
+      function tick(ts) {
+        if (state.lastFrameTs === null) {
+          state.lastFrameTs = ts;
+        }
+        const dt = Math.min(0.1, (ts - state.lastFrameTs) / 1000);
+        state.lastFrameTs = ts;
+
+        if (state.playing && !state.dragging) {
+          state.time += dt * state.speed;
+          if (state.time >= TOTAL_DURATION) {
+            state.time = state.time % TOTAL_DURATION;
+            state.lastSfxMilestone = '';
+          }
+        }
+
+        renderFrame(state.time);
+        window.requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', function () {
+        fitStage();
+        resizeBgCanvas();
+        renderFrame(state.time);
+      });
+
+      // Immediate synchronous boot at t=0 so first paint is rich & complete
+      resizeBgCanvas();
+      fitStage();
+      applyCaptionMode('both');
+      renderFrame(0.0);
+      window.requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

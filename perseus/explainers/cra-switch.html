@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
+  <title>CRA Switch — Interactive Explainer | The Peripety Company · Perseus Initiative</title>
+  <style>
+    :root {
+      --bg-void: #04070c;
+      --bg-canvas: #070b11;
+      --bg-panel: rgba(13, 20, 32, 0.86);
+      --bg-panel-solid: #0d1420;
+      --bg-elevated: rgba(19, 30, 48, 0.9);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-bright: rgba(148, 163, 184, 0.3);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --cyan: #38bdf8;
+      --cyan-bright: #7dd3fc;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --crimson: #ef4444;
+      --crimson-bright: #f87171;
+      --crimson-dim: rgba(239, 68, 68, 0.15);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Outer responsive shell centering the 16:9 cinema viewport */
+    #cinema-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(16, 185, 129, 0.06) 0%, transparent 60%),
+        var(--bg-void);
+      overflow: hidden;
+    }
+
+    /* Scaled 1600x900 virtual 16:9 cinema stage */
+    #stage-viewport {
+      position: relative;
+      width: 1600px;
+      height: 900px;
+      background: var(--bg-canvas);
+      overflow: hidden;
+      transform-origin: center center;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(148, 163, 184, 0.14);
+    }
+
+    /* Ambient HiDPI Canvas */
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 900px;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Subtle tactical scanline + vignette overlay */
+    .stage-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(4, 7, 12, 0.68) 100%),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+    }
+
+    /* Corner framing reticles */
+    .reticle {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+    .reticle.tl { top: 14px; left: 14px; border-top: 2px solid var(--emerald); border-left: 2px solid var(--emerald); }
+    .reticle.tr { top: 14px; right: 14px; border-top: 2px solid var(--cyan); border-right: 2px solid var(--cyan); }
+    .reticle.bl { bottom: 82px; left: 14px; border-bottom: 2px solid rgba(148,163,184,0.4); border-left: 2px solid rgba(148,163,184,0.4); }
+    .reticle.br { bottom: 82px; right: 14px; border-bottom: 2px solid rgba(148,163,184,0.4); border-right: 2px solid rgba(148,163,184,0.4); }
+
+    /* Top Telemetry HUD */
+    #top-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      background: linear-gradient(to bottom, rgba(7, 11, 17, 0.92) 0%, rgba(7, 11, 17, 0.55) 70%, transparent 100%);
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-primary);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-bright);
+    }
+
+    .hud-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(13, 20, 32, 0.8);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .hud-tag.accent-crimson { border-color: rgba(239, 68, 68, 0.5); color: var(--crimson-bright); background: var(--crimson-dim); }
+    .hud-tag.accent-emerald { border-color: rgba(16, 185, 129, 0.5); color: var(--emerald-bright); background: var(--emerald-dim); }
+    .hud-tag.accent-cyan { border-color: rgba(56, 189, 248, 0.5); color: var(--cyan-bright); background: var(--cyan-dim); }
+    .hud-tag.accent-amber { border-color: rgba(245, 158, 11, 0.5); color: var(--amber-bright); background: var(--amber-dim); }
+
+    .hud-domain {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--emerald-bright);
+      letter-spacing: 0.06em;
+    }
+
+    /* Scene Layer Container */
+    #scenes-root {
+      position: absolute;
+      top: 62px;
+      left: 36px;
+      right: 36px;
+      bottom: 164px;
+      z-index: 10;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.992);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Common Scene Typography & Cards */
+    .scene-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scene-title {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--text-primary);
+    }
+
+    .scene-subtitle {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 580px;
+      text-align: right;
+      line-height: 1.38;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.35), transparent);
+      opacity: 0.7;
+    }
+
+    .card.border-crimson { border-color: rgba(239, 68, 68, 0.42); }
+    .card.border-crimson::before { background: linear-gradient(90deg, transparent, var(--crimson), transparent); }
+    .card.border-emerald { border-color: rgba(16, 185, 129, 0.42); }
+    .card.border-emerald::before { background: linear-gradient(90deg, transparent, var(--emerald), transparent); }
+    .card.border-cyan { border-color: rgba(56, 189, 248, 0.42); }
+    .card.border-cyan::before { background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
+    .card.border-amber { border-color: rgba(245, 158, 11, 0.42); }
+    .card.border-amber::before { background: linear-gradient(90deg, transparent, var(--amber), transparent); }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Kinetic reveal helpers controlled via JS data-at attributes */
+    .anim-item {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .anim-item.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .anim-item.highlight-glow-emerald {
+      border-color: rgba(16, 185, 129, 0.75) !important;
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.22), 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .anim-item.highlight-glow-crimson {
+      border-color: rgba(239, 68, 68, 0.75) !important;
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.24), 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .anim-item.highlight-glow-cyan {
+      border-color: rgba(56, 189, 248, 0.75) !important;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.22), 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .anim-item.highlight-glow-amber {
+      border-color: rgba(245, 158, 11, 0.75) !important;
+      box-shadow: 0 0 32px rgba(245, 158, 11, 0.22), 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ================= SCENE 1: 24-HOUR STATUTORY CLIFF ================= */
+    .s1-grid {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .s1-analogy-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 22px;
+      min-height: 0;
+    }
+
+    .s1-svg-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .s1-analogy-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 15px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.38;
+      color: var(--text-secondary);
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .s1-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .countdown-hero {
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(13, 20, 32, 0.92));
+      flex-shrink: 0;
+    }
+
+    .countdown-digits {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--crimson-bright);
+      text-shadow: 0 0 28px rgba(239, 68, 68, 0.45);
+      line-height: 1;
+    }
+
+    .countdown-meta {
+      text-align: right;
+    }
+
+    .s1-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .stat-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 16px;
+      min-height: 0;
+    }
+
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.08;
+      margin: 4px 0;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+    }
+
+    .stat-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.32;
+    }
+
+    /* ================= SCENE 2: MEET CRA SWITCH ================= */
+    .s2-top-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 28px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(13, 20, 32, 0.92));
+    }
+
+    .switch-visual-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .kinetic-switch {
+      position: relative;
+      width: 132px;
+      height: 64px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 2px solid rgba(239, 68, 68, 0.6);
+      transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: inset 0 4px 14px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+    }
+
+    .kinetic-switch.armed {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--emerald-bright);
+      box-shadow: inset 0 4px 14px rgba(0,0,0,0.45), 0 0 34px rgba(16, 185, 129, 0.45);
+    }
+
+    .kinetic-switch-knob {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f87171, #dc2626);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      color: #070b11;
+    }
+
+    .kinetic-switch.armed .kinetic-switch-knob {
+      transform: translateX(68px);
+      background: linear-gradient(145deg, #6ee7b7, #10b981);
+    }
+
+    .s2-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .s2-pillar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 24px;
+    }
+
+    .pillar-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .pillar-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .pillar-body {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      margin-bottom: 14px;
+    }
+
+    .pillar-proof {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(7, 11, 17, 0.75);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--emerald-bright);
+      line-height: 1.4;
+    }
+
+    .s2-footer-strip {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: rgba(13, 20, 32, 0.78);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ================= SCENE 3: UNDER THE HOOD ================= */
+    .s3-pipeline {
+      display: grid;
+      grid-template-columns: 1fr 28px 1.05fr 28px 0.95fr 28px 1.15fr;
+      align-items: stretch;
+      gap: 0;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .pipe-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+    }
+
+    .arch-stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 18px;
+    }
+
+    .stage-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .stage-name {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .spec-chip {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(7, 11, 17, 0.8);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .spec-chip strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .spec-chip span {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .clock-split {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .clock-box {
+      padding: 14px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .clock-box.amber {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .clock-box.crimson {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .s3-infra-bar {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .infra-pill {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(13, 20, 32, 0.85);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    /* ================= SCENE 4: IN ACTION ================= */
+    .s4-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .s4-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    .flow-step {
+      display: grid;
+      grid-template-columns: 82px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .flow-time {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      text-align: center;
+      background: rgba(7, 11, 17, 0.9);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .flow-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .flow-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .flow-status {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .s4-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .terminal-card {
+      flex: 1;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: #060a10;
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(19, 30, 48, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .term-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .term-dots i {
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .term-body {
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.58;
+      color: var(--text-secondary);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .term-line {
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .vex-badge-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      margin-top: 8px;
+    }
+
+    .phase2-banner {
+      padding: 16px 20px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(16, 185, 129, 0.1), rgba(13, 20, 32, 0.94));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    /* ================= SCENE 5: MARKET & REVENUE ENGINE ================= */
+    .s5-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.04fr 1.04fr;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .s5-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 22px;
+    }
+
+    .mega-counter {
+      font-family: var(--font-mono);
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--cyan-bright);
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+      margin: 8px 0 6px;
+    }
+
+    .milestone-track {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .milestone-item {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(7, 11, 17, 0.78);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pricing-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .tier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: rgba(7, 11, 17, 0.8);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tier-row.featured {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .tier-name {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .tier-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tier-price {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--emerald-bright);
+      white-space: nowrap;
+    }
+
+    .expansion-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--cyan-bright);
+      line-height: 1.45;
+    }
+
+    .arr-chart-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .arr-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: end;
+      height: 255px;
+      padding: 14px 10px 0;
+      border-bottom: 1px solid var(--border-bright);
+      position: relative;
+    }
+
+    .arr-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 8px;
+    }
+
+    .arr-value {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--emerald-bright);
+    }
+
+    .arr-bar-track {
+      width: 100%;
+      height: 195px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .arr-bar-fill {
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      height: 0%;
+      transition: height 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arr-bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, transparent 40%);
+    }
+
+    .arr-bar-labels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 10px 10px 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .s5-closing-cta {
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.14), rgba(13, 20, 32, 0.9));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+    }
+
+    /* ================= LOWER-THIRD AUDIENCE CAPTIONS ================= */
+    #caption-dock {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      bottom: 80px;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    #caption-dock.mode-layman,
+    #caption-dock.mode-technical {
+      grid-template-columns: 1fr;
+    }
+
+    .caption-card {
+      background: rgba(7, 11, 17, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      min-height: 58px;
+    }
+
+    .caption-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .caption-pill.layman {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      color: var(--emerald-bright);
+    }
+
+    .caption-pill.technical {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      color: var(--cyan-bright);
+    }
+
+    .caption-text {
+      font-size: 13.5px;
+      line-height: 1.32;
+      color: var(--text-primary);
+    }
+
+    .caption-text.tech-text {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.34;
+      color: #dbeafe;
+    }
+
+    #caption-dock.mode-layman .caption-row-tech { display: none; }
+    #caption-dock.mode-technical .caption-row-layman { display: none; }
+    #caption-dock.mode-layman .caption-text { font-size: 16.5px; }
+    #caption-dock.mode-technical .caption-text.tech-text { font-size: 14.5px; }
+
+    /* ================= INTERACTIVE CINEMA PLAYER BAR ================= */
+    #player-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 72px;
+      padding: 0 28px;
+      z-index: 30;
+      background: rgba(7, 11, 17, 0.94);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Timeline Scrubber with 5 Chapter Markers */
+    .scrubber-row {
+      position: relative;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .scrubber-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: visible;
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--crimson), var(--amber) 24%, var(--emerald) 55%, var(--cyan) 100%);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid var(--emerald);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+      pointer-events: none;
+    }
+
+    .chapter-marker {
+      position: absolute;
+      top: -3px;
+      width: 3px;
+      height: 12px;
+      background: rgba(241, 245, 249, 0.65);
+      border-radius: 2px;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .chapter-marker:hover::after {
+      content: attr(data-label);
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: #0f172a;
+      border: 1px solid var(--border-bright);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+      z-index: 50;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      background: rgba(19, 30, 48, 0.85);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      height: 34px;
+      padding: 0 11px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(30, 46, 72, 0.95);
+      border-color: var(--border-bright);
+    }
+
+    .ctrl-btn.primary {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.6);
+      color: var(--emerald-bright);
+      min-width: 90px;
+      justify-content: center;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: var(--cyan-bright);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(7, 11, 17, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn:hover { color: var(--text-primary); }
+
+    .seg-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--emerald-bright);
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.5);
+    }
+
+    .timecode {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      padding: 0 4px;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    .chapter-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ch-dot {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(19, 30, 48, 0.7);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ch-dot:hover {
+      color: var(--text-primary);
+      border-color: var(--border-bright);
+    }
+
+    .ch-dot.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      color: var(--emerald-bright);
+    }
+
+    /* Keyframe pulse for smoke alarm SVG */
+    @keyframes alarm-pulse {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.12); }
+    }
+    .svg-alarm-ring {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: alarm-pulse 1.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="cinema-shell">
+    <div id="stage-viewport" role="region" aria-label="CRA Switch Animated Explainer Video">
+      <!-- 60fps HiDPI Radar / Telemetry Canvas -->
+      <canvas id="bg-canvas" width="1600" height="900"></canvas>
+      <div class="stage-vignette"></div>
+
+      <!-- Framing Reticles -->
+      <div class="reticle tl"></div>
+      <div class="reticle tr"></div>
+      <div class="reticle bl"></div>
+      <div class="reticle br"></div>
+
+      <!-- Top Telemetry HUD -->
+      <header id="top-hud">
+        <div class="hud-left">
+          <div class="brand-mark">
+            <span class="brand-dot" id="hud-dot"></span>
+            <span>CRA SWITCH</span>
+          </div>
+          <div class="hud-sep"></div>
+          <span class="hud-tag">THE PERIPETY COMPANY · PERSEUS INITIATIVE</span>
+          <span class="hud-tag accent-crimson" id="hud-scene-badge">01 / 05 · THE 24-HOUR STATUTORY CLIFF</span>
+        </div>
+        <div class="hud-right">
+          <span class="hud-tag" id="hud-mode-tag">CAPTIONS: BOTH</span>
+          <span class="hud-domain">craswitch.dev</span>
+        </div>
+      </header>
+
+      <!-- ===================== 5 TIMED SCENES ===================== -->
+      <main id="scenes-root">
+
+        <!-- SCENE 1: THE 24-HOUR STATUTORY CLIFF (0s - 14s) -->
+        <section class="scene active" id="scene-0" data-scene="0">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow" style="color:var(--crimson-bright);">
+                <span>● SCENE 01</span><span>//</span><span>EU CYBER RESILIENCE ACT · ARTICLE 14</span>
+              </div>
+              <h1 class="scene-title">The 24-Hour Statutory Cliff</h1>
+            </div>
+            <div class="scene-subtitle">
+              When an actively exploited vulnerability touches any dependency inside your software, the legal clock starts immediately.
+            </div>
+          </div>
+
+          <div class="s1-grid">
+            <!-- Plain-English Analogy SVG Theater -->
+            <div class="card border-crimson s1-analogy-card anim-item revealed" data-at="0">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="mono" style="font-size:12px;letter-spacing:0.12em;color:var(--amber-bright);font-weight:700;">PLAIN-ENGLISH ANALOGY</span>
+                <span class="hud-tag accent-crimson">SMOKE ALARM · LEGAL CLOCK</span>
+              </div>
+
+              <div class="s1-svg-wrap">
+                <svg viewBox="0 0 680 310" width="100%" height="100%" aria-label="Regulatory Smoke Alarm Diagram">
+                  <defs>
+                    <linearGradient id="prodGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#111c2d" />
+                      <stop offset="100%" stop-color="#090f19" />
+                    </linearGradient>
+                    <linearGradient id="fireGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#f59e0b" />
+                      <stop offset="100%" stop-color="#ef4444" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Software Product Box -->
+                  <rect x="14" y="38" width="340" height="234" rx="16" fill="url(#prodGrad)" stroke="rgba(148,163,184,0.35)" stroke-width="1.5" />
+                  <text x="30" y="68" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" letter-spacing="1.2">YOUR SHIPPED SOFTWARE PRODUCT</text>
+
+                  <!-- Safe dependency blocks -->
+                  <rect x="30" y="88" width="148" height="58" rx="10" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.4)" />
+                  <text x="42" y="112" fill="#34d399" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">auth-core</text>
+                  <text x="42" y="131" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">v4.2.1 · clean</text>
+
+                  <rect x="190" y="88" width="148" height="58" rx="10" fill="rgba(56,189,248,0.1)" stroke="rgba(56,189,248,0.4)" />
+                  <text x="202" y="112" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">http-router</text>
+                  <text x="202" y="131" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">v2.8.0 · clean</text>
+
+                  <rect x="30" y="162" width="148" height="88" rx="10" fill="rgba(148,163,184,0.08)" stroke="rgba(148,163,184,0.28)" />
+                  <text x="42" y="188" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">340+ transitive</text>
+                  <text x="42" y="208" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">OSS packages</text>
+                  <text x="42" y="228" fill="#64748b" font-family="ui-monospace, monospace" font-size="10">deep in lockfile</text>
+
+                  <!-- Ignited vulnerable part -->
+                  <rect x="190" y="162" width="148" height="88" rx="10" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="2" />
+                  <circle cx="320" cy="182" r="12" fill="rgba(239,68,68,0.3)" class="svg-alarm-ring" />
+                  <circle cx="320" cy="182" r="5" fill="#f87171" />
+                  <text x="202" y="188" fill="#f87171" font-family="ui-monospace, monospace" font-size="11.5" font-weight="800">EXPLOIT HIT</text>
+                  <text x="202" y="208" fill="#fecaca" font-family="ui-monospace, monospace" font-size="10.5">lib-parser@1.4</text>
+                  <text x="202" y="228" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10">KEV / EUVD ACTIVE</text>
+
+                  <!-- Signal wire to Regulatory Smoke Alarm -->
+                  <path d="M 338 206 C 392 206, 392 150, 444 150" fill="none" stroke="url(#fireGrad)" stroke-width="3.5" stroke-dasharray="8 6" />
+                  <polygon points="444,143 458,150 444,157" fill="#ef4444" />
+
+                  <!-- Regulatory Smoke Alarm Node -->
+                  <circle cx="562" cy="150" r="98" fill="rgba(239,68,68,0.06)" stroke="rgba(239,68,68,0.28)" stroke-width="1.5" class="svg-alarm-ring" />
+                  <circle cx="562" cy="150" r="74" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.55)" stroke-width="2" />
+                  <circle cx="562" cy="150" r="48" fill="#160b10" stroke="#ef4444" stroke-width="2.5" />
+                  <text x="562" y="143" text-anchor="middle" fill="#f87171" font-family="ui-monospace, monospace" font-size="19" font-weight="800">24H</text>
+                  <text x="562" y="162" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">ENISA ALARM</text>
+
+                  <text x="562" y="274" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">MANDATORY EARLY WARNING</text>
+                  <text x="562" y="292" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">REGARDLESS OF TEAM TIMEZONE</text>
+                </svg>
+              </div>
+
+              <div class="s1-analogy-caption">
+                <span>Think of EU CRA Article 14 as a <strong style="color:#fff;">regulatory smoke alarm</strong> wired directly to every part inside your product — the moment an exploit sparks, a <strong style="color:var(--crimson-bright);">24-hour legal countdown</strong> begins.</span>
+              </div>
+            </div>
+
+            <!-- Right Column: Live Countdown + Statutory Mandate Tiles -->
+            <div class="s1-right-col">
+              <div class="card border-crimson countdown-hero anim-item revealed" data-at="0">
+                <div>
+                  <div class="mono" style="font-size:12px;color:var(--crimson-bright);letter-spacing:0.12em;font-weight:700;margin-bottom:6px;">ART. 14 EARLY WARNING CLOCK</div>
+                  <div class="countdown-digits" id="s1-clock">23:59:48</div>
+                </div>
+                <div class="countdown-meta">
+                  <div class="hud-tag accent-crimson" style="margin-bottom:8px;display:inline-block;">STATUTORY DEADLINE</div>
+                  <div class="mono" style="font-size:12.5px;color:var(--text-secondary);">ENISA Single Reporting</div>
+                  <div class="mono" style="font-size:12px;color:var(--text-muted);">Platform (SRP)</div>
+                </div>
+              </div>
+
+              <div class="s1-stats-grid">
+                <div class="card border-amber stat-tile anim-item revealed" data-at="0">
+                  <div class="stat-label">MANDATORY REPORTING</div>
+                  <div class="stat-num" style="color:var(--amber-bright);">24h → 72h → 14d</div>
+                  <div class="stat-desc">Early Warning within 24h, Detailed Notification in 72h, Final Report in 14 days.</div>
+                </div>
+
+                <div class="card border-crimson stat-tile anim-item revealed" data-at="0">
+                  <div class="stat-label">NON-COMPLIANCE FINES</div>
+                  <div class="stat-num" style="color:var(--crimson-bright);">€15M / 2.5%</div>
+                  <div class="stat-desc">Up to €15M or 2.5% of worldwide annual turnover for Art. 14 &amp; essential failures.</div>
+                </div>
+
+                <div class="card border-cyan stat-tile anim-item" data-at="2.0">
+                  <div class="stat-label">ENFORCEMENT CLIFF</div>
+                  <div class="stat-num" style="color:var(--cyan-bright);">SEPT 2026</div>
+                  <div class="stat-desc">Article 14 reporting hits 15 months before full Dec 2027 CE / Annex VII enforcement.</div>
+                </div>
+
+                <div class="card stat-tile anim-item" data-at="4.0">
+                  <div class="stat-label">THE MANUAL TRAP</div>
+                  <div class="stat-num" style="color:var(--text-primary);">NOISE × PANIC</div>
+                  <div class="stat-desc">Spreadsheets, raw CVE floods, and weekend scrambles miss the 24-hour window.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 2: MEET CRA SWITCH (LAYMAN VIEW) (14s - 27.5s) -->
+        <section class="scene" id="scene-1" data-scene="1">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow" style="color:var(--emerald-bright);">
+                <span>● SCENE 02</span><span>//</span><span>LAYMAN VIEW · ZERO-UI COMPLIANCE</span>
+              </div>
+              <h1 class="scene-title">Meet CRA Switch</h1>
+            </div>
+            <div class="scene-subtitle">
+              A Git-native compliance circuit breaker: install once on GitHub or GitLab and never babysit another security dashboard.
+            </div>
+          </div>
+
+          <div class="card border-emerald s2-top-switch anim-item" data-at="0.1">
+            <div class="switch-visual-group">
+              <div class="kinetic-switch" id="s2-switch">
+                <div class="kinetic-switch-knob" id="s2-switch-knob">OFF</div>
+              </div>
+              <div>
+                <div class="mono" style="font-size:12px;letter-spacing:0.12em;color:var(--emerald-bright);font-weight:700;" id="s2-switch-state">STATUS: ARMING GIT-NATIVE COMPLIANCE SWITCH...</div>
+                <div style="font-size:24px;font-weight:800;margin-top:4px;">Zero-UI Compliance That Lives Inside Your Repositories</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="hud-tag accent-emerald" style="margin-bottom:6px;display:inline-block;">GITHUB · GITLAB · OCI</div>
+              <div class="mono" style="font-size:12.5px;color:var(--text-muted);">No git clone · No code execution · $5/mo edge runtime</div>
+            </div>
+          </div>
+
+          <div class="s2-cards">
+            <div class="card border-emerald s2-pillar anim-item" data-at="2.0">
+              <div>
+                <div class="pillar-icon" style="background:var(--emerald-dim);border-color:rgba(16,185,129,0.45);">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                </div>
+                <div class="pillar-title">1. Automatic Exploit-Watch</div>
+                <p class="pillar-body">Install once on GitHub or GitLab. CRA Switch reads only shallow lockfiles and SBOMs, watching global exploit feeds every 15 minutes — without cloning your proprietary source code.</p>
+              </div>
+              <div class="pillar-proof">✓ 7 lockfile formats + CycloneDX / SPDX<br/>✓ Zero external runtime dependencies</div>
+            </div>
+
+            <div class="card border-cyan s2-pillar anim-item" data-at="5.0">
+              <div>
+                <div class="pillar-icon" style="background:var(--cyan-dim);border-color:rgba(56,189,248,0.45);">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <div class="pillar-title">2. Clean OpenVEX Buyer Proof</div>
+                <p class="pillar-body">EU enterprise buyers want verifiable proof, not PDF questionnaires. Publish a live cryptographically signed OpenVEX status page and silence false alarms by committing <code class="mono" style="color:var(--cyan-bright);">.cra-vex.json</code> in Git.</p>
+              </div>
+              <div class="pillar-proof" style="color:var(--cyan-bright);">✓ Ed25519-signed /.well-known/vex.json<br/>✓ Client-side WebCrypto verifier &amp; SVG badge</div>
+            </div>
+
+            <div class="card border-amber s2-pillar anim-item" data-at="8.0">
+              <div>
+                <div class="pillar-icon" style="background:var(--amber-dim);border-color:rgba(245,158,11,0.45);">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h3"/></svg>
+                </div>
+                <div class="pillar-title">3. Ready-to-Submit ENISA Drafts</div>
+                <p class="pillar-body">If an exploit is truly reachable, CRA Switch auto-generates timestamped Early Warning (24h), Detailed (72h), and Final (14d) dossiers in JSON, XML, and Markdown — ready for 1-click vendor review.</p>
+              </div>
+              <div class="pillar-proof" style="color:var(--amber-bright);">✓ Legal boundary: never auto-files to ENISA<br/>✓ 1-click upload to portal.cra-srp.enisa.europa.eu</div>
+            </div>
+          </div>
+
+          <div class="s2-footer-strip anim-item" data-at="10.2">
+            <span><strong style="color:var(--emerald-bright);">ZERO DASHBOARD FATIGUE:</strong> Engineers triage in PRs &amp; Git</span>
+            <span><strong style="color:var(--cyan-bright);">ZERO HALLUCINATIONS:</strong> 100% deterministic PURL matching</span>
+            <span><strong style="color:var(--amber-bright);">INSTALL IN 60 SECONDS:</strong> github.com/apps/cra-switch</span>
+          </div>
+        </section>
+
+        <!-- SCENE 3: UNDER THE HOOD (TECHNICAL ARCHITECTURE) (27.5s - 43s) -->
+        <section class="scene" id="scene-2" data-scene="2">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow" style="color:var(--cyan-bright);">
+                <span>● SCENE 03</span><span>//</span><span>TECHNICAL ARCHITECTURE · CLOUDFLARE EDGE</span>
+              </div>
+              <h1 class="scene-title">Under the Hood: Deterministic Edge Pipeline</h1>
+            </div>
+            <div class="scene-subtitle">
+              Pure strict TypeScript with zero npm dependencies running on Cloudflare Workers, D1 SQLite, and R2 object storage.
+            </div>
+          </div>
+
+          <div class="s3-pipeline">
+            <!-- Stage 1 -->
+            <div class="card border-cyan arch-stage anim-item" data-at="0.2" id="s3-stage-1">
+              <div>
+                <span class="stage-badge" style="background:var(--cyan-dim);color:var(--cyan-bright);">01 · CRON */15 * * * *</span>
+                <div class="stage-name">Multi-Feed Exploit Poller</div>
+                <div class="chip-list">
+                  <div class="spec-chip">
+                    <strong style="color:var(--crimson-bright);">CISA KEV</strong>
+                    <span>Known Exploited Vulnerabilities catalog</span>
+                  </div>
+                  <div class="spec-chip">
+                    <strong style="color:var(--amber-bright);">ENISA EUVD</strong>
+                    <span>EU Vulnerability Database exploited flags</span>
+                  </div>
+                  <div class="spec-chip">
+                    <strong style="color:var(--cyan-bright);">OSV.dev + GHSA</strong>
+                    <span>Ecosystem PURL version ranges &amp; advisories</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:10px;">Cloudflare Cron + D1 (11 tables)</div>
+            </div>
+
+            <div class="pipe-arrow">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </div>
+
+            <!-- Stage 2 -->
+            <div class="card border-emerald arch-stage anim-item" data-at="2.8" id="s3-stage-2">
+              <div>
+                <span class="stage-badge" style="background:var(--emerald-dim);color:var(--emerald-bright);">02 · PURL HOT-PATH</span>
+                <div class="stage-name">SBOM &amp; Lockfile Matcher</div>
+                <div class="chip-list">
+                  <div class="spec-chip">
+                    <strong style="color:var(--emerald-bright);">CycloneDX 1.6 &amp; SPDX 2.3</strong>
+                    <span>Native SBOM ingestion &amp; generation</span>
+                  </div>
+                  <div class="spec-chip">
+                    <strong>7 Shallow Lockfiles</strong>
+                    <span>npm, pnpm, Cargo.lock, go.sum, pip, poetry, pom.xml</span>
+                  </div>
+                  <div class="spec-chip">
+                    <strong style="color:var(--cyan-bright);">.cra-vex.json Gate</strong>
+                    <span>Repo-committed OpenVEX v0.2.0 suppression</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:10px;">Exact Package URL index · 0 code exec</div>
+            </div>
+
+            <div class="pipe-arrow">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </div>
+
+            <!-- Stage 3 -->
+            <div class="card border-amber arch-stage anim-item" data-at="5.8" id="s3-stage-3">
+              <div>
+                <span class="stage-badge" style="background:var(--amber-dim);color:var(--amber-bright);">03 · DUAL-CLOCK SLA</span>
+                <div class="stage-name">4h Triage vs 24h Clock</div>
+                <div class="clock-split">
+                  <div class="clock-box amber">
+                    <div class="mono" style="font-size:18px;font-weight:800;color:var(--amber-bright);">4h Triage SLA</div>
+                    <div class="mono" style="font-size:11.5px;color:#fde68a;margin:3px 0;">triage_required</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">Verify reachability before triggering statutory filing.</div>
+                  </div>
+                  <div class="clock-box crimson">
+                    <div class="mono" style="font-size:18px;font-weight:800;color:var(--crimson-bright);">24h Confirmed</div>
+                    <div class="mono" style="font-size:11.5px;color:#fecaca;margin:3px 0;">confirmed_exploited</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">Locks ENISA Art. 14 24h / 72h / 14d statutory timers.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:10px;">4-state VEX workflow · Zero false filings</div>
+            </div>
+
+            <div class="pipe-arrow">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </div>
+
+            <!-- Stage 4 -->
+            <div class="card border-emerald arch-stage anim-item" data-at="9.2" id="s3-stage-4">
+              <div>
+                <span class="stage-badge" style="background:var(--emerald-dim);color:var(--emerald-bright);">04 · CRYPTOGRAPHIC RAILS</span>
+                <div class="stage-name">Proof, Audit &amp; Agent APIs</div>
+                <div class="chip-list">
+                  <div class="spec-chip">
+                    <strong style="color:var(--emerald-bright);">Ed25519 /.well-known/vex.json</strong>
+                    <span>WebCrypto verifiable key <code class="mono">cra-switch-v1</code> + RFC-3161 TSA</span>
+                  </div>
+                  <div class="spec-chip">
+                    <strong style="color:var(--cyan-bright);">10-Year WORM Evidence Export</strong>
+                    <span>Immutable bundles to customer S3 Object Lock or Git</span>
+                  </div>
+                  <div class="spec-chip">
+                    <strong style="color:var(--amber-bright);">MCP Server + HTTP x402 USDC</strong>
+                    <span><code class="mono">cra-switch-mcp</code> &amp; optional Base <code class="mono">402→200</code> M2M rail</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mono" style="font-size:11.5px;color:var(--text-muted);margin-top:10px;">R2 artifacts · Base eip155:8453 ($0.03)</div>
+            </div>
+          </div>
+
+          <div class="s3-infra-bar anim-item" data-at="12.0">
+            <div class="infra-pill"><span style="color:var(--text-muted);">RUNTIME</span><strong style="color:var(--emerald-bright);">Cloudflare Workers + Node 22</strong></div>
+            <div class="infra-pill"><span style="color:var(--text-muted);">STORAGE</span><strong style="color:var(--cyan-bright);">D1 SQLite + R2 Artifacts</strong></div>
+            <div class="infra-pill"><span style="color:var(--text-muted);">DEPENDENCIES</span><strong style="color:var(--emerald-bright);">dependencies: {} (ZERO)</strong></div>
+            <div class="infra-pill"><span style="color:var(--text-muted);">DAILY CANARY</span><strong style="color:var(--amber-bright);">03:00 UTC Schema Verify</strong></div>
+          </div>
+        </section>
+
+        <!-- SCENE 4: IN ACTION (EXPLOIT-TO-DOSSIER FLOW) (43s - 57.5s) -->
+        <section class="scene" id="scene-3" data-scene="3">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow" style="color:var(--amber-bright);">
+                <span>● SCENE 04</span><span>//</span><span>LIVE INCIDENT REPLAY · EXPLOIT TO DOSSIER</span>
+              </div>
+              <h1 class="scene-title">In Action: From Exploited CVE to Signed Dossier</h1>
+            </div>
+            <div class="scene-subtitle">
+              Watch an actively exploited KEV hit flow through Git triage into an Ed25519 OpenVEX attestation and ENISA SRP package.
+            </div>
+          </div>
+
+          <div class="s4-layout">
+            <!-- Left: 4-Step Live Sequence -->
+            <div class="s4-timeline">
+              <div class="flow-step anim-item" data-at="0.2" id="s4-step-1">
+                <div class="flow-time" style="color:var(--crimson-bright);border-color:rgba(239,68,68,0.45);">T+00:02</div>
+                <div>
+                  <div class="flow-title">1. Exploited CVE Matched on Lockfile PURL</div>
+                  <div class="flow-sub">15-min poller flags <code class="mono" style="color:var(--crimson-bright);">CVE-2026-21408</code> (CISA KEV + ENISA EUVD) inside <code class="mono">acme-eu/legacy-gateway</code>.</div>
+                </div>
+                <span class="flow-status" style="background:var(--crimson-dim);color:var(--crimson-bright);border:1px solid rgba(239,68,68,0.45);">KEV HIT</span>
+              </div>
+
+              <div class="flow-step anim-item" data-at="3.2" id="s4-step-2">
+                <div class="flow-time" style="color:var(--amber-bright);border-color:rgba(245,158,11,0.45);">T+00:14</div>
+                <div>
+                  <div class="flow-title">2. Instant GitHub PR &amp; 4h Triage Alert</div>
+                  <div class="flow-sub">Opens actionable alert with pre-formatted <code class="mono">.cra-vex.json</code> snippet. Confirm exploitability or suppress non-reachable paths.</div>
+                </div>
+                <span class="flow-status" style="background:var(--amber-dim);color:var(--amber-bright);border:1px solid rgba(245,158,11,0.45);">4H TRIAGE</span>
+              </div>
+
+              <div class="flow-step anim-item" data-at="6.5" id="s4-step-3">
+                <div class="flow-time" style="color:var(--emerald-bright);border-color:rgba(16,185,129,0.45);">T+01:40</div>
+                <div>
+                  <div class="flow-title">3. Signed OpenVEX Badge + ENISA SRP Dossier</div>
+                  <div class="flow-sub">Publishes Ed25519-signed <code class="mono">/.well-known/vex.json</code>, RFC-3161 timestamp, and 1-click JSON/XML/MD ENISA Early Warning bundle.</div>
+                </div>
+                <span class="flow-status" style="background:var(--emerald-dim);color:var(--emerald-bright);border:1px solid rgba(16,185,129,0.45);">SIGNED ✓</span>
+              </div>
+
+              <div class="flow-step anim-item" data-at="10.2" id="s4-step-4">
+                <div class="flow-time" style="color:var(--cyan-bright);border-color:rgba(56,189,248,0.45);">DEC 2027</div>
+                <div>
+                  <div class="flow-title">4. Phase 2 Expansion: CRA-File Compiler</div>
+                  <div class="flow-sub">Turns continuous SBOM, VEX &amp; WORM telemetry into a complete <strong style="color:var(--cyan-bright);">Annex VII Technical File</strong> for full CE compliance.</div>
+                </div>
+                <span class="flow-status" style="background:var(--cyan-dim);color:var(--cyan-bright);border:1px solid rgba(56,189,248,0.45);">CRA-FILE</span>
+              </div>
+            </div>
+
+            <!-- Right: Live Telemetry Terminal + Badge + Phase 2 Card -->
+            <div class="s4-right">
+              <div class="card border-cyan terminal-card anim-item" data-at="0.5">
+                <div class="term-bar">
+                  <div class="term-dots">
+                    <i style="background:#ef4444;"></i>
+                    <i style="background:#f59e0b;"></i>
+                    <i style="background:#10b981;"></i>
+                  </div>
+                  <span>cra-switch worker · acme-eu/legacy-gateway</span>
+                  <span style="color:var(--emerald-bright);">LIVE TRACE</span>
+                </div>
+                <div class="term-body">
+                  <div>
+                    <div class="term-line anim-item" data-at="0.8"><span style="color:var(--text-dim);">[14:15:02Z]</span> <span style="color:var(--cyan-bright);">CRON</span>  poll(KEV, EUVD, OSV) → <span style="color:var(--crimson-bright);">1 ACTIVE EXPLOIT MATCH</span></div>
+                    <div class="term-line anim-item" data-at="1.8"><span style="color:var(--text-dim);">[14:15:02Z]</span> <span style="color:var(--amber-bright);">PURL</span>  pkg:npm/gateway-tls@2.4.1 → CVE-2026-21408</div>
+                    <div class="term-line anim-item" data-at="3.6"><span style="color:var(--text-dim);">[14:15:14Z]</span> <span style="color:var(--amber-bright);">ALERT</span> GitHub PR #418 opened · triage_state=triage_required (4h SLA)</div>
+                    <div class="term-line anim-item" data-at="5.4"><span style="color:var(--text-dim);">[14:42:09Z]</span> <span style="color:var(--crimson-bright);">CLOCK</span> @sec-lead confirmed reachable → 24h ENISA Art. 14 active</div>
+                    <div class="term-line anim-item" data-at="7.0"><span style="color:var(--text-dim);">[14:42:11Z]</span> <span style="color:var(--emerald-bright);">VEX</span>   Ed25519 signed /.well-known/vex.json (keyId: cra-switch-v1)</div>
+                    <div class="term-line anim-item" data-at="8.2"><span style="color:var(--text-dim);">[14:42:12Z]</span> <span style="color:var(--emerald-bright);">SRP</span>   drafts ready: enisa-early-warning.{json,xml,md} + RFC-3161 .tsr</div>
+                    <div class="term-line anim-item" data-at="9.4"><span style="color:var(--text-dim);">[14:42:13Z]</span> <span style="color:var(--cyan-bright);">WORM</span>  archived to s3://acme-cra-audit/10yr-lock/sha256:9f4a…c2e1</div>
+                  </div>
+
+                  <div class="vex-badge-preview anim-item" data-at="7.4">
+                    <div>
+                      <div class="mono" style="font-size:11px;color:var(--emerald-bright);letter-spacing:0.1em;font-weight:700;">LIVE EMBEDDABLE OPENVEX STATUS BADGE</div>
+                      <div class="mono" style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">craswitch.dev/status/acme-eu/payments-sdk</div>
+                    </div>
+                    <svg width="214" height="28" viewBox="0 0 214 28" aria-label="CRA Switch Verified OpenVEX Badge">
+                      <rect x="0" y="0" width="96" height="28" rx="6" fill="#1e293b" />
+                      <rect x="92" y="0" width="122" height="28" rx="6" fill="#10b981" />
+                      <rect x="92" y="0" width="8" height="28" fill="#10b981" />
+                      <text x="48" y="18" text-anchor="middle" fill="#f1f5f9" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">CRA SWITCH</text>
+                      <text x="154" y="18" text-anchor="middle" fill="#042f2e" font-family="ui-monospace, monospace" font-size="11.5" font-weight="800">Ed25519 VERIFIED</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card border-cyan phase2-banner anim-item" data-at="10.6">
+                <div>
+                  <div class="mono" style="font-size:11.5px;color:var(--cyan-bright);letter-spacing:0.12em;font-weight:700;">PHASE 2 ROADMAP · BUILT ON THE SAME TELEMETRY</div>
+                  <div style="font-size:19px;font-weight:800;margin-top:3px;">CRA-File · Dec 2027 Annex VII Technical File Compiler</div>
+                  <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">Compiles risk assessments, SBOM lineage, VEX history &amp; conformity artifacts automatically.</div>
+                </div>
+                <span class="hud-tag accent-cyan">$149–$899/MO</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 5: MARKET & REVENUE ENGINE (57.5s - 72s) -->
+        <section class="scene" id="scene-4" data-scene="4">
+          <div class="scene-header">
+            <div>
+              <div class="eyebrow" style="color:var(--emerald-bright);">
+                <span>● SCENE 05</span><span>//</span><span>MARKET WAVE &amp; REVENUE ENGINE</span>
+              </div>
+              <h1 class="scene-title">A Mandatory Global Wave With High-Margin SaaS Scale</h1>
+            </div>
+            <div class="scene-subtitle">
+              Every software and connected-product vendor selling into the European Union must comply — regardless of headquarters.
+            </div>
+          </div>
+
+          <div class="s5-grid">
+            <!-- Left: Global Compliance Wave -->
+            <div class="card border-cyan s5-col anim-item" data-at="0.2">
+              <div>
+                <div class="mono" style="font-size:12px;color:var(--cyan-bright);letter-spacing:0.12em;font-weight:700;">EU CRA ADDRESSABLE WAVE</div>
+                <div class="mega-counter" id="s5-org-counter">250,000+</div>
+                <div style="font-size:14.5px;color:var(--text-secondary);line-height:1.42;">
+                  Global software, SDK, SaaS-connected, and IoT/embedded vendors selling into the EU single market.
+                </div>
+
+                <div class="milestone-track">
+                  <div class="milestone-item">
+                    <div>
+                      <div class="mono" style="font-size:12px;color:var(--crimson-bright);font-weight:700;">SEPT 2026</div>
+                      <div style="font-size:13.5px;font-weight:600;">Art. 14 24h ENISA Reporting</div>
+                    </div>
+                    <span class="hud-tag accent-crimson">WEDGE</span>
+                  </div>
+
+                  <div class="milestone-item">
+                    <div>
+                      <div class="mono" style="font-size:12px;color:var(--cyan-bright);font-weight:700;">DEC 2027</div>
+                      <div style="font-size:13.5px;font-weight:600;">Full CRA + Annex VII Files</div>
+                    </div>
+                    <span class="hud-tag accent-cyan">EXPAND</span>
+                  </div>
+
+                  <div class="milestone-item">
+                    <div>
+                      <div class="mono" style="font-size:12px;color:var(--emerald-bright);font-weight:700;">UNIT ECONOMICS</div>
+                      <div style="font-size:13.5px;font-weight:600;">$5/mo Cloudflare Edge Base</div>
+                    </div>
+                    <span class="hud-tag accent-emerald">95%+ GM</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center: Exact CRA Switch Pricing Tiers -->
+            <div class="card border-emerald s5-col anim-item" data-at="2.6">
+              <div>
+                <div class="mono" style="font-size:12px;color:var(--emerald-bright);letter-spacing:0.12em;font-weight:700;">EXACT CRA SWITCH TIERS</div>
+                <div class="pricing-list">
+                  <div class="tier-row">
+                    <div>
+                      <div class="tier-name">OSS Free</div>
+                      <div class="tier-meta">Public SDKs &amp; CLIs · Signed OpenVEX badge</div>
+                    </div>
+                    <div class="tier-price" style="color:var(--text-primary);">$0</div>
+                  </div>
+
+                  <div class="tier-row">
+                    <div>
+                      <div class="tier-name">Team</div>
+                      <div class="tier-meta">Private repos · 24h ENISA SRP draft worksheets</div>
+                    </div>
+                    <div class="tier-price">$49<span style="font-size:12px;color:var(--text-muted);">/mo</span></div>
+                  </div>
+
+                  <div class="tier-row featured">
+                    <div>
+                      <div class="tier-name" style="color:var(--emerald-bright);">Scale</div>
+                      <div class="tier-meta">Multi-repo · GitHub, GitLab &amp; OCI registries</div>
+                    </div>
+                    <div class="tier-price">$149<span style="font-size:12px;color:var(--text-muted);">/mo</span></div>
+                  </div>
+
+                  <div class="tier-row">
+                    <div>
+                      <div class="tier-name">Org</div>
+                      <div class="tier-meta">10-Yr WORM S3/Git exports · RFC-3161 TSA</div>
+                    </div>
+                    <div class="tier-price" style="color:var(--amber-bright);">$399<span style="font-size:12px;color:var(--text-muted);">/mo</span></div>
+                  </div>
+                </div>
+
+                <div class="expansion-strip">
+                  + PHASE 2 CRA-FILE: <strong>$149–$899/mo</strong> (Annex VII)<br/>
+                  + HTTP x402 M2M RAIL: <strong>Base USDC</strong> agent queries
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Animated ARR Scale Trajectory -->
+            <div class="card border-emerald s5-col anim-item" data-at="5.4">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span class="mono" style="font-size:12px;color:var(--emerald-bright);letter-spacing:0.12em;font-weight:700;">ARR SCALE TRAJECTORY</span>
+                  <span class="hud-tag accent-emerald">SAAS + EXPANSION</span>
+                </div>
+              </div>
+
+              <div class="arr-chart-wrap">
+                <div class="arr-bars">
+                  <div class="arr-col">
+                    <div class="arr-value" style="color:var(--cyan-bright);">$100k</div>
+                    <div class="arr-bar-track">
+                      <div class="arr-bar-fill" id="arr-bar-1" style="background:linear-gradient(180deg, #38bdf8, #0284c7);" data-target="22%"></div>
+                    </div>
+                  </div>
+
+                  <div class="arr-col">
+                    <div class="arr-value" style="color:var(--emerald-bright);">$550k</div>
+                    <div class="arr-bar-track">
+                      <div class="arr-bar-fill" id="arr-bar-2" style="background:linear-gradient(180deg, #34d399, #059669);" data-target="56%"></div>
+                    </div>
+                  </div>
+
+                  <div class="arr-col">
+                    <div class="arr-value" style="color:var(--amber-bright);">$2.4M+</div>
+                    <div class="arr-bar-track">
+                      <div class="arr-bar-fill" id="arr-bar-3" style="background:linear-gradient(180deg, #fbbf24, #10b981);" data-target="96%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="arr-bar-labels">
+                  <div><strong>50</strong><br/><span style="font-size:11px;color:var(--text-muted);">paid orgs</span></div>
+                  <div><strong>250</strong><br/><span style="font-size:11px;color:var(--text-muted);">paid orgs</span></div>
+                  <div><strong>1,000</strong><br/><span style="font-size:11px;color:var(--text-muted);">paid orgs + CRA-File</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s5-closing-cta anim-item" data-at="9.2">
+            <span><strong style="color:var(--emerald-bright);">CRA SWITCH</strong> · Zero-UI EU CRA Article 14 Compliance &amp; Signed OpenVEX Portal</span>
+            <span style="color:var(--cyan-bright);">craswitch.dev · THE PERIPETY COMPANY / PERSEUS INITIATIVE</span>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ===================== AUDIENCE CAPTION DOCK ===================== -->
+      <div id="caption-dock" class="mode-both" aria-live="polite">
+        <div class="caption-card caption-row-layman">
+          <span class="caption-pill layman">PLAIN ENGLISH</span>
+          <div class="caption-text" id="cap-layman">
+            Under Europe's new Cyber Resilience Act, an actively exploited flaw in any component starts a 24-hour legal smoke alarm.
+          </div>
+        </div>
+        <div class="caption-card caption-row-tech">
+          <span class="caption-pill technical">TECHNICAL</span>
+          <div class="caption-text tech-text" id="cap-technical">
+            EU CRA Art. 14 mandates 24h ENISA SRP Early Warning (72h Detailed, 14d Final); fines reach €15M or 2.5% global turnover.
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== INTERACTIVE CINEMA PLAYER BAR ===================== -->
+      <footer id="player-bar">
+        <div class="scrubber-row" id="scrubber-row" title="Click or drag to scrub timeline">
+          <div class="scrubber-track" id="scrubber-track">
+            <div class="scrubber-fill" id="scrubber-fill"></div>
+            <div class="scrubber-thumb" id="scrubber-thumb"></div>
+            <!-- 5 Chapter markers populated dynamically with exact percentages -->
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="ctrl-group">
+            <button class="ctrl-btn primary" id="btn-play" type="button" title="Play / Pause (Space)">❚❚ Pause</button>
+            <button class="ctrl-btn" id="btn-restart" type="button" title="Restart (R)">↺</button>
+            <button class="ctrl-btn" id="btn-prev" type="button" title="Previous Scene (Left Arrow)">◀ Prev</button>
+            <button class="ctrl-btn" id="btn-next" type="button" title="Next Scene (Right Arrow)">Next ▶</button>
+            <div class="timecode" id="timecode">00:00 / 01:12</div>
+          </div>
+
+          <div class="chapter-pills" id="chapter-pills">
+            <button class="ch-dot active" data-go="0" type="button">01 Cliff</button>
+            <button class="ch-dot" data-go="1" type="button">02 Switch</button>
+            <button class="ch-dot" data-go="2" type="button">03 Arch</button>
+            <button class="ch-dot" data-go="3" type="button">04 Action</button>
+            <button class="ch-dot" data-go="4" type="button">05 Market</button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="segmented" role="group" aria-label="Audience Caption Mode">
+              <button class="seg-btn active" data-cap="both" type="button">Both</button>
+              <button class="seg-btn" data-cap="layman" type="button">Layman</button>
+              <button class="seg-btn" data-cap="technical" type="button">Technical</button>
+            </div>
+            <button class="ctrl-btn" id="btn-speed" type="button" title="Playback Speed">1x</button>
+            <button class="ctrl-btn" id="btn-audio" type="button" title="Toggle Subtle Synth Audio (Muted by default)">🔇 Audio</button>
+            <button class="ctrl-btn" id="btn-fs" type="button" title="Toggle Fullscreen (F)">⛶ Full</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ===================== TIMELINE & SCENE DEFINITIONS =====================
+      const TOTAL_DURATION = 72.0;
+
+      const SCENES = [
+        {
+          id: 0,
+          start: 0.0,
+          end: 14.0,
+          short: '01 Cliff',
+          badge: '01 / 05 · THE 24-HOUR STATUTORY CLIFF',
+          accent: 'accent-crimson',
+          color: '#ef4444',
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Imagine a regulatory smoke alarm wired to every hidden part inside your product — the moment a fire starts, a 24-hour legal clock begins.',
+              technical: 'EU CRA Art. 14 (effective Sept 2026) mandates 24h ENISA Early Warning for actively exploited vulnerabilities in shipped software.'
+            },
+            {
+              at: 5.5,
+              layman: 'Missing that 24-hour window exposes companies selling into Europe to fines up to €15 million or 2.5% of global revenue.',
+              technical: 'Follow-ups: 72h Detailed Notification + 14d Final Report via ENISA SRP. Non-compliance penalties up to €15M / 2.5% worldwide turnover.'
+            },
+            {
+              at: 10.0,
+              layman: 'Manual spreadsheets and noisy CVE dashboards crumble under a 24-hour deadline — teams need automated, zero-noise triage.',
+              technical: 'Shallow dependency graphs hide transitive CVEs; static scanners drown teams in unreachable alerts without VEX suppression.'
+            }
+          ]
+        },
+        {
+          id: 1,
+          start: 14.0,
+          end: 27.5,
+          short: '02 Switch',
+          badge: '02 / 05 · MEET CRA SWITCH (LAYMAN VIEW)',
+          accent: 'accent-emerald',
+          color: '#10b981',
+          beats: [
+            {
+              at: 0.0,
+              layman: 'CRA Switch is a zero-UI, Git-native compliance switch: install it once on GitHub or GitLab and keep working where your engineers already live.',
+              technical: 'GitHub App / GitLab / OCI webhooks scan shallow lockfiles & SBOMs only — zero git clone, zero container builds, zero external npm deps.'
+            },
+            {
+              at: 4.8,
+              layman: 'It continuously watches for real exploits, hands EU enterprise buyers a clean cryptographically signed proof page, and cuts out false alarms.',
+              technical: 'Publishes Ed25519-signed /.well-known/vex.json + WebCrypto-verifiable status badges; repo-committed .cra-vex.json suppresses non-reachable CVEs.'
+            },
+            {
+              at: 9.2,
+              layman: 'When a threat is real, CRA Switch drafts your ready-to-submit ENISA paperwork automatically — keeping legal sign-off firmly in your hands.',
+              technical: 'Generates schema-validated draft ENISA SRP Early Warning (24h), Detailed (72h) & Final (14d) dossiers in JSON, XML & Markdown.'
+            }
+          ]
+        },
+        {
+          id: 2,
+          start: 27.5,
+          end: 43.0,
+          short: '03 Arch',
+          badge: '03 / 05 · UNDER THE HOOD (EDGE ARCHITECTURE)',
+          accent: 'accent-cyan',
+          color: '#38bdf8',
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Every 15 minutes, CRA Switch cross-checks three trusted global threat feeds against your exact software ingredient list.',
+              technical: 'Cloudflare Worker cron (*/15 * * * *) polls CISA KEV + ENISA EUVD + OSV/GHSA into D1 (11 tables) matching CycloneDX 1.6 / SPDX 2.3 PURLs.'
+            },
+            {
+              at: 5.5,
+              layman: 'Smart dual clocks give engineers 4 hours to check if a bug actually affects you before starting the formal 24-hour legal countdown.',
+              technical: '4-state VEX gate separates 4h Triage SLA (triage_required) from 24h Confirmed Clock (confirmed_exploited) to prevent premature filings.'
+            },
+            {
+              at: 9.8,
+              layman: 'Every proof is sealed with tamper-proof cryptography, stored for 10 years of audits, and readable by automated enterprise procurement tools.',
+              technical: 'Ed25519 /.well-known/vex.json, RFC-3161 TSA timestamps, 10-yr WORM S3/Git exports, cra-switch-mcp server & optional HTTP x402 Base USDC rail.'
+            }
+          ]
+        },
+        {
+          id: 3,
+          start: 43.0,
+          end: 57.5,
+          short: '04 Action',
+          badge: '04 / 05 · IN ACTION (EXPLOIT-TO-DOSSIER FLOW)',
+          accent: 'accent-amber',
+          color: '#f59e0b',
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Watch what happens live: a newly exploited flaw hits a library in your lockfile, and CRA Switch opens a clear GitHub triage alert in seconds.',
+              technical: 'T+00:02 KEV/EUVD match on pkg:npm/gateway-tls@2.4.1 (CVE-2026-21408) → T+00:14 automated GitHub PR #418 with .cra-vex.json snippet.'
+            },
+            {
+              at: 6.2,
+              layman: 'Once confirmed, CRA Switch signs your buyer status badge, timestamps the evidence, and delivers a 1-click ENISA Early Warning dossier.',
+              technical: 'Publishes Ed25519 signature (cra-switch-v1), RFC-3161 .tsr proof, ENISA JSON/XML/MD drafts & archives immutable bundle to 10-year WORM S3.'
+            },
+            {
+              at: 10.2,
+              layman: 'And looking ahead to December 2027, Phase 2 CRA-File uses the exact same pipeline to assemble your full European technical compliance binder.',
+              technical: 'Phase 2 CRA-File ($149–$899/mo) compiles Annex VII Technical Files from continuous SBOM, OpenVEX, and WORM audit telemetry.'
+            }
+          ]
+        },
+        {
+          id: 4,
+          start: 57.5,
+          end: 72.0,
+          short: '05 Market',
+          badge: '05 / 05 · MARKET WAVE & REVENUE ENGINE',
+          accent: 'accent-emerald',
+          color: '#10b981',
+          beats: [
+            {
+              at: 0.0,
+              layman: 'Over 250,000 companies worldwide selling software or connected products into Europe face mandatory compliance starting September 2026.',
+              technical: 'Extraterritorial EU CRA scope: 250k+ affected orgs across Sept 2026 Art. 14 reporting wedge & Dec 2027 full Annex VII enforcement.'
+            },
+            {
+              at: 4.5,
+              layman: 'Simple self-serve pricing starts free for open source, scales cleanly from $49 to $399 per month, and expands naturally into CRA-File.',
+              technical: 'Tiers: OSS Free, Team $49/mo, Scale $149/mo, Org $399/mo + Phase 2 CRA-File ($149–$899/mo) + optional HTTP x402 USDC M2M rail.'
+            },
+            {
+              at: 8.8,
+              layman: 'Built on ultra-lean edge infrastructure, scaling from 50 to 1,000 paid organizations drives a clear trajectory past $2.4M in recurring revenue.',
+              technical: 'ARR trajectory on $5/mo Cloudflare Workers base: 50 orgs → $100k ARR | 250 orgs → $550k ARR | 1,000 orgs + CRA-File → $2.4M+ ARR.'
+            }
+          ]
+        }
+      ];
+
+      // ===================== DOM REFERENCES =====================
+      const stageViewport = document.getElementById('stage-viewport');
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      const hudSceneBadge = document.getElementById('hud-scene-badge');
+      const hudModeTag = document.getElementById('hud-mode-tag');
+      const hudDot = document.getElementById('hud-dot');
+      const captionDock = document.getElementById('caption-dock');
+      const capLayman = document.getElementById('cap-layman');
+      const capTechnical = document.getElementById('cap-technical');
+      const scrubberRow = document.getElementById('scrubber-row');
+      const scrubberTrack = document.getElementById('scrubber-track');
+      const scrubberFill = document.getElementById('scrubber-fill');
+      const scrubberThumb = document.getElementById('scrubber-thumb');
+      const timecodeEl = document.getElementById('timecode');
+      const btnPlay = document.getElementById('btn-play');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnAudio = document.getElementById('btn-audio');
+      const btnFs = document.getElementById('btn-fs');
+      const s1Clock = document.getElementById('s1-clock');
+      const s2Switch = document.getElementById('s2-switch');
+      const s2SwitchKnob = document.getElementById('s2-switch-knob');
+      const s2SwitchState = document.getElementById('s2-switch-state');
+      const s5OrgCounter = document.getElementById('s5-org-counter');
+      const arrBars = [
+        document.getElementById('arr-bar-1'),
+        document.getElementById('arr-bar-2'),
+        document.getElementById('arr-bar-3')
+      ];
+      const sceneEls = Array.from(document.querySelectorAll('.scene'));
+      const chDots = Array.from(document.querySelectorAll('.ch-dot'));
+      const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
+
+      // Pre-cache anim-items per scene
+      const sceneAnimItems = sceneEls.map((el) =>
+        Array.from(el.querySelectorAll('.anim-item')).map((node) => ({
+          el: node,
+          at: parseFloat(node.getAttribute('data-at') || '0')
+        }))
+      );
+
+      // Build 5 chapter markers on scrubber track
+      SCENES.forEach((sc) => {
+        const marker = document.createElement('div');
+        marker.className = 'chapter-marker';
+        const pct = (sc.start / TOTAL_DURATION) * 100;
+        marker.style.left = pct.toFixed(3) + '%';
+        marker.setAttribute('data-label', sc.short);
+        marker.addEventListener('click', (e) => {
+          e.stopPropagation();
+          seekTo(sc.start + 0.02);
+        });
+        scrubberTrack.appendChild(marker);
+      });
+
+      // ===================== PLAYER STATE =====================
+      const SPEEDS = [1, 1.25, 1.5];
+      let speedIdx = 0;
+      let isPlaying = true;
+      let currentTime = 0.0;
+      let activeSceneIdx = -1;
+      let activeBeatKey = '';
+      let lastRafTime = null;
+      let isScrubbing = false;
+      let audioEnabled = false;
+      let audioCtx = null;
+      let lastPulseBucket = -1;
+
+      // ===================== RESPONSIVE 16:9 STAGE SCALING =====================
+      function fitStage() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scale = Math.min(vw / 1600, vh / 900);
+        stageViewport.style.transform = `scale(${scale})`;
+
+        // HiDPI canvas backing store
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(1600 * dpr);
+        const targetH = Math.round(900 * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', fitStage);
+      fitStage();
+
+      // ===================== SUBTLE WEB AUDIO SYNTH ENGINE =====================
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type, gainPeak, delaySec) {
+        if (!audioEnabled || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime + (delaySec || 0);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const filter = audioCtx.createBiquadFilter();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1600, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak || 0.035, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.04);
+        } catch (_) {}
+      }
+
+      function playSceneTransitionCue(sceneIdx) {
+        if (!audioEnabled) return;
+        ensureAudioCtx();
+        if (sceneIdx === 0) {
+          playTone(220, 0.28, 'triangle', 0.03, 0);
+          playTone(164.8, 0.36, 'sine', 0.03, 0.12);
+        } else if (sceneIdx === 1) {
+          playTone(329.6, 0.24, 'sine', 0.03, 0);
+          playTone(440, 0.34, 'sine', 0.035, 0.1);
+        } else if (sceneIdx === 2) {
+          playTone(392, 0.18, 'triangle', 0.025, 0);
+          playTone(523.25, 0.28, 'sine', 0.03, 0.08);
+        } else if (sceneIdx === 3) {
+          playTone(440, 0.16, 'sine', 0.028, 0);
+          playTone(587.33, 0.26, 'sine', 0.028, 0.09);
+        } else if (sceneIdx === 4) {
+          playTone(329.6, 0.3, 'sine', 0.025, 0);
+          playTone(493.88, 0.32, 'sine', 0.025, 0.09);
+          playTone(659.25, 0.45, 'sine', 0.03, 0.18);
+        }
+      }
+
+      // ===================== CANVAS PARTICLES & TELEMETRY =====================
+      const stars = [];
+      for (let i = 0; i < 64; i++) {
+        stars.push({
+          x: (i * 197.3) % 1600,
+          y: (i * 113.7) % 900,
+          r: 0.9 + (i % 3) * 0.65,
+          vx: 0.12 + (i % 5) * 0.05,
+          phase: i * 0.7
+        });
+      }
+
+      function drawCanvas(t, scIdx, localT) {
+        ctx.clearRect(0, 0, 1600, 900);
+
+        // Base Obsidian Gradient
+        const bgGrad = ctx.createRadialGradient(800, 380, 60, 800, 450, 960);
+        if (scIdx === 0) {
+          bgGrad.addColorStop(0, '#160b12');
+          bgGrad.addColorStop(0.55, '#090d14');
+          bgGrad.addColorStop(1, '#05080d');
+        } else if (scIdx === 2) {
+          bgGrad.addColorStop(0, '#091826');
+          bgGrad.addColorStop(0.6, '#070c14');
+          bgGrad.addColorStop(1, '#05080d');
+        } else if (scIdx === 3) {
+          bgGrad.addColorStop(0, '#12151d');
+          bgGrad.addColorStop(0.6, '#080c13');
+          bgGrad.addColorStop(1, '#05080d');
+        } else {
+          bgGrad.addColorStop(0, '#081b18');
+          bgGrad.addColorStop(0.6, '#070b11');
+          bgGrad.addColorStop(1, '#05080d');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1600, 900);
+
+        // Tactical Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+        ctx.lineWidth = 1;
+        const gridStep = 64;
+        ctx.beginPath();
+        for (let x = 0; x <= 1600; x += gridStep) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, 900);
+        }
+        for (let y = 0; y <= 900; y += gridStep) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(1600, y);
+        }
+        ctx.stroke();
+
+        // Subtle ambient floating telemetry nodes
+        for (let i = 0; i < stars.length; i++) {
+          const p = stars[i];
+          const px = (p.x + t * p.vx * 26) % 1600;
+          const py = p.y + Math.sin(t * 0.9 + p.phase) * 7;
+          const alpha = 0.14 + 0.12 * Math.sin(t * 1.8 + p.phase);
+          ctx.fillStyle = scIdx === 0
+            ? `rgba(248, 113, 113, ${alpha})`
+            : scIdx === 2
+              ? `rgba(56, 189, 248, ${alpha})`
+              : `rgba(52, 211, 153, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Scene-specific high-craft kinetic visual layers
+        if (scIdx === 0) {
+          // Scene 1: 360-degree Statutory Radar Sweep + Expanding Crimson Shockwaves
+          const cx = 1230;
+          const cy = 285;
+          for (let r = 80; r <= 420; r += 85) {
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.12)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Expanding shockwave pulse
+          const waveR = ((t * 130) % 440);
+          const waveAlpha = Math.max(0, 0.32 * (1 - waveR / 440));
+          ctx.strokeStyle = `rgba(239, 68, 68, ${waveAlpha.toFixed(3)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Radar sweep wedge
+          const angle = (t * 1.45) % (Math.PI * 2);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+          const sweepGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, 390);
+          sweepGrad.addColorStop(0, 'rgba(239, 68, 68, 0.28)');
+          sweepGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = sweepGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, 390, -0.52, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(390, 0);
+          ctx.stroke();
+          ctx.restore();
+        } else if (scIdx === 1) {
+          // Scene 2: Calm Emerald Harmonic Circuit Waves
+          for (let w = 0; w < 3; w++) {
+            ctx.beginPath();
+            ctx.strokeStyle = w === 0 ? 'rgba(16, 185, 129, 0.22)' : 'rgba(56, 189, 248, 0.12)';
+            ctx.lineWidth = w === 0 ? 2 : 1.2;
+            for (let x = 0; x <= 1600; x += 20) {
+              const y = 260 + w * 95 + Math.sin(x * 0.0055 + t * (1.2 + w * 0.35) + w) * (24 + w * 8);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        } else if (scIdx === 2) {
+          // Scene 3: Animated Data Packet Stream along Pipeline Rails
+          const rails = [290, 395, 500];
+          rails.forEach((ry, rIdx) => {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(40, ry);
+            ctx.lineTo(1560, ry);
+            ctx.stroke();
+
+            for (let p = 0; p < 5; p++) {
+              const px = ((t * (220 + rIdx * 35) + p * 320) % 1560) + 20;
+              const grad = ctx.createLinearGradient(px - 60, ry, px, ry);
+              grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+              grad.addColorStop(1, rIdx === 1 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(56, 189, 248, 0.85)');
+              ctx.strokeStyle = grad;
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(px - 60, ry);
+              ctx.lineTo(px, ry);
+              ctx.stroke();
+
+              ctx.fillStyle = '#e0f2fe';
+              ctx.beginPath();
+              ctx.arc(px, ry, 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        } else if (scIdx === 3) {
+          // Scene 4: Live Incident Color Transition Pulse (Crimson -> Amber -> Emerald)
+          const phase = Math.min(1, localT / 9.0);
+          const r = Math.round(239 * (1 - phase) + 16 * phase);
+          const g = Math.round(68 * (1 - phase) + 185 * phase);
+          const b = Math.round(68 * (1 - phase) + 129 * phase);
+          const pulseR = 160 + ((t * 95) % 340);
+          const alpha = Math.max(0, 0.24 * (1 - (pulseR - 160) / 340));
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(820, 410, pulseR, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (scIdx === 4) {
+          // Scene 5: Expanding EU Compliance Wave Rings + Rising Emerald Aurora
+          const cx = 290;
+          const cy = 340;
+          for (let k = 0; k < 4; k++) {
+            const rad = ((t * 70 + k * 115) % 460);
+            const alpha = Math.max(0, 0.24 * (1 - rad / 460));
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Rising diagonal telemetry streaks on right
+          for (let s = 0; s < 4; s++) {
+            const offset = ((t * 90 + s * 140) % 520);
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(1060 + s * 110, 680 - offset * 0.6);
+            ctx.lineTo(1180 + s * 110, 560 - offset * 0.6);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // ===================== FORMAT & STATE UPDATE =====================
+      function formatMMSS(sec) {
+        const clamped = Math.max(0, Math.min(TOTAL_DURATION, sec));
+        const m = Math.floor(clamped / 60);
+        const s = Math.floor(clamped % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function getSceneForTime(t) {
+        for (let i = SCENES.length - 1; i >= 0; i--) {
+          if (t >= SCENES[i].start) return SCENES[i];
+        }
+        return SCENES[0];
+      }
+
+      function updateUIForTime(t, silentAudio) {
+        const sc = getSceneForTime(t);
+        const localT = Math.max(0, t - sc.start);
+
+        // Switch active scene DOM
+        if (activeSceneIdx !== sc.id) {
+          activeSceneIdx = sc.id;
+          sceneEls.forEach((el, idx) => {
+            el.classList.toggle('active', idx === sc.id);
+          });
+          chDots.forEach((btn, idx) => {
+            btn.classList.toggle('active', idx === sc.id);
+          });
+          hudSceneBadge.textContent = sc.badge;
+          hudSceneBadge.className = 'hud-tag ' + sc.accent;
+          hudDot.style.background = sc.color;
+          hudDot.style.boxShadow = `0 0 12px ${sc.color}`;
+          if (!silentAudio) {
+            playSceneTransitionCue(sc.id);
+          }
+        }
+
+        // Reveal timed kinetic items inside active scene
+        const items = sceneAnimItems[sc.id];
+        for (let i = 0; i < items.length; i++) {
+          const shouldShow = localT >= items[i].at;
+          items[i].el.classList.toggle('revealed', shouldShow);
+        }
+
+        // Scene-specific live micro-animations
+        if (sc.id === 0) {
+          // Live ticking 24-hour statutory countdown
+          const totalSecsLeft = Math.max(0, 86400 - Math.floor(localT * 19 + 12));
+          const hh = Math.floor(totalSecsLeft / 3600);
+          const mm = Math.floor((totalSecsLeft % 3600) / 60);
+          const ss = totalSecsLeft % 60;
+          s1Clock.textContent =
+            String(hh).padStart(2, '0') + ':' +
+            String(mm).padStart(2, '0') + ':' +
+            String(ss).padStart(2, '0');
+
+          // Subtle radar tick if audio enabled
+          const bucket = Math.floor(localT / 2.2);
+          if (!silentAudio && audioEnabled && bucket !== lastPulseBucket) {
+            lastPulseBucket = bucket;
+            playTone(680, 0.08, 'sine', 0.014, 0);
+          }
+        } else if (sc.id === 1) {
+          const armed = localT >= 1.1;
+          s2Switch.classList.toggle('armed', armed);
+          s2SwitchKnob.textContent = armed ? 'ON' : 'OFF';
+          s2SwitchState.textContent = armed
+            ? 'STATUS: ARMED · 15-MIN EXPLOIT-WATCH & SIGNED OPENVEX ACTIVE'
+            : 'STATUS: ARMING GIT-NATIVE COMPLIANCE SWITCH...';
+        } else if (sc.id === 2) {
+          // Highlight active architecture stage sequentially
+          const stages = ['s3-stage-1', 's3-stage-2', 's3-stage-3', 's3-stage-4'];
+          const glows = ['highlight-glow-cyan', 'highlight-glow-emerald', 'highlight-glow-amber', 'highlight-glow-emerald'];
+          const activeStage = localT < 3.4 ? 0 : localT < 6.6 ? 1 : localT < 10.0 ? 2 : 3;
+          stages.forEach((id, idx) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            glows.forEach((g) => el.classList.remove(g));
+            if (idx === activeStage) el.classList.add(glows[idx]);
+          });
+        } else if (sc.id === 3) {
+          // Highlight live incident timeline steps sequentially
+          const steps = ['s4-step-1', 's4-step-2', 's4-step-3', 's4-step-4'];
+          const glows = ['highlight-glow-crimson', 'highlight-glow-amber', 'highlight-glow-emerald', 'highlight-glow-cyan'];
+          const activeStep = localT < 3.2 ? 0 : localT < 6.5 ? 1 : localT < 10.2 ? 2 : 3;
+          steps.forEach((id, idx) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            glows.forEach((g) => el.classList.remove(g));
+            if (idx === activeStep) el.classList.add(glows[idx]);
+          });
+        } else if (sc.id === 4) {
+          // Animate 250,000+ org counter & rising ARR bars
+          const countProg = Math.min(1, localT / 2.2);
+          const eased = 1 - Math.pow(1 - countProg, 3);
+          const countVal = Math.round(50000 + 200000 * eased);
+          s5OrgCounter.textContent = countVal.toLocaleString('en-US') + '+';
+
+          const barThresholds = [5.8, 6.8, 7.8];
+          arrBars.forEach((bar, idx) => {
+            if (!bar) return;
+            bar.style.height = localT >= barThresholds[idx] ? bar.getAttribute('data-target') : '4%';
+          });
+        }
+
+        // Update timed audience captions
+        let chosenBeat = sc.beats[0];
+        for (let i = sc.beats.length - 1; i >= 0; i--) {
+          if (localT >= sc.beats[i].at) {
+            chosenBeat = sc.beats[i];
+            break;
+          }
+        }
+        const beatKey = `${sc.id}:${chosenBeat.at}`;
+        if (beatKey !== activeBeatKey) {
+          activeBeatKey = beatKey;
+          capLayman.textContent = chosenBeat.layman;
+          capTechnical.textContent = chosenBeat.technical;
+        }
+
+        // Update scrubber & timecode
+        const pct = Math.max(0, Math.min(100, (t / TOTAL_DURATION) * 100));
+        scrubberFill.style.width = pct.toFixed(3) + '%';
+        scrubberThumb.style.left = pct.toFixed(3) + '%';
+        timecodeEl.textContent = `${formatMMSS(t)} / ${formatMMSS(TOTAL_DURATION)}`;
+
+        // Render 60fps canvas frame
+        drawCanvas(t, sc.id, localT);
+      }
+
+      // ===================== PLAYBACK LOOP =====================
+      function tick(now) {
+        if (lastRafTime === null) lastRafTime = now;
+        const dt = Math.min(0.1, (now - lastRafTime) / 1000);
+        lastRafTime = now;
+
+        if (isPlaying && !isScrubbing) {
+          currentTime += dt * SPEEDS[speedIdx];
+          if (currentTime >= TOTAL_DURATION) {
+            currentTime = currentTime % TOTAL_DURATION;
+            lastPulseBucket = -1;
+          }
+        }
+
+        updateUIForTime(currentTime, false);
+        requestAnimationFrame(tick);
+      }
+
+      // ===================== CONTROLS =====================
+      function setPlaying(play) {
+        isPlaying = play;
+        btnPlay.textContent = isPlaying ? '❚❚ Pause' : '▶ Play';
+      }
+
+      function seekTo(sec) {
+        currentTime = Math.max(0, Math.min(TOTAL_DURATION - 0.05, sec));
+        lastPulseBucket = -1;
+        updateUIForTime(currentTime, true);
+      }
+
+      btnPlay.addEventListener('click', () => {
+        setPlaying(!isPlaying);
+      });
+
+      btnRestart.addEventListener('click', () => {
+        seekTo(0);
+        setPlaying(true);
+      });
+
+      btnPrev.addEventListener('click', () => {
+        const sc = getSceneForTime(currentTime);
+        const targetIdx = (currentTime - sc.start > 1.8) ? sc.id : (sc.id + SCENES.length - 1) % SCENES.length;
+        seekTo(SCENES[targetIdx].start + 0.02);
+      });
+
+      btnNext.addEventListener('click', () => {
+        const sc = getSceneForTime(currentTime);
+        const targetIdx = (sc.id + 1) % SCENES.length;
+        seekTo(SCENES[targetIdx].start + 0.02);
+      });
+
+      chDots.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-go') || '0', 10);
+          if (SCENES[idx]) seekTo(SCENES[idx].start + 0.02);
+        });
+      });
+
+      // Audience Caption Mode Toggle (Both | Layman | Technical)
+      segBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-cap') || 'both';
+          segBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          captionDock.className = 'mode-' + mode;
+          hudModeTag.textContent = 'CAPTIONS: ' + mode.toUpperCase();
+        });
+      });
+
+      // Speed toggle (1x / 1.25x / 1.5x)
+      btnSpeed.addEventListener('click', () => {
+        speedIdx = (speedIdx + 1) % SPEEDS.length;
+        btnSpeed.textContent = SPEEDS[speedIdx] + 'x';
+        btnSpeed.classList.toggle('active', speedIdx !== 0);
+      });
+
+      // Optional Web Audio SFX toggle (muted by default)
+      btnAudio.addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) {
+          ensureAudioCtx();
+          btnAudio.textContent = '🔊 Audio';
+          btnAudio.classList.add('active');
+          playTone(523.25, 0.2, 'sine', 0.03, 0);
+        } else {
+          btnAudio.textContent = '🔇 Audio';
+          btnAudio.classList.remove('active');
+        }
+      });
+
+      // Fullscreen toggle (iframe-safe)
+      btnFs.addEventListener('click', () => {
+        try {
+          const shell = document.getElementById('cinema-shell');
+          if (!document.fullscreenElement) {
+            if (shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
+          } else {
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          }
+        } catch (_) {}
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        btnFs.textContent = document.fullscreenElement ? '⛶ Exit' : '⛶ Full';
+        fitStage();
+      });
+
+      // Timeline Scrubbing (click + drag)
+      function scrubFromClientX(clientX) {
+        const rect = scrubberTrack.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        seekTo(ratio * TOTAL_DURATION);
+      }
+
+      scrubberRow.addEventListener('pointerdown', (e) => {
+        isScrubbing = true;
+        scrubberRow.setPointerCapture(e.pointerId);
+        scrubFromClientX(e.clientX);
+      });
+
+      scrubberRow.addEventListener('pointermove', (e) => {
+        if (!isScrubbing) return;
+        scrubFromClientX(e.clientX);
+      });
+
+      scrubberRow.addEventListener('pointerup', (e) => {
+        if (!isScrubbing) return;
+        isScrubbing = false;
+        try { scrubberRow.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          setPlaying(!isPlaying);
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          btnNext.click();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          btnPrev.click();
+        } else if (e.key === 'r' || e.key === 'R') {
+          btnRestart.click();
+        } else if (e.key === 'f' || e.key === 'F') {
+          btnFs.click();
+        } else if (e.key === 'm' || e.key === 'M') {
+          btnAudio.click();
+        }
+      });
+
+      // ===================== INITIAL FRAME AT t=0 & AUTO-PLAY =====================
+      updateUIForTime(0.0, true);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

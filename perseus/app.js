@@ -14,7 +14,42 @@
     nhiPage: 1,
     forgeProbes: Object.create(null),
     mintedKeys: Object.create(null),
+    explainerCollapsed: Object.create(null),
+    explainerTheater: Object.create(null),
   };
+
+  const EXPLAINER_CONFIG = Object.freeze({
+    'change-guard': {
+      path: './explainers/change-guard.html',
+      title: 'Change Guard · Interactive Explainer',
+      tagline: 'Audit-grade Jira Cloud change evidence · 6 deterministic controls, Forge SQL & Marketplace economics',
+    },
+    'limit-guard': {
+      path: './explainers/limit-guard.html',
+      title: 'Limit Guard · Interactive Explainer',
+      tagline: 'Real-time Jira Cloud configuration guardrails · 11 enforced limits, zero egress & Cloud pricing',
+    },
+    'cra-switch': {
+      path: './explainers/cra-switch.html',
+      title: 'CRA Switch · Interactive Explainer',
+      tagline: 'EU Cyber Resilience Act Article 14 compliance rail · KEV/EUVD telemetry, 10-year WORM & ARR engine',
+    },
+    'nhi-as-code': {
+      path: './explainers/nhi-as-code.html',
+      title: 'NHI As Code · Interactive Explainer',
+      tagline: 'Zero-secret CI/CD non-human identity governance · Auto-OIDC PRs, Ed25519 audit chain & SaaS scale',
+    },
+    fusepin: {
+      path: './explainers/fusepin.html',
+      title: 'Fusepin · Interactive Explainer',
+      tagline: 'Agentic CI/CD & repo-config adversarial detonation · 10 synthetic drills, 3 safety oracles & SaaS tiers',
+    },
+    blastdrum: {
+      path: './explainers/blastdrum.html',
+      title: 'Blastdrum · Interactive Explainer',
+      tagline: 'Offline n8n & Dify visual workflow lethal-trifecta detonation · 6 AST/DAG engines & SaaS tiers',
+    },
+  });
 
   // -------------------------------------------------------------------------
   // Safe DOM Helpers (zero innerHTML with untrusted data)
@@ -268,6 +303,117 @@
     ]);
 
     return buildSectionPanel(title, subtitle, rightPill, [grid, linksWrap]);
+  }
+
+  function buildExplainerCinemaPanel(appId, title, tagline) {
+    const cfg = Object.prototype.hasOwnProperty.call(EXPLAINER_CONFIG, appId)
+      ? EXPLAINER_CONFIG[appId]
+      : null;
+    if (!cfg) return el('div', { className: 'hidden' });
+
+    const resolvedTitle = title || cfg.title;
+    const resolvedTagline = tagline || cfg.tagline;
+    const explainerPath = cfg.path;
+    const frameId = `explainer-frame-wrap-${appId}`;
+
+    let collapsed = Boolean(state.explainerCollapsed[appId]);
+    let theater = Boolean(state.explainerTheater[appId]);
+
+    const iframe = el('iframe', {
+      className: 'explainer-iframe',
+      src: explainerPath,
+      title: `${resolvedTitle} — Interactive HTML Explainer Video`,
+      sandbox: 'allow-scripts allow-same-origin',
+      allow: 'fullscreen',
+      allowfullscreen: '',
+      referrerpolicy: 'no-referrer',
+    });
+
+    const frameWrap = el(
+      'div',
+      {
+        id: frameId,
+        className: `explainer-frame-wrap${collapsed ? ' hidden' : ''}`,
+      },
+      [iframe],
+    );
+
+    const panel = el('section', {
+      className: `explainer-panel${theater ? ' is-theater' : ''}${collapsed ? ' is-collapsed' : ''}`,
+      'data-explainer-app': appId,
+      'aria-label': `${resolvedTitle} Cinema Deck`,
+    });
+
+    const theaterBtn = el('button', {
+      type: 'button',
+      className: 'btn btn-sm',
+      text: theater ? 'Exit Theater' : 'Expand Theater',
+      'aria-pressed': theater ? 'true' : 'false',
+    });
+
+    const openTabLink = el('a', {
+      href: explainerPath,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      className: 'btn btn-sm btn-cyan',
+      text: 'Open in New Tab ↗',
+    });
+
+    const collapseBtn = el('button', {
+      type: 'button',
+      className: 'btn btn-sm',
+      text: collapsed ? 'Show Video' : 'Collapse Video',
+      'aria-expanded': collapsed ? 'false' : 'true',
+      'aria-controls': frameId,
+    });
+
+    function syncCinemaUi() {
+      state.explainerCollapsed[appId] = collapsed;
+      state.explainerTheater[appId] = theater;
+      panel.classList.toggle('is-collapsed', collapsed);
+      panel.classList.toggle('is-theater', theater && !collapsed);
+      frameWrap.classList.toggle('hidden', collapsed);
+      theaterBtn.textContent = theater && !collapsed ? 'Exit Theater' : 'Expand Theater';
+      theaterBtn.setAttribute('aria-pressed', theater && !collapsed ? 'true' : 'false');
+      collapseBtn.textContent = collapsed ? 'Show Video' : 'Collapse Video';
+      collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+
+    theaterBtn.addEventListener('click', function () {
+      if (collapsed) {
+        collapsed = false;
+        theater = true;
+      } else {
+        theater = !theater;
+      }
+      syncCinemaUi();
+    });
+
+    collapseBtn.addEventListener('click', function () {
+      collapsed = !collapsed;
+      if (collapsed) theater = false;
+      syncCinemaUi();
+    });
+
+    const header = el('div', { className: 'explainer-header' }, [
+      el('div', { className: 'explainer-meta' }, [
+        el('div', { className: 'explainer-title-row' }, [
+          el('h2', { text: resolvedTitle }),
+          pill('Interactive HTML Explainer Video', 'emerald', true),
+          pill('5 Scenes · Layman & Tech', 'cyan'),
+        ]),
+        el('div', { className: 'subtle', text: resolvedTagline }),
+      ]),
+      el('div', { className: 'explainer-controls' }, [
+        theaterBtn,
+        openTabLink,
+        collapseBtn,
+      ]),
+    ]);
+
+    panel.appendChild(header);
+    panel.appendChild(frameWrap);
+    return panel;
   }
 
   // -------------------------------------------------------------------------
@@ -579,6 +725,13 @@
     );
 
     viewport.appendChild(actionBanner);
+
+    const forgeExplainer = EXPLAINER_CONFIG[appId];
+    if (forgeExplainer) {
+      viewport.appendChild(
+        buildExplainerCinemaPanel(appId, forgeExplainer.title, forgeExplainer.tagline),
+      );
+    }
 
     // KPI Strip
     viewport.appendChild(
@@ -1007,6 +1160,14 @@
       ]),
     );
     viewport.appendChild(opsBanner);
+
+    viewport.appendChild(
+      buildExplainerCinemaPanel(
+        'cra-switch',
+        EXPLAINER_CONFIG['cra-switch'].title,
+        EXPLAINER_CONFIG['cra-switch'].tagline,
+      ),
+    );
 
     // Executive KPI Strip
     viewport.appendChild(
@@ -1713,6 +1874,14 @@
       ]),
     );
 
+    viewport.appendChild(
+      buildExplainerCinemaPanel(
+        'nhi-as-code',
+        EXPLAINER_CONFIG['nhi-as-code'].title,
+        EXPLAINER_CONFIG['nhi-as-code'].tagline,
+      ),
+    );
+
     // Executive KPI Strip
     viewport.appendChild(
       el('section', { className: 'grid-4' }, [
@@ -2149,6 +2318,13 @@
             el('div', { className: 'row-actions' }, [copyKeyBtn, dismissBtn]),
           ]),
         ]),
+      );
+    }
+
+    const detExplainer = EXPLAINER_CONFIG[brand];
+    if (detExplainer) {
+      viewport.appendChild(
+        buildExplainerCinemaPanel(brand, detExplainer.title, detExplainer.tagline),
       );
     }
 

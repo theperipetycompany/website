@@ -252,6 +252,121 @@ h3 { font-size: 0.94rem; font-weight: 640; }
   flex-wrap: wrap;
 }
 
+/* Interactive Explainer Cinema Deck */
+.explainer-panel {
+  position: relative;
+  background:
+    radial-gradient(ellipse 65% 55% at 15% 0%, rgba(16, 185, 129, 0.08), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 90% 0%, rgba(56, 189, 248, 0.06), transparent 65%),
+    var(--bg-surface);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.15rem 1.15rem;
+  min-width: 0;
+  box-shadow:
+    0 0 0 1px rgba(16, 185, 129, 0.07),
+    0 16px 40px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
+}
+
+.explainer-panel:hover {
+  border-color: rgba(16, 185, 129, 0.44);
+  box-shadow:
+    0 0 0 1px rgba(16, 185, 129, 0.14),
+    0 20px 48px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(16, 185, 129, 0.09);
+}
+
+.explainer-panel.is-collapsed {
+  padding-bottom: 0.95rem;
+}
+
+.explainer-panel.is-theater {
+  border-color: rgba(56, 189, 248, 0.48);
+  box-shadow:
+    0 0 0 1px rgba(16, 185, 129, 0.22),
+    0 28px 72px rgba(0, 0, 0, 0.65),
+    0 0 42px rgba(16, 185, 129, 0.14);
+}
+
+.explainer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.explainer-panel.is-collapsed .explainer-header {
+  margin-bottom: 0;
+}
+
+.explainer-meta {
+  display: grid;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.explainer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.explainer-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.explainer-frame-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #05080d;
+  border: 1px solid rgba(45, 62, 89, 0.9);
+  box-shadow:
+    inset 0 0 0 1px rgba(16, 185, 129, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.55);
+  transition: height 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.explainer-panel.is-theater .explainer-frame-wrap {
+  aspect-ratio: auto;
+  height: min(82vh, 820px);
+  min-height: 540px;
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow:
+    inset 0 0 0 1px rgba(56, 189, 248, 0.18),
+    0 18px 46px rgba(0, 0, 0, 0.68),
+    0 0 24px rgba(16, 185, 129, 0.12);
+}
+
+.explainer-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #070b11;
+}
+
+@media (max-width: 780px) {
+  .explainer-panel {
+    padding: 0.85rem;
+  }
+
+  .explainer-panel.is-theater .explainer-frame-wrap {
+    height: min(70vh, 520px);
+    min-height: 360px;
+  }
+}
+
 .panel {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);

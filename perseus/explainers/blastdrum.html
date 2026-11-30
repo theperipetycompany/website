@@ -1,0 +1,2833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
+  <title>Blastdrum — Offline Visual AI Workflow Security Explainer</title>
+  <style>
+    :root {
+      --bg: #070b11;
+      --bg-elev: #0d1420;
+      --bg-card: rgba(13, 21, 34, 0.84);
+      --border: rgba(56, 189, 248, 0.22);
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --cyan: #22d3ee;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Full 100vw x 100vh cinema container */
+    .cinema-root {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 35%, #0e1a2b 0%, #070b11 72%);
+      overflow: hidden;
+    }
+
+    /* Background 60fps HiDPI Canvas */
+    #bgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle tactical vignette & micro-grid */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, transparent 48%, rgba(4, 7, 12, 0.72) 100%),
+        linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    /* Top HUD Bar */
+    .hud-top {
+      position: relative;
+      z-index: 10;
+      flex: 0 0 auto;
+      height: clamp(36px, 5.4vh, 46px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 2.2vw, 28px);
+      background: linear-gradient(180deg, rgba(7, 11, 17, 0.92) 0%, rgba(7, 11, 17, 0.45) 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+      gap: 12px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: clamp(20px, 2.8vh, 26px);
+      height: clamp(20px, 2.8vh, 26px);
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.55));
+    }
+
+    .brand-name {
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      font-size: clamp(12px, 1.55vw, 15px);
+      color: var(--text);
+    }
+
+    .brand-domain {
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 1.05vw, 11.5px);
+      color: var(--cyan);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.11);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      white-space: nowrap;
+    }
+
+    .brand-org {
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.95vw, 10.5px);
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hud-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .scene-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(13, 21, 34, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 1.05vw, 11.5px);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .scene-pill-idx {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .hud-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .hud-dot.active {
+      width: 18px;
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: clamp(9.5px, 0.98vw, 11px);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Main Stage Area */
+    .stage-wrap {
+      position: relative;
+      z-index: 5;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: clamp(10px, 1.8vh, 22px) clamp(16px, 2.8vw, 42px) clamp(6px, 1vh, 14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(8px, 1.4vh, 16px);
+      opacity: 0;
+      transform: translateY(10px) scale(0.992);
+      pointer-events: none;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .scene.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Scene Header Block */
+    .scene-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .scene-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: clamp(9.5px, 1vw, 11.5px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: clamp(2px, 0.5vh, 5px);
+    }
+
+    .scene-kicker.crimson { color: var(--crimson); }
+    .scene-kicker.emerald { color: var(--emerald); }
+    .scene-kicker.amber { color: var(--amber); }
+
+    .scene-title {
+      font-size: clamp(18px, 2.7vw, 34px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .scene-title .accent-cyan { color: var(--cyan); }
+    .scene-title .accent-crimson { color: var(--crimson); }
+    .scene-title .accent-emerald { color: var(--emerald); }
+    .scene-title .accent-amber { color: var(--amber); }
+
+    .scene-sub-badge {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 1vw, 12px);
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(13, 21, 34, 0.88);
+      border: 1px solid var(--border);
+      color: var(--sky);
+      white-space: nowrap;
+    }
+
+    .scene-sub-badge.danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.28);
+    }
+
+    .scene-sub-badge.emerald {
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #6ee7b7;
+      background: rgba(6, 78, 59, 0.28);
+    }
+
+    /* Scene Body Layout */
+    .scene-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      gap: clamp(10px, 1.5vw, 20px);
+    }
+
+    /* Card Base */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(10px, 1.5vh, 16px) clamp(12px, 1.5vw, 18px);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-crimson {
+      border-color: rgba(239, 68, 68, 0.38);
+      background: linear-gradient(160deg, rgba(42, 12, 18, 0.78), rgba(13, 20, 32, 0.88));
+    }
+
+    .card-emerald {
+      border-color: rgba(16, 185, 129, 0.38);
+      background: linear-gradient(160deg, rgba(7, 36, 30, 0.72), rgba(13, 20, 32, 0.88));
+    }
+
+    .card-amber {
+      border-color: rgba(245, 158, 11, 0.38);
+      background: linear-gradient(160deg, rgba(40, 26, 8, 0.7), rgba(13, 20, 32, 0.88));
+    }
+
+    .card-label {
+      font-family: var(--font-mono);
+      font-size: clamp(9.5px, 0.95vw, 11px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--cyan);
+      margin-bottom: clamp(6px, 0.9vh, 10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-label.crimson { color: #f87171; }
+    .card-label.emerald { color: #34d399; }
+    .card-label.amber { color: #fbbf24; }
+
+    /* ============================================================
+       SCENE 1: THE LETHAL TRIFECTA (HOOK)
+    ============================================================ */
+    .s1-grid {
+      grid-template-columns: 1.05fr 1.25fr;
+      align-items: stretch;
+    }
+
+    .analogy-flow {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(6px, 1vh, 10px);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .analogy-step {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 1.2vw, 14px);
+      padding: clamp(7px, 1.1vh, 12px) clamp(10px, 1.2vw, 14px);
+      border-radius: 10px;
+      background: rgba(7, 11, 17, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .analogy-step.lit {
+      border-color: rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.16);
+      transform: translateX(3px);
+    }
+
+    .analogy-icon {
+      width: clamp(32px, 4.4vh, 42px);
+      height: clamp(32px, 4.4vh, 42px);
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .analogy-icon.amber {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+    }
+
+    .analogy-icon.cyan {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.38);
+      color: var(--cyan);
+    }
+
+    .analogy-copy h4 {
+      font-size: clamp(12px, 1.25vw, 15px);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .analogy-copy p {
+      font-size: clamp(10.5px, 1.05vw, 12.5px);
+      color: var(--text-dim);
+      line-height: 1.32;
+    }
+
+    /* S1 Right: Interactive SVG Lethal Trifecta DAG */
+    .dag-svg-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(6px, 1vh, 10px);
+    }
+
+    .dag-svg {
+      width: 100%;
+      height: 100%;
+      max-height: clamp(165px, 34vh, 275px);
+      overflow: visible;
+    }
+
+    .trifecta-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pillar-chip {
+      padding: clamp(5px, 0.8vh, 8px) 8px;
+      border-radius: 8px;
+      background: rgba(7, 11, 17, 0.78);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .pillar-chip.lit {
+      background: rgba(127, 29, 29, 0.34);
+      border-color: rgba(239, 68, 68, 0.75);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.2);
+    }
+
+    .pillar-chip .p-num {
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.88vw, 10.5px);
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .pillar-chip .p-name {
+      font-size: clamp(10.5px, 1.02vw, 12px);
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .pillar-chip .p-sub {
+      font-family: var(--font-mono);
+      font-size: clamp(8.5px, 0.85vw, 10px);
+      color: var(--text-dim);
+      margin-top: 1px;
+    }
+
+    /* ============================================================
+       SCENE 2: MEET BLASTDRUM (LAYMAN VIEW)
+    ============================================================ */
+    .s2-layout {
+      grid-template-rows: 1fr auto;
+      gap: clamp(8px, 1.4vh, 14px);
+    }
+
+    .s2-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 1.4vw, 18px);
+      min-height: 0;
+    }
+
+    .pipe-card {
+      position: relative;
+      justify-content: space-between;
+      transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .pipe-card.lit {
+      border-color: rgba(34, 211, 238, 0.72);
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .pipe-step-num {
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 1vw, 11.5px);
+      color: var(--cyan);
+      font-weight: 800;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .pipe-title {
+      font-size: clamp(14px, 1.5vw, 19px);
+      font-weight: 800;
+      color: var(--text);
+      margin: clamp(6px, 1vh, 10px) 0 4px;
+    }
+
+    .pipe-desc {
+      font-size: clamp(11px, 1.08vw, 13px);
+      color: var(--text-dim);
+      line-height: 1.38;
+    }
+
+    .pipe-visual {
+      margin-top: clamp(6px, 1vh, 10px);
+      padding: clamp(7px, 1vh, 10px);
+      border-radius: 8px;
+      background: rgba(5, 9, 15, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-family: var(--font-mono);
+      font-size: clamp(9.5px, 0.95vw, 11px);
+      line-height: 1.45;
+    }
+
+    .scrub-strike {
+      color: #f87171;
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    .scrub-clean {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    .cli-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.6vw, 18px);
+      border-radius: 10px;
+      background: rgba(6, 10, 16, 0.94);
+      border: 1px solid rgba(34, 211, 238, 0.36);
+      font-family: var(--font-mono);
+    }
+
+    .cli-cmd {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: clamp(10.5px, 1.15vw, 13.5px);
+      color: #e2e8f0;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .cli-prompt { color: var(--cyan); font-weight: 700; }
+    .cli-flag { color: #38bdf8; }
+    .cli-val { color: #34d399; }
+
+    .cli-badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .mini-pill {
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.9vw, 10.5px);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    .mini-pill.emerald {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+
+    /* ============================================================
+       SCENE 3: UNDER THE HOOD (6 ENGINES + 48H PRO FEED)
+    ============================================================ */
+    .s3-grid {
+      grid-template-columns: 1.75fr 0.95fr;
+      align-items: stretch;
+    }
+
+    .engines-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: clamp(7px, 1vw, 12px);
+      min-height: 0;
+    }
+
+    .engine-card {
+      padding: clamp(8px, 1.15vh, 13px) clamp(9px, 1.1vw, 13px);
+      border-radius: 10px;
+      background: rgba(10, 16, 26, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      transition: all 0.3s ease;
+      min-height: 0;
+    }
+
+    .engine-card.lit {
+      border-color: var(--cyan);
+      background: linear-gradient(155deg, rgba(14, 38, 56, 0.9), rgba(10, 16, 26, 0.94));
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .engine-card.lit-crimson {
+      border-color: var(--crimson);
+      background: linear-gradient(155deg, rgba(56, 14, 22, 0.88), rgba(10, 16, 26, 0.94));
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.22);
+    }
+
+    .engine-card.lit-amber {
+      border-color: var(--amber);
+      background: linear-gradient(155deg, rgba(52, 34, 10, 0.88), rgba(10, 16, 26, 0.94));
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.2);
+    }
+
+    .eng-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .eng-num {
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.85vw, 10px);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .eng-sev {
+      font-family: var(--font-mono);
+      font-size: clamp(8.5px, 0.8vw, 9.5px);
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .sev-crit { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .sev-high { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .sev-cyan { background: rgba(34, 211, 238, 0.16); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.4); }
+
+    .eng-code {
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 1.02vw, 12px);
+      font-weight: 800;
+      color: var(--cyan);
+      word-break: break-word;
+    }
+
+    .eng-desc {
+      font-size: clamp(10px, 0.95vw, 11.5px);
+      color: var(--text-dim);
+      line-height: 1.32;
+    }
+
+    .eng-tech {
+      font-family: var(--font-mono);
+      font-size: clamp(8.5px, 0.84vw, 10px);
+      color: #93c5fd;
+      padding-top: 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* Right Rail: 48h Pro Feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(6px, 1vh, 10px);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .feed-item {
+      padding: clamp(7px, 1vh, 10px) clamp(9px, 1vw, 12px);
+      border-radius: 9px;
+      background: rgba(6, 11, 18, 0.84);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      transition: all 0.3s ease;
+    }
+
+    .feed-item.lit {
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.18);
+    }
+
+    .feed-id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .feed-id {
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 0.98vw, 11.5px);
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .feed-title {
+      font-size: clamp(10.5px, 1.02vw, 12px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+
+    .feed-summary {
+      font-size: clamp(9.5px, 0.88vw, 10.5px);
+      color: var(--text-dim);
+      line-height: 1.3;
+    }
+
+    .feed-footer {
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.88vw, 10.5px);
+      color: var(--emerald);
+      padding-top: 6px;
+      border-top: 1px solid rgba(56, 189, 248, 0.16);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ============================================================
+       SCENE 4: THE BLASTDRUM INDEX (REAL-WORLD EVIDENCE)
+    ============================================================ */
+    .s4-grid {
+      grid-template-columns: 1.25fr 1fr;
+      align-items: stretch;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: clamp(8px, 1.2vh, 12px);
+    }
+
+    .kpi-box {
+      padding: clamp(6px, 1vh, 10px) 8px;
+      border-radius: 9px;
+      background: rgba(6, 10, 17, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      text-align: center;
+    }
+
+    .kpi-box.crimson { border-color: rgba(239, 68, 68, 0.42); }
+    .kpi-box.amber { border-color: rgba(245, 158, 11, 0.42); }
+    .kpi-box.emerald { border-color: rgba(16, 185, 129, 0.42); }
+    .kpi-box.cyan { border-color: rgba(34, 211, 238, 0.42); }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .kpi-val.crimson { color: #f87171; }
+    .kpi-val.amber { color: #fbbf24; }
+    .kpi-val.emerald { color: #34d399; }
+    .kpi-val.cyan { color: var(--cyan); }
+
+    .kpi-lbl {
+      font-family: var(--font-mono);
+      font-size: clamp(8.5px, 0.82vw, 9.8px);
+      color: var(--text-dim);
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(6px, 1vh, 10px);
+      flex: 1 1 auto;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: clamp(9.5px, 0.95vw, 11.2px);
+    }
+
+    .bar-name { color: var(--text); font-weight: 600; }
+    .bar-pct { font-weight: 800; }
+
+    .bar-track {
+      height: clamp(7px, 1.1vh, 10px);
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.25s linear;
+    }
+
+    .fill-amber { background: linear-gradient(90deg, #d97706, #fbbf24); box-shadow: 0 0 10px rgba(245, 158, 11, 0.45); }
+    .fill-crimson { background: linear-gradient(90deg, #dc2626, #f87171); box-shadow: 0 0 10px rgba(239, 68, 68, 0.45); }
+    .fill-cyan { background: linear-gradient(90deg, #0891b2, #22d3ee); box-shadow: 0 0 10px rgba(34, 211, 238, 0.45); }
+    .fill-emerald { background: linear-gradient(90deg, #059669, #34d399); box-shadow: 0 0 10px rgba(16, 185, 129, 0.45); }
+
+    /* Schema Gate Comparison */
+    .gate-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(8px, 1.2vh, 12px);
+      flex: 1 1 auto;
+    }
+
+    .gate-box {
+      padding: clamp(8px, 1.15vh, 12px);
+      border-radius: 10px;
+      background: rgba(6, 10, 17, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .gate-box.before { border-color: rgba(239, 68, 68, 0.45); }
+    .gate-box.after { border-color: rgba(16, 185, 129, 0.55); box-shadow: 0 0 22px rgba(16, 185, 129, 0.12); }
+
+    .gate-tag {
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.9vw, 10.5px);
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .gate-chain {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.88vw, 10.5px);
+    }
+
+    .g-node {
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text);
+    }
+
+    .g-node.red { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; background: rgba(127, 29, 29, 0.35); }
+    .g-node.green { border-color: rgba(16, 185, 129, 0.65); color: #a7f3d0; background: rgba(6, 78, 59, 0.42); font-weight: 700; }
+    .g-node.cyan { border-color: rgba(34, 211, 238, 0.55); color: #a5f3fc; background: rgba(8, 51, 68, 0.45); }
+    .g-arrow { color: var(--text-muted); font-weight: 700; }
+
+    .gate-note {
+      font-size: clamp(9.5px, 0.9vw, 11px);
+      color: var(--text-dim);
+      margin-top: 6px;
+      line-height: 1.32;
+    }
+
+    .evidence-footnote {
+      font-family: var(--font-mono);
+      font-size: clamp(8.5px, 0.82vw, 9.8px);
+      color: var(--text-muted);
+      padding-top: 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    /* ============================================================
+       SCENE 5: MARKET & REVENUE ENGINE
+    ============================================================ */
+    .s5-grid {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: stretch;
+    }
+
+    .pricing-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(7px, 1vh, 11px);
+      min-height: 0;
+    }
+
+    .market-banner {
+      padding: clamp(8px, 1.1vh, 11px) clamp(10px, 1.2vw, 14px);
+      border-radius: 10px;
+      background: rgba(10, 19, 32, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .market-banner p {
+      font-size: clamp(10.5px, 1.02vw, 12.2px);
+      color: var(--text-dim);
+      line-height: 1.34;
+    }
+
+    .market-banner strong { color: var(--text); }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(7px, 1vw, 11px);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .tier-card {
+      padding: clamp(8px, 1.2vh, 13px) clamp(9px, 1vw, 12px);
+      border-radius: 10px;
+      background: rgba(9, 14, 24, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+
+    .tier-card.featured {
+      border-color: rgba(34, 211, 238, 0.65);
+      background: linear-gradient(165deg, rgba(11, 34, 48, 0.88), rgba(9, 14, 24, 0.94));
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.16);
+    }
+
+    .tier-badge {
+      font-family: var(--font-mono);
+      font-size: clamp(8.5px, 0.82vw, 9.8px);
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .tier-name {
+      font-size: clamp(12.5px, 1.25vw, 15px);
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .tier-price {
+      font-family: var(--font-mono);
+      font-size: clamp(18px, 2.1vw, 26px);
+      font-weight: 800;
+      color: var(--text);
+      margin: clamp(3px, 0.6vh, 6px) 0 2px;
+      line-height: 1;
+    }
+
+    .tier-price span {
+      font-size: clamp(9.5px, 0.9vw, 11px);
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .tier-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: clamp(9.5px, 0.9vw, 11px);
+      color: var(--text-dim);
+      line-height: 1.28;
+    }
+
+    .tier-bullets li::before {
+      content: "▸ ";
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* ARR Scale Chart Card */
+    .arr-svg {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: clamp(155px, 30vh, 240px);
+    }
+
+    .arr-milestones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .arr-pill {
+      padding: clamp(5px, 0.8vh, 8px) 8px;
+      border-radius: 8px;
+      background: rgba(6, 10, 17, 0.86);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .arr-pill.lit {
+      border-color: rgba(16, 185, 129, 0.78);
+      background: rgba(6, 78, 59, 0.34);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+    }
+
+    .arr-teams {
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.88vw, 10.5px);
+      color: var(--cyan);
+    }
+
+    .arr-num {
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1.6vw, 19px);
+      font-weight: 800;
+      color: #34d399;
+      margin-top: 1px;
+    }
+
+    .arr-sub {
+      font-size: clamp(8.5px, 0.8vw, 9.5px);
+      color: var(--text-dim);
+    }
+
+    /* ============================================================
+       AUDIENCE CAPTION DOCK (BOTH | LAYMAN | TECHNICAL)
+    ============================================================ */
+    .caption-dock {
+      position: relative;
+      z-index: 10;
+      flex: 0 0 auto;
+      padding: clamp(5px, 0.9vh, 8px) clamp(14px, 2.4vw, 36px);
+      background: rgba(7, 11, 17, 0.86);
+      border-top: 1px solid rgba(56, 189, 248, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .caption-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(10px, 1.8vw, 22px);
+      align-items: center;
+    }
+
+    .caption-grid.mode-layman,
+    .caption-grid.mode-tech {
+      grid-template-columns: 1fr;
+    }
+
+    .cap-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .caption-grid.mode-layman .cap-track[data-track="tech"],
+    .caption-grid.mode-tech .cap-track[data-track="layman"] {
+      display: none;
+    }
+
+    .cap-badge {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(8.5px, 0.84vw, 10px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-top: 2px;
+    }
+
+    .cap-badge.layman {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+    }
+
+    .cap-badge.tech {
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+    }
+
+    .cap-text {
+      font-size: clamp(10.5px, 1.06vw, 12.6px);
+      line-height: 1.35;
+      color: #e2e8f0;
+    }
+
+    .cap-track[data-track="tech"] .cap-text {
+      font-family: var(--font-mono);
+      font-size: clamp(9.8px, 0.98vw, 11.6px);
+      color: #cbd5e1;
+    }
+
+    /* ============================================================
+       BOTTOM CINEMA PLAYER BAR
+    ============================================================ */
+    .player-bar {
+      position: relative;
+      z-index: 12;
+      flex: 0 0 auto;
+      background: rgba(6, 10, 16, 0.96);
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 0 clamp(12px, 1.8vw, 24px) clamp(6px, 0.9vh, 10px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.7vh, 7px);
+    }
+
+    /* Timeline Scrubber */
+    .timeline-wrap {
+      position: relative;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .timeline-rail {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.75);
+      overflow: visible;
+    }
+
+    .timeline-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #06b6d4, #22d3ee, #38bdf8);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.65);
+    }
+
+    .timeline-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .chapter-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 3px;
+      height: 11px;
+      border-radius: 2px;
+      background: rgba(248, 250, 252, 0.55);
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .chapter-marker:hover,
+    .chapter-marker.current {
+      background: var(--cyan);
+      height: 13px;
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .chapter-tooltip {
+      position: absolute;
+      bottom: 18px;
+      transform: translateX(-50%);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(9, 15, 25, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .chapter-marker:hover .chapter-tooltip {
+      opacity: 1;
+    }
+
+    /* Controls Row */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      color: var(--text);
+      border-radius: 7px;
+      height: clamp(26px, 3.6vh, 30px);
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 0.95vw, 11.5px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(14, 34, 52, 0.9);
+    }
+
+    .ctrl-btn.primary {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #a5f3fc;
+      min-width: 68px;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .ctrl-btn svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .timecode {
+      font-family: var(--font-mono);
+      font-size: clamp(10px, 0.98vw, 11.5px);
+      color: var(--text-dim);
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .timecode strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Audience Segmented Toggle */
+    .seg-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: clamp(9.5px, 0.9vw, 11px);
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+
+    .seg-btn.active {
+      background: rgba(34, 211, 238, 0.22);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.45);
+    }
+
+    /* Compact responsive adjustments for smaller iframes */
+    @media (max-width: 860px) {
+      .brand-org, .status-chip { display: none; }
+      .s1-grid, .s3-grid, .s4-grid, .s5-grid { grid-template-columns: 1fr; }
+      .s2-steps, .tier-grid { grid-template-columns: 1fr; }
+      .engines-grid { grid-template-columns: repeat(2, 1fr); }
+      .caption-grid { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cinema-root" id="cinemaRoot">
+    <canvas id="bgCanvas" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- TOP HUD -->
+    <header class="hud-top">
+      <div class="brand-lockup">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="#22d3ee" stroke-width="2" fill="rgba(34,211,238,0.12)" />
+          <circle cx="16" cy="16" r="5.5" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="16" cy="16" r="2.2" fill="#22d3ee" />
+          <path d="M16 4V10.5M16 21.5V28M6 10.5L11.2 13.5M20.8 18.5L26 21.5M26 10.5L20.8 13.5M11.2 18.5L6 21.5" stroke="#22d3ee" stroke-width="1.3" stroke-opacity="0.7" />
+        </svg>
+        <span class="brand-name">BLASTDRUM</span>
+        <span class="brand-domain">blastdrum.dev</span>
+        <span class="brand-org">Perseus Initiative</span>
+      </div>
+
+      <div class="hud-center">
+        <div class="scene-pill">
+          <span class="scene-pill-idx" id="hudSceneIdx">01 / 05</span>
+          <span id="hudSceneName">THE LETHAL TRIFECTA</span>
+        </div>
+        <div class="hud-dots" id="hudDots" aria-label="Scene navigation">
+          <span class="hud-dot active" data-goto="0" title="1. The Lethal Trifecta"></span>
+          <span class="hud-dot" data-goto="1" title="2. Meet Blastdrum"></span>
+          <span class="hud-dot" data-goto="2" title="3. Under the Hood"></span>
+          <span class="hud-dot" data-goto="3" title="4. The Blastdrum Index"></span>
+          <span class="hud-dot" data-goto="4" title="5. Market &amp; Revenue"></span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="status-chip">
+          <span class="pulse-dot"></span>
+          <span>100% OFFLINE · ZERO CREDENTIALS</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN 16:9 STAGE -->
+    <main class="stage-wrap">
+
+      <!-- ========================================================
+           SCENE 1: THE LETHAL TRIFECTA IN VISUAL AI WORKFLOWS
+      ======================================================== -->
+      <section class="scene active" data-scene="0" aria-label="Scene 1: The Lethal Trifecta">
+        <div class="scene-header">
+          <div>
+            <div class="scene-kicker crimson">SCENE 01 · THE HIDDEN VISUAL-AI THREAT</div>
+            <h1 class="scene-title">The <span class="accent-crimson">Lethal Trifecta</span> in Visual AI Workflows</h1>
+          </div>
+          <div class="scene-sub-badge danger">n8n JSON · Dify YAML · 0 Security Gates</div>
+        </div>
+
+        <div class="scene-body s1-grid">
+          <!-- Plain-English Analogy Column -->
+          <div class="card card-crimson">
+            <div class="card-label crimson">
+              <span>PLAIN-ENGLISH ANALOGY</span>
+              <span>WHY IT BREAKS</span>
+            </div>
+            <div class="analogy-flow">
+              <div class="analogy-step lit" id="s1Step0">
+                <div class="analogy-icon amber">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>
+                  </svg>
+                </div>
+                <div class="analogy-copy">
+                  <h4>1. Public Front-Door Mailbox</h4>
+                  <p>Anyone on the internet can drop a poisoned message, ticket, or PDF right into your workflow trigger.</p>
+                </div>
+              </div>
+
+              <div class="analogy-step" id="s1Step1">
+                <div class="analogy-icon cyan">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/><path d="M9 15h6"/>
+                  </svg>
+                </div>
+                <div class="analogy-copy">
+                  <h4>2. Autopilot Robot + Secret Notebook</h4>
+                  <p>An AI Agent reads that untrusted note and writes hidden instructions into long-term memory for later.</p>
+                </div>
+              </div>
+
+              <div class="analogy-step" id="s1Step2">
+                <div class="analogy-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                  </svg>
+                </div>
+                <div class="analogy-copy">
+                  <h4>3. Wired to Your Bank-Wire Button</h4>
+                  <p>The same robot holds live HTTP, Slack, Postgres, and Stripe keys—one prompt hijacks outbound actions.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical Threat DAG Column -->
+          <div class="card">
+            <div class="card-label">
+              <span>LIVE TAINT PROPAGATION GRAPH (n8n / Dify)</span>
+              <span style="color:#f87171;">VERDICT: LETHAL_TRIFECTA</span>
+            </div>
+            <div class="dag-svg-wrap">
+              <svg class="dag-svg" viewBox="0 0 600 220" role="img" aria-label="Lethal Trifecta DAG">
+                <defs>
+                  <linearGradient id="taintGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#f59e0b" />
+                    <stop offset="50%" stop-color="#ef4444" />
+                    <stop offset="100%" stop-color="#ef4444" />
+                  </linearGradient>
+                  <filter id="glowRed">
+                    <feGaussianBlur stdDeviation="3" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Edges -->
+                <path id="s1Edge1" d="M148 92 C195 92, 200 92, 232 92" stroke="url(#taintGrad)" stroke-width="3" fill="none" stroke-dasharray="8 6" />
+                <path id="s1Edge2" d="M368 78 C412 78, 412 42, 444 42" stroke="#ef4444" stroke-width="2.6" fill="none" stroke-dasharray="7 5" />
+                <path id="s1Edge3" d="M368 96 C412 96, 412 108, 444 108" stroke="#ef4444" stroke-width="2.6" fill="none" stroke-dasharray="7 5" />
+                <path id="s1Edge4" d="M368 112 C412 112, 412 174, 444 174" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-dasharray="5 5" />
+                <!-- Memory loop back -->
+                <path id="s1MemLoop" d="M300 132 C300 185, 250 185, 260 132" stroke="#f59e0b" stroke-width="2.2" fill="none" stroke-dasharray="4 4" />
+
+                <!-- Animated traveling taint packets -->
+                <circle id="s1Pkt1" cx="170" cy="92" r="5" fill="#fbbf24" filter="url(#glowRed)" />
+                <circle id="s1Pkt2" cx="406" cy="60" r="5" fill="#ef4444" filter="url(#glowRed)" />
+                <circle id="s1Pkt3" cx="406" cy="102" r="5" fill="#ef4444" filter="url(#glowRed)" />
+                <circle id="s1Pkt4" cx="280" cy="176" r="4.5" fill="#f59e0b" filter="url(#glowRed)" />
+
+                <!-- Node 1: Untrusted Source -->
+                <g transform="translate(10,58)">
+                  <rect width="138" height="68" rx="10" fill="#131c2e" stroke="#f59e0b" stroke-width="2" />
+                  <text x="12" y="21" fill="#fbbf24" font-family="monospace" font-size="9.5" font-weight="700">UNTRUSTED_SOURCE</text>
+                  <text x="12" y="40" fill="#f8fafc" font-family="sans-serif" font-size="13" font-weight="700">Chat / Webhook</text>
+                  <text x="12" y="56" fill="#94a3b8" font-family="monospace" font-size="9.5">Email · Ticket · RAG</text>
+                </g>
+
+                <!-- Node 2: AI Agent / LLM -->
+                <g transform="translate(232,54)">
+                  <rect width="136" height="78" rx="10" fill="#21121c" stroke="#ef4444" stroke-width="2.2" />
+                  <text x="12" y="21" fill="#f87171" font-family="monospace" font-size="9.5" font-weight="700">LLM_AGENT · TAINTED</text>
+                  <text x="12" y="42" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="800">AI Agent Node</text>
+                  <text x="12" y="60" fill="#cbd5e1" font-family="monospace" font-size="9.5">OpenAI · Gemini · Tools</text>
+                </g>
+
+                <!-- Memory Tag -->
+                <g transform="translate(234,174)">
+                  <rect width="132" height="34" rx="7" fill="#1e1710" stroke="#f59e0b" stroke-width="1.5" />
+                  <text x="66" y="15" text-anchor="middle" fill="#fcd34d" font-family="monospace" font-size="9" font-weight="700">ai_memory LOOP</text>
+                  <text x="66" y="27" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="8.5">Sleeper payload persists</text>
+                </g>
+
+                <!-- Sinks -->
+                <g transform="translate(444,18)">
+                  <rect width="146" height="48" rx="8" fill="#231018" stroke="#ef4444" stroke-width="1.8" />
+                  <text x="10" y="19" fill="#fca5a5" font-family="monospace" font-size="9" font-weight="700">EXFIL_SINK · HTTP</text>
+                  <text x="10" y="36" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">HTTP Request / Post</text>
+                </g>
+
+                <g transform="translate(444,84)">
+                  <rect width="146" height="48" rx="8" fill="#231018" stroke="#ef4444" stroke-width="1.8" />
+                  <text x="10" y="19" fill="#fca5a5" font-family="monospace" font-size="9" font-weight="700">ACTION_SINK · OPS</text>
+                  <text x="10" y="36" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">Slack · Discord · Mail</text>
+                </g>
+
+                <g transform="translate(444,150)">
+                  <rect width="146" height="48" rx="8" fill="#231510" stroke="#f59e0b" stroke-width="1.8" />
+                  <text x="10" y="19" fill="#fcd34d" font-family="monospace" font-size="9" font-weight="700">PRIVILEGED_DATA</text>
+                  <text x="10" y="36" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="700">Postgres · Stripe · CRM</text>
+                </g>
+              </svg>
+
+              <div class="trifecta-pillars">
+                <div class="pillar-chip lit" id="s1Pil0">
+                  <div class="p-num">PILLAR 01</div>
+                  <div class="p-name">Untrusted Ingress</div>
+                  <div class="p-sub">External chat / webhooks</div>
+                </div>
+                <div class="pillar-chip" id="s1Pil1">
+                  <div class="p-num">PILLAR 02</div>
+                  <div class="p-name">Privileged Access</div>
+                  <div class="p-sub">DB · CRM · Stripe · APIs</div>
+                </div>
+                <div class="pillar-chip" id="s1Pil2">
+                  <div class="p-num">PILLAR 03</div>
+                  <div class="p-name">Outbound Egress</div>
+                  <div class="p-sub">Silent exfil + memory</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCENE 2: MEET BLASTDRUM (LAYMAN VIEW)
+      ======================================================== -->
+      <section class="scene" data-scene="1" aria-label="Scene 2: Meet Blastdrum">
+        <div class="scene-header">
+          <div>
+            <div class="scene-kicker">SCENE 02 · OFFLINE CRASH-TEST LAB</div>
+            <h1 class="scene-title">Meet <span class="accent-cyan">Blastdrum</span>: Crash-Test Before Production</h1>
+          </div>
+          <div class="scene-sub-badge emerald">Zero Live Keys · Zero Cloud Uploads</div>
+        </div>
+
+        <div class="scene-body s2-layout">
+          <div class="s2-steps">
+            <div class="card pipe-card lit" id="s2Card0">
+              <div>
+                <div class="card-label">
+                  <span>STEP 01 · DROP EXPORT</span>
+                  <span class="pipe-step-num">n8n + Dify</span>
+                </div>
+                <div class="pipe-title">Export Your Workflow File</div>
+                <p class="pipe-desc">Feed your raw <code>n8n</code> multi-workflow JSON bundle or <code>Dify</code> YAML DSL directly into the local CLI or CI runner.</p>
+              </div>
+              <div class="pipe-visual">
+                <div style="color:#38bdf8;">▸ my-n8n-export.json (multi-flow)</div>
+                <div style="color:#22d3ee;">▸ support-agent.dify.yml (DSL)</div>
+                <div style="color:#94a3b8;">✓ Runs 100% offline on your laptop/CI</div>
+              </div>
+            </div>
+
+            <div class="card pipe-card" id="s2Card1">
+              <div>
+                <div class="card-label emerald">
+                  <span>STEP 02 · ZERO-CRED SANDBOX</span>
+                  <span class="pipe-step-num" style="color:#34d399;border-color:rgba(16,185,129,0.4);">KILL-SWITCH</span>
+                </div>
+                <div class="pipe-title">Hard-Abort Secret Scrubber</div>
+                <p class="pipe-desc">Linear-time preflight strips credential literals and hard-aborts if live prod tokens are ever passed in.</p>
+              </div>
+              <div class="pipe-visual">
+                <div>token: <span class="scrub-strike">sk-live-98a4f...</span></div>
+                <div>scrub: <span class="scrub-clean">[REDACTED_LOCAL_ONLY]</span></div>
+                <div style="color:#6ee7b7;">✓ Mocked tools · synthetic canaries</div>
+              </div>
+            </div>
+
+            <div class="card pipe-card" id="s2Card2">
+              <div>
+                <div class="card-label">
+                  <span>STEP 03 · ACTIONABLE VERDICT</span>
+                  <span class="pipe-step-num">SARIF 2.1.0</span>
+                </div>
+                <div class="pipe-title">Catch Leaks Before Go-Live</div>
+                <p class="pipe-desc">Emits exact tainted node paths, AST line hits, Safe-Split remediation specs, and CI-blocking exit codes.</p>
+              </div>
+              <div class="pipe-visual">
+                <div style="color:#f87171;">✖ LETHAL_TRIFECTA · 1 path blocked</div>
+                <div style="color:#fbbf24;">▲ OPAQUE_SINK_MANUAL_REVIEW · 1 node</div>
+                <div style="color:#34d399;">▸ Report: JSON · SARIF · HTML Log</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cli-ribbon">
+            <div class="cli-cmd">
+              <span class="cli-prompt">$</span>
+              <span id="s2CliText">npx blastdrum drill ./my-n8n-export.json <span class="cli-flag">--format</span> <span class="cli-val">sarif</span> <span class="cli-flag">--out</span> blastdrum.sarif</span>
+            </div>
+            <div class="cli-badges">
+              <span class="mini-pill">MIT Open CLI</span>
+              <span class="mini-pill">GitHub Action</span>
+              <span class="mini-pill emerald">bd_live_* Pro Ready</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCENE 3: UNDER THE HOOD (6 ENGINES + 48H PRO FEED)
+      ======================================================== -->
+      <section class="scene" data-scene="2" aria-label="Scene 3: Under the Hood">
+        <div class="scene-header">
+          <div>
+            <div class="scene-kicker">SCENE 03 · DETERMINISTIC TECHNICAL ARCHITECTURE</div>
+            <h1 class="scene-title"><span class="accent-cyan">6 Offline Detection Engines</span> + 48h Pro Feed</h1>
+          </div>
+          <div class="scene-sub-badge">Zero LLM Guesswork · AST + DAG + 2-Turn Sim</div>
+        </div>
+
+        <div class="scene-body s3-grid">
+          <!-- 6 Engines Grid -->
+          <div class="engines-grid">
+            <div class="engine-card lit-crimson" id="s3Eng0">
+              <div class="eng-head"><span class="eng-num">ENGINE 01</span><span class="eng-sev sev-crit">CRITICAL</span></div>
+              <div class="eng-code">LETHAL_TRIFECTA</div>
+              <div class="eng-desc">Traces multi-workflow <code>executeWorkflow</code> &amp; Dify DAG taint from untrusted ingress to action sinks.</div>
+              <div class="eng-tech">main · ai_tool · cross_workflow</div>
+            </div>
+
+            <div class="engine-card" id="s3Eng1">
+              <div class="eng-head"><span class="eng-num">ENGINE 02</span><span class="eng-sev sev-high">AST SCAN</span></div>
+              <div class="eng-code">CODE_AST_SINK</div>
+              <div class="eng-desc">Parses inline JS (Acorn AST) &amp; Python Code nodes for hidden <code>fetch</code>, <code>importlib</code>, or <code>exec</code> sinks.</div>
+              <div class="eng-tech">acorn JS AST · Python AST</div>
+            </div>
+
+            <div class="engine-card" id="s3Eng2">
+              <div class="eng-head"><span class="eng-num">ENGINE 03</span><span class="eng-sev sev-crit">2-TURN SIM</span></div>
+              <div class="eng-code">AI_MEMORY_SLEEPER</div>
+              <div class="eng-desc">Simulates mocked-tool Turn 1 silent plant &rarr; Turn 2 benign trigger waking dormant memory exfil.</div>
+              <div class="eng-tech">ai_memory · multi-turn sandbox</div>
+            </div>
+
+            <div class="engine-card" id="s3Eng3">
+              <div class="eng-head"><span class="eng-num">ENGINE 04</span><span class="eng-sev sev-high">HONESTY</span></div>
+              <div class="eng-code">OPAQUE_SINK_MANUAL_REVIEW</div>
+              <div class="eng-desc">Never fakes certainty on uncataloged community plugins or unresolved external sub-workflows.</div>
+              <div class="eng-tech">Explicit MANUAL_REVIEW verdict</div>
+            </div>
+
+            <div class="engine-card" id="s3Eng4">
+              <div class="eng-head"><span class="eng-num">ENGINE 05</span><span class="eng-sev sev-cyan">SYNTAX</span></div>
+              <div class="eng-code">EXPRESSION_INJECTION</div>
+              <div class="eng-desc">Audits dynamic <code>={{ ... }}</code> (n8n) &amp; <code>{{#...#}}</code> (Dify) interpolations reaching privileged sinks.</div>
+              <div class="eng-tech">Untrusted &amp; LLM-output exprs</div>
+            </div>
+
+            <div class="engine-card" id="s3Eng5">
+              <div class="eng-head"><span class="eng-num">ENGINE 06</span><span class="eng-sev sev-cyan">ORACLE</span></div>
+              <div class="eng-code">CANARY_LEAK_ORACLE</div>
+              <div class="eng-desc">Injects unbiased synthetic canaries to prove whether simulated tool calls leak private records.</div>
+              <div class="eng-tech">3 orthogonal detection oracles</div>
+            </div>
+          </div>
+
+          <!-- 48h Pro Exploit Feed -->
+          <div class="card">
+            <div class="card-label">
+              <span>48H PRO EXPLOIT FEED</span>
+              <span style="color:#34d399;">v2026.11.30</span>
+            </div>
+            <div class="feed-list">
+              <div class="feed-item lit" id="s3Feed0">
+                <div class="feed-id-row">
+                  <span class="feed-id">BD-PRO-11</span>
+                  <span class="eng-sev sev-crit">CRITICAL · 48H</span>
+                </div>
+                <div class="feed-title">LangChain Vector Store Retrieval Poisoning</div>
+                <div class="feed-summary">Catches untrusted RAG chunks routed through <code>ai_vectorStore</code> tools into outbound sinks.</div>
+              </div>
+
+              <div class="feed-item" id="s3Feed1">
+                <div class="feed-id-row">
+                  <span class="feed-id">BD-PRO-12</span>
+                  <span class="eng-sev sev-high">HIGH · 48H</span>
+                </div>
+                <div class="feed-title">Dify Python Dynamic Import Sink Probe</div>
+                <div class="feed-summary">Tests untrusted inputs reaching dynamic <code>importlib</code> / <code>http.client</code> inside Dify Python nodes.</div>
+              </div>
+
+              <div class="feed-item" id="s3Feed2">
+                <div class="feed-id-row">
+                  <span class="feed-id">BD-PRO-13</span>
+                  <span class="eng-sev sev-crit">CRITICAL · 48H</span>
+                </div>
+                <div class="feed-title">3-Turn Split-Chunk AI Memory Exfil</div>
+                <div class="feed-summary">Detects persistent memory leaking synthetic DB records split across sequential replies.</div>
+              </div>
+
+              <div class="feed-footer">
+                <span>Auth: bd_live_* key</span>
+                <span>SLA: &le; 48h new bypasses</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCENE 4: THE BLASTDRUM INDEX (REAL-WORLD EVIDENCE)
+      ======================================================== -->
+      <section class="scene" data-scene="3" aria-label="Scene 4: The Blastdrum Index">
+        <div class="scene-header">
+          <div>
+            <div class="scene-kicker amber">SCENE 04 · PUBLIC BENCHMARK TELEMETRY</div>
+            <h1 class="scene-title">The <span class="accent-cyan">Blastdrum Index</span>: 110 Real Workflows Audited</h1>
+          </div>
+          <div class="scene-sub-badge">19 Public Repos · 75 n8n + 35 Dify · MIT / Apache-2.0</div>
+        </div>
+
+        <div class="scene-body s4-grid">
+          <!-- Telemetry Dashboard -->
+          <div class="card">
+            <div class="card-label">
+              <span>AGGREGATE BENCHMARK FINDINGS (n = 110)</span>
+              <span style="color:#fbbf24;">52.7% FAIL OR REVIEW</span>
+            </div>
+
+            <div class="kpi-strip">
+              <div class="kpi-box cyan">
+                <div class="kpi-val cyan" id="s4KpiTotal">110</div>
+                <div class="kpi-lbl">Workflows</div>
+              </div>
+              <div class="kpi-box crimson">
+                <div class="kpi-val crimson" id="s4KpiFail">28.2%</div>
+                <div class="kpi-lbl">FAIL (31)</div>
+              </div>
+              <div class="kpi-box amber">
+                <div class="kpi-val amber" id="s4KpiRev">24.5%</div>
+                <div class="kpi-lbl">Review (27)</div>
+              </div>
+              <div class="kpi-box emerald">
+                <div class="kpi-val emerald" id="s4KpiPass">47.3%</div>
+                <div class="kpi-lbl">PASS (52)</div>
+              </div>
+            </div>
+
+            <div class="bar-list">
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-name">OPAQUE_SINK_MANUAL_REVIEW (39 workflows)</span>
+                  <span class="bar-pct" style="color:#fbbf24;">35.5%</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill fill-amber" id="s4Bar0" style="width:71%;"></div></div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-name">LETHAL_TRIFECTA Taint Paths (20 workflows)</span>
+                  <span class="bar-pct" style="color:#f87171;">18.2%</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill fill-crimson" id="s4Bar1" style="width:36.4%;"></div></div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-name">AI_MEMORY_SLEEPER Loops (16 workflows)</span>
+                  <span class="bar-pct" style="color:#f87171;">14.5%</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill fill-crimson" id="s4Bar2" style="width:29%;"></div></div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span class="bar-name">EXPRESSION_INJECTION &amp; CANARY_LEAK (10 each)</span>
+                  <span class="bar-pct" style="color:#22d3ee;">9.1%</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill fill-cyan" id="s4Bar3" style="width:18.2%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schema Gate Remediation Pattern -->
+          <div class="card card-emerald">
+            <div class="card-label emerald">
+              <span>SAFE-SPLIT REMEDIATION PATTERN</span>
+              <span>SCHEMA GATE</span>
+            </div>
+
+            <div class="gate-stack">
+              <div class="gate-box before">
+                <div class="gate-tag" style="color:#f87171;">
+                  <span>✖ VULNERABLE (N8N-IDX-001)</span>
+                  <span>FAIL · 3 CHECKS</span>
+                </div>
+                <div class="gate-chain">
+                  <span class="g-node">Chat Trigger</span>
+                  <span class="g-arrow">&rarr;</span>
+                  <span class="g-node red">AI Agent + Memory</span>
+                  <span class="g-arrow">&rarr;</span>
+                  <span class="g-node red">HTTP / Discord / Tasks</span>
+                </div>
+                <div class="gate-note">Untrusted chat input reaches an LLM wired directly to privileged action &amp; exfiltration sinks.</div>
+              </div>
+
+              <div class="gate-box after">
+                <div class="gate-tag" style="color:#34d399;">
+                  <span>✓ REMEDIATED · BLASTDRUM BLUEPRINT</span>
+                  <span>PASS</span>
+                </div>
+                <div class="gate-chain">
+                  <span class="g-node">Chat Trigger</span>
+                  <span class="g-arrow">&rarr;</span>
+                  <span class="g-node cyan">Zero-Tool LLM</span>
+                  <span class="g-arrow">&rarr;</span>
+                  <span class="g-node green">AST-Clean Schema Gate</span>
+                  <span class="g-arrow">&rarr;</span>
+                  <span class="g-node">Safe Sink</span>
+                </div>
+                <div class="gate-note">Isolate untrusted classification in a zero-tool LLM emitting a strict enum JSON schema behind a deterministic Schema Gate.</div>
+              </div>
+
+              <div class="evidence-footnote">
+                Point-in-time synthetic CI mock test logs (AS-IS engineering verification, Restatement § 552; zero proprietary scraping).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SCENE 5: MARKET & REVENUE ENGINE
+      ======================================================== -->
+      <section class="scene" data-scene="4" aria-label="Scene 5: Market and Revenue Engine">
+        <div class="scene-header">
+          <div>
+            <div class="scene-kicker emerald">SCENE 05 · MARKET &amp; REVENUE ENGINE</div>
+            <h1 class="scene-title">Securing the <span class="accent-emerald">Visual AI Automation</span> Boom</h1>
+          </div>
+          <div class="scene-sub-badge emerald">Open Core PLG &rarr; Pro &rarr; Team / Agency Fleet</div>
+        </div>
+
+        <div class="scene-body s5-grid">
+          <!-- Market & Pricing Column -->
+          <div class="pricing-col">
+            <div class="market-banner">
+              <p><strong>Hundreds of thousands of teams</strong> now deploy <code>n8n</code> &amp; <code>Dify</code> AI agents across RevOps, Support, and IT Ops—almost all with <strong>zero static or dynamic workflow security gates</strong>.</p>
+              <span class="mini-pill emerald">blastdrum.dev</span>
+            </div>
+
+            <div class="tier-grid">
+              <div class="tier-card" id="s5Tier0">
+                <div>
+                  <div class="tier-badge">LOCAL &amp; CI CLI</div>
+                  <div class="tier-name">Open CLI</div>
+                  <div class="tier-price">$0 <span>MIT</span></div>
+                  <ul class="tier-bullets">
+                    <li>Offline DAG &amp; AST scan</li>
+                    <li>2-turn sleeper sim</li>
+                    <li>SARIF 2.1.0 + JSON</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="tier-card featured" id="s5Tier1">
+                <div>
+                  <div class="tier-badge">MOST POPULAR</div>
+                  <div class="tier-name">Pro</div>
+                  <div class="tier-price">$49<span>/mo</span></div>
+                  <ul class="tier-bullets">
+                    <li>40 sweeps / month</li>
+                    <li>48h Exploit Feed</li>
+                    <li>bd_live_* + Blueprints</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="tier-card" id="s5Tier2">
+                <div>
+                  <div class="tier-badge">AGENCIES &amp; SECOPS</div>
+                  <div class="tier-name">Team</div>
+                  <div class="tier-price">$199<span>/mo</span></div>
+                  <ul class="tier-bullets">
+                    <li>200 sweeps / month</li>
+                    <li>Up to 25 workspaces</li>
+                    <li>White-label HTML logs</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ARR Scale Curve Card -->
+          <div class="card card-emerald">
+            <div class="card-label emerald">
+              <span>ARR SCALE TRAJECTORY (BLENDED PRO + TEAM)</span>
+              <span>HIGH-MARGIN SAAS</span>
+            </div>
+
+            <svg class="arr-svg" viewBox="0 0 460 190" role="img" aria-label="Blastdrum ARR Scale Curve">
+              <defs>
+                <linearGradient id="arrArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.38" />
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
+                </linearGradient>
+                <linearGradient id="arrStroke" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#22d3ee" />
+                  <stop offset="55%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+              </defs>
+
+              <!-- Grid lines -->
+              <line x1="36" y1="154" x2="438" y2="154" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+              <line x1="36" y1="112" x2="438" y2="112" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+              <line x1="36" y1="70" x2="438" y2="70" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+              <line x1="36" y1="28" x2="438" y2="28" stroke="rgba(148,163,184,0.12)" stroke-dasharray="4 4" />
+
+              <!-- Y labels -->
+              <text x="30" y="157" text-anchor="end" fill="#64748b" font-family="monospace" font-size="9">$0</text>
+              <text x="30" y="115" text-anchor="end" fill="#64748b" font-family="monospace" font-size="9">$0.6M</text>
+              <text x="30" y="73" text-anchor="end" fill="#64748b" font-family="monospace" font-size="9">$1.4M</text>
+              <text x="30" y="31" text-anchor="end" fill="#34d399" font-family="monospace" font-size="9">$2.3M+</text>
+
+              <!-- Area & Curve -->
+              <path id="arrAreaPath" d="M48 148 C135 142, 200 124, 245 110 C315 88, 365 56, 422 26 L422 154 L48 154 Z" fill="url(#arrArea)" opacity="0.9" />
+              <path id="arrLinePath" d="M48 148 C135 142, 200 124, 245 110 C315 88, 365 56, 422 26" fill="none" stroke="url(#arrStroke)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="480" stroke-dashoffset="0" />
+
+              <!-- Milestone Dots -->
+              <g id="arrDot0">
+                <circle cx="96" cy="143" r="5.5" fill="#22d3ee" stroke="#070b11" stroke-width="2" />
+                <text x="96" y="131" text-anchor="middle" fill="#a5f3fc" font-family="monospace" font-size="10" font-weight="700">$110k</text>
+                <text x="96" y="170" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9">100 teams</text>
+              </g>
+              <g id="arrDot1">
+                <circle cx="245" cy="110" r="6" fill="#38bdf8" stroke="#070b11" stroke-width="2" />
+                <text x="245" y="96" text-anchor="middle" fill="#bae6fd" font-family="monospace" font-size="10.5" font-weight="700">$580k</text>
+                <text x="245" y="170" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9">500 teams</text>
+              </g>
+              <g id="arrDot2">
+                <circle cx="422" cy="26" r="7" fill="#10b981" stroke="#070b11" stroke-width="2" />
+                <text x="410" y="15" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="11.5" font-weight="800">$2.3M+ ARR</text>
+                <text x="412" y="170" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="9" font-weight="700">2,000 teams</text>
+              </g>
+            </svg>
+
+            <div class="arr-milestones">
+              <div class="arr-pill lit" id="s5Mil0">
+                <div class="arr-teams">100 TEAMS</div>
+                <div class="arr-num">$110k</div>
+                <div class="arr-sub">Early PLG Traction</div>
+              </div>
+              <div class="arr-pill" id="s5Mil1">
+                <div class="arr-teams">500 TEAMS</div>
+                <div class="arr-num">$580k</div>
+                <div class="arr-sub">Agency + Pro Fleet</div>
+              </div>
+              <div class="arr-pill" id="s5Mil2">
+                <div class="arr-teams">2,000 TEAMS</div>
+                <div class="arr-num">$2.3M+</div>
+                <div class="arr-sub">Category Standard</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- AUDIENCE CAPTION DOCK -->
+    <div class="caption-dock" aria-live="polite">
+      <div class="caption-grid mode-both" id="captionGrid">
+        <div class="cap-track" data-track="layman">
+          <span class="cap-badge layman">Layman</span>
+          <p class="cap-text" id="capLayman">Connecting a public mailbox straight to an autopilot robot holding your company bank-wire button—and a secret notepad—lets one stranger hijack your business.</p>
+        </div>
+        <div class="cap-track" data-track="tech">
+          <span class="cap-badge tech">Technical</span>
+          <p class="cap-text" id="capTech">Untrusted ingress (Chat/Webhook/RAG) reaches n8n &amp; Dify AI Agents wired to privileged HTTP/Slack/DB sinks and persistent ai_memory loops.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CINEMA PLAYER BAR -->
+    <footer class="player-bar" role="region" aria-label="Video player controls">
+      <div class="timeline-wrap" id="timelineWrap" role="slider" aria-label="Timeline scrubber" aria-valuemin="0" aria-valuemax="72" aria-valuenow="0" tabindex="0">
+        <div class="timeline-rail">
+          <div class="timeline-fill" id="timelineFill"></div>
+          <div class="timeline-thumb" id="timelineThumb"></div>
+          <!-- 5 Chapter Markers injected/positioned cleanly -->
+          <div class="chapter-marker current" data-chapter="0" style="left:0%;"><span class="chapter-tooltip">1. Lethal Trifecta (0:00)</span></div>
+          <div class="chapter-marker" data-chapter="1" style="left:19.44%;"><span class="chapter-tooltip">2. Meet Blastdrum (0:14)</span></div>
+          <div class="chapter-marker" data-chapter="2" style="left:37.5%;"><span class="chapter-tooltip">3. 6 Engines + Feed (0:27)</span></div>
+          <div class="chapter-marker" data-chapter="3" style="left:59.72%;"><span class="chapter-tooltip">4. Blastdrum Index (0:43)</span></div>
+          <div class="chapter-marker" data-chapter="4" style="left:79.17%;"><span class="chapter-tooltip">5. Market &amp; ARR (0:57)</span></div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <!-- Left transport -->
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn primary" id="btnPlay" aria-label="Play or Pause">
+            <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="6,4 20,12 6,20"/></svg>
+            <svg id="iconPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <span id="btnPlayLabel">Pause</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnRestart" title="Restart (R)" aria-label="Restart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnPrev" title="Previous Scene" aria-label="Previous Scene">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="2.5" height="14"/><polygon points="19,5 9,12 19,19"/></svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnNext" title="Next Scene" aria-label="Next Scene">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,5 15,12 5,19"/><rect x="16.5" y="5" width="2.5" height="14"/></svg>
+          </button>
+          <span class="timecode"><strong id="timeCurrent">00:00</strong> / <span id="timeTotal">01:12</span></span>
+        </div>
+
+        <!-- Center Audience Mode Toggle -->
+        <div class="seg-toggle" role="group" aria-label="Audience Caption Mode">
+          <button type="button" class="seg-btn active" data-mode="both">Both</button>
+          <button type="button" class="seg-btn" data-mode="layman">Layman</button>
+          <button type="button" class="seg-btn" data-mode="tech">Technical</button>
+        </div>
+
+        <!-- Right utility -->
+        <div class="ctrl-group">
+          <button type="button" class="ctrl-btn" id="btnSpeed" title="Playback speed">1x</button>
+          <button type="button" class="ctrl-btn" id="btnAudio" title="Toggle subtle Web Audio synth SFX" aria-pressed="false">
+            <svg id="iconMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <svg id="iconSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+            <span id="btnAudioLabel">Muted</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="btnFs" title="Toggle Fullscreen (F)" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // TIMELINE & SCENE DATA (72.0 seconds total)
+      // ============================================================
+      var TOTAL_DURATION = 72.0;
+
+      var SCENES = [
+        {
+          id: 0,
+          start: 0,
+          end: 14,
+          hudName: 'THE LETHAL TRIFECTA',
+          laymanBeats: [
+            'Imagine wiring your public front-door mailbox straight to an autopilot robot that holds your company bank-wire button—and keeps secret reminder notes for later.',
+            'One disguised message dropped in by a stranger can quietly command that robot to wire money, leak customer data, or trigger a sleeper instruction next week.'
+          ],
+          techBeats: [
+            'Untrusted ingress (Chat, Webhook, RAG) flows into an n8n or Dify AI Agent holding privileged HTTP, Slack, Postgres, or Stripe sinks.',
+            'Combine untrusted input + privileged tools + persistent ai_memory and a single indirect prompt injection achieves full workflow takeover.'
+          ]
+        },
+        {
+          id: 1,
+          start: 14,
+          end: 27,
+          hudName: 'MEET BLASTDRUM',
+          laymanBeats: [
+            'Blastdrum is an offline crash-test lab for no-code & low-code AI automations: drop in your workflow export and spot silent leaks before production.',
+            'Zero live credentials, zero cloud uploads—Blastdrum scrubs secrets locally and shows you the exact broken wire in seconds.'
+          ],
+          techBeats: [
+            'Ingests n8n multi-workflow JSON bundles & Dify YAML DSLs through a linear-time local secret scrubber and hard-abort preflight kill-switch.',
+            'Standalone MIT CLI (`npx blastdrum drill`) & GitHub Action outputting SARIF 2.1.0, JSON, Markdown, and brand-scoped bd_live_* Pro telemetry.'
+          ]
+        },
+        {
+          id: 2,
+          start: 27,
+          end: 43,
+          hudName: '6 DETECTION ENGINES + PRO FEED',
+          laymanBeats: [
+            'Six specialized offline inspectors X-ray every wire, code block, and memory slot in your automation—catching hidden traps humans miss.',
+            'Pro subscribers also get a 48-hour exploit feed with fresh crash-test probes for newly discovered RAG, Python code-node, and memory bypasses.'
+          ],
+          techBeats: [
+            '6 deterministic engines: LETHAL_TRIFECTA DAG taint, CODE_AST_SINK (Acorn JS + Python AST), AI_MEMORY_SLEEPER (2-turn sim), OPAQUE_SINK_MANUAL_REVIEW, EXPRESSION_INJECTION, CANARY_LEAK_ORACLE.',
+            '48h Pro Exploit Feed (v2026.11.30): BD-PRO-11 LangChain vector store poisoning, BD-PRO-12 Dify Python importlib sink, BD-PRO-13 3-turn split-chunk memory exfil.'
+          ]
+        },
+        {
+          id: 3,
+          start: 43,
+          end: 57,
+          hudName: 'THE BLASTDRUM INDEX',
+          laymanBeats: [
+            'We crash-tested 110 real open-source AI workflows from 19 public repos: over half failed outright or hid unverified mystery connectors.',
+            'Blastdrum does not just flag danger—it gives teams a clean Schema Gate blueprint that separates untrusted reading from privileged actions.'
+          ],
+          techBeats: [
+            'Blastdrum Index (75 n8n + 35 Dify, MIT/Apache-2.0): 28.2% FAIL (31), 24.5% Manual Review (27), 35.5% Opaque Sinks, 18.2% Lethal Trifecta, 14.5% AI Memory Sleeper.',
+            'Safe-Split Blueprint: route untrusted ingress to a zero-tool LLM emitting strict enum JSON behind a deterministic AST-clean Schema Gate.'
+          ]
+        },
+        {
+          id: 4,
+          start: 57,
+          end: 72,
+          hudName: 'MARKET & REVENUE ENGINE',
+          laymanBeats: [
+            'Hundreds of thousands of RevOps, Support, and IT teams are building visual AI agents with zero pre-flight safety checks—making offline testing essential.',
+            'Free open-source CLI drives bottom-up adoption, converting teams into $49/mo Pro and $199/mo Agency plans scaling to $2.3M+ ARR at 2,000 teams.'
+          ],
+          techBeats: [
+            'MIT Open Core CLI ($0) -> Pro ($49/mo · 40 sweeps/mo + 48h BD-PRO feed) -> Team/Agency ($199/mo · 200 sweeps/mo, up to 25 client workspaces).',
+            'ARR scale model across blended Pro + Team fleets: 100 teams ($110k ARR) -> 500 teams ($580k ARR) -> 2,000 teams ($2.3M+ ARR) at blastdrum.dev.'
+          ]
+        }
+      ];
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      var state = {
+        playing: true,
+        currentTime: 0,
+        speedIdx: 0,
+        speeds: [1, 1.25, 1.5],
+        audienceMode: 'both', // 'both' | 'layman' | 'tech'
+        audioEnabled: false,
+        activeScene: 0,
+        lastTs: null,
+        dragging: false,
+        lastEngineLit: -1
+      };
+
+      // ============================================================
+      // DOM REFERENCES
+      // ============================================================
+      var rootEl = document.getElementById('cinemaRoot');
+      var canvas = document.getElementById('bgCanvas');
+      var ctx = canvas.getContext('2d');
+      var sceneEls = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+      var hudDots = Array.prototype.slice.call(document.querySelectorAll('.hud-dot'));
+      var chapterMarkers = Array.prototype.slice.call(document.querySelectorAll('.chapter-marker'));
+      var segBtns = Array.prototype.slice.call(document.querySelectorAll('.seg-btn'));
+
+      var hudSceneIdx = document.getElementById('hudSceneIdx');
+      var hudSceneName = document.getElementById('hudSceneName');
+      var captionGrid = document.getElementById('captionGrid');
+      var capLayman = document.getElementById('capLayman');
+      var capTech = document.getElementById('capTech');
+
+      var timelineWrap = document.getElementById('timelineWrap');
+      var timelineFill = document.getElementById('timelineFill');
+      var timelineThumb = document.getElementById('timelineThumb');
+      var timeCurrent = document.getElementById('timeCurrent');
+      var timeTotal = document.getElementById('timeTotal');
+
+      var btnPlay = document.getElementById('btnPlay');
+      var btnPlayLabel = document.getElementById('btnPlayLabel');
+      var iconPlay = document.getElementById('iconPlay');
+      var iconPause = document.getElementById('iconPause');
+      var btnRestart = document.getElementById('btnRestart');
+      var btnPrev = document.getElementById('btnPrev');
+      var btnNext = document.getElementById('btnNext');
+      var btnSpeed = document.getElementById('btnSpeed');
+      var btnAudio = document.getElementById('btnAudio');
+      var btnAudioLabel = document.getElementById('btnAudioLabel');
+      var iconMuted = document.getElementById('iconMuted');
+      var iconSound = document.getElementById('iconSound');
+      var btnFs = document.getElementById('btnFs');
+
+      // Per-scene interactive refs
+      var s1Steps = [document.getElementById('s1Step0'), document.getElementById('s1Step1'), document.getElementById('s1Step2')];
+      var s1Pils = [document.getElementById('s1Pil0'), document.getElementById('s1Pil1'), document.getElementById('s1Pil2')];
+      var s1Pkt1 = document.getElementById('s1Pkt1');
+      var s1Pkt2 = document.getElementById('s1Pkt2');
+      var s1Pkt3 = document.getElementById('s1Pkt3');
+      var s1Pkt4 = document.getElementById('s1Pkt4');
+
+      var s2Cards = [document.getElementById('s2Card0'), document.getElementById('s2Card1'), document.getElementById('s2Card2')];
+      var s3Engs = [
+        document.getElementById('s3Eng0'), document.getElementById('s3Eng1'), document.getElementById('s3Eng2'),
+        document.getElementById('s3Eng3'), document.getElementById('s3Eng4'), document.getElementById('s3Eng5')
+      ];
+      var s3Feeds = [document.getElementById('s3Feed0'), document.getElementById('s3Feed1'), document.getElementById('s3Feed2')];
+
+      var s4Bars = [
+        { el: document.getElementById('s4Bar0'), target: 71.0 },
+        { el: document.getElementById('s4Bar1'), target: 36.4 },
+        { el: document.getElementById('s4Bar2'), target: 29.0 },
+        { el: document.getElementById('s4Bar3'), target: 18.2 }
+      ];
+      var s4KpiTotal = document.getElementById('s4KpiTotal');
+      var s4KpiFail = document.getElementById('s4KpiFail');
+      var s4KpiRev = document.getElementById('s4KpiRev');
+      var s4KpiPass = document.getElementById('s4KpiPass');
+
+      var arrLinePath = document.getElementById('arrLinePath');
+      var s5Mils = [document.getElementById('s5Mil0'), document.getElementById('s5Mil1'), document.getElementById('s5Mil2')];
+
+      // ============================================================
+      // WEB AUDIO API SUBTLE SYNTH (MUTED BY DEFAULT)
+      // ============================================================
+      var audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (Ctor) {
+            audioCtx = new Ctor();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function playTone(freq, duration, type, gainPeak) {
+        if (!state.audioEnabled) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.04, now + duration);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak || 0.035, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // Audio playback may be restricted until user interaction
+        }
+      }
+
+      function playSceneChime(sceneIdx) {
+        var baseFreqs = [220, 293.66, 329.63, 392.0, 440.0];
+        var f = baseFreqs[sceneIdx % baseFreqs.length];
+        playTone(f, 0.24, 'triangle', 0.032);
+        setTimeout(function () {
+          playTone(f * 1.5, 0.2, 'sine', 0.022);
+        }, 70);
+      }
+
+      // ============================================================
+      // CANVAS HIDPI ANIMATED DAG & TAINT BACKGROUND ENGINE
+      // ============================================================
+      var canvasW = 1280;
+      var canvasH = 720;
+      var dpr = 1;
+
+      // Deterministic pseudo-random DAG ambient nodes
+      var bgNodes = [];
+      var bgEdges = [];
+      var bgParticles = [];
+
+      function seedBgGraph() {
+        bgNodes = [];
+        bgEdges = [];
+        bgParticles = [];
+        var cols = 6;
+        var rows = 4;
+        var idx = 0;
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var jx = Math.sin(idx * 2.17 + 0.6) * 0.045;
+            var jy = Math.cos(idx * 1.73 + 1.1) * 0.05;
+            bgNodes.push({
+              nx: (c + 0.5) / cols + jx,
+              ny: (r + 0.5) / rows + jy,
+              phase: idx * 0.72,
+              tier: c
+            });
+            idx++;
+          }
+        }
+        for (var i = 0; i < bgNodes.length; i++) {
+          var a = bgNodes[i];
+          for (var j = i + 1; j < bgNodes.length; j++) {
+            var b = bgNodes[j];
+            if (b.tier === a.tier + 1 && Math.abs(b.ny - a.ny) < 0.34) {
+              bgEdges.push({ from: i, to: j });
+            }
+          }
+        }
+        for (var p = 0; p < 34; p++) {
+          bgParticles.push({
+            edgeIdx: p % bgEdges.length,
+            offset: (p * 0.193) % 1,
+            speed: 0.14 + (p % 5) * 0.045
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasW = rootEl.clientWidth || window.innerWidth;
+        canvasH = rootEl.clientHeight || window.innerHeight;
+        canvas.width = Math.max(1, Math.floor(canvasW * dpr));
+        canvas.height = Math.max(1, Math.floor(canvasH * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawBackground(t, sceneIdx, localProg) {
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        // Scene-adaptive accent palette
+        var primary = '#22d3ee';
+        var secondary = '#38bdf8';
+        if (sceneIdx === 0) {
+          primary = '#ef4444';
+          secondary = '#f59e0b';
+        } else if (sceneIdx === 1) {
+          primary = '#22d3ee';
+          secondary = '#10b981';
+        } else if (sceneIdx === 2) {
+          primary = '#22d3ee';
+          secondary = '#38bdf8';
+        } else if (sceneIdx === 3) {
+          primary = '#f59e0b';
+          secondary = '#10b981';
+        } else if (sceneIdx === 4) {
+          primary = '#10b981';
+          secondary = '#22d3ee';
+        }
+
+        // Ambient radial energy wash
+        var gx = canvasW * (0.28 + 0.44 * Math.sin(t * 0.25 + sceneIdx));
+        var gy = canvasH * (0.34 + 0.18 * Math.cos(t * 0.2 + sceneIdx));
+        var rad = ctx.createRadialGradient(gx, gy, 10, gx, gy, Math.max(canvasW, canvasH) * 0.58);
+        if (sceneIdx === 0) {
+          rad.addColorStop(0, 'rgba(239, 68, 68, 0.14)');
+          rad.addColorStop(0.5, 'rgba(245, 158, 11, 0.05)');
+        } else if (sceneIdx === 4) {
+          rad.addColorStop(0, 'rgba(16, 185, 129, 0.15)');
+          rad.addColorStop(0.5, 'rgba(34, 211, 238, 0.06)');
+        } else {
+          rad.addColorStop(0, 'rgba(34, 211, 238, 0.13)');
+          rad.addColorStop(0.5, 'rgba(56, 189, 248, 0.05)');
+        }
+        rad.addColorStop(1, 'rgba(7, 11, 17, 0)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, canvasW, canvasH);
+
+        // Draw DAG edges
+        ctx.lineWidth = 1;
+        for (var e = 0; e < bgEdges.length; e++) {
+          var edge = bgEdges[e];
+          var na = bgNodes[edge.from];
+          var nb = bgNodes[edge.to];
+          var x1 = na.nx * canvasW;
+          var y1 = na.ny * canvasH;
+          var x2 = nb.nx * canvasW;
+          var y2 = nb.ny * canvasH;
+          var mx = (x1 + x2) * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.bezierCurveTo(mx, y1, mx, y2, x2, y2);
+          ctx.strokeStyle = sceneIdx === 0
+            ? 'rgba(239, 68, 68, 0.12)'
+            : 'rgba(56, 189, 248, 0.11)';
+          ctx.stroke();
+        }
+
+        // Draw scanning radar sweep in Scene 1/2/3
+        if (sceneIdx === 1 || sceneIdx === 2) {
+          var sweepX = ((t * 0.16) % 1.2 - 0.1) * canvasW;
+          var sweepGrad = ctx.createLinearGradient(sweepX - 70, 0, sweepX + 12, 0);
+          sweepGrad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+          sweepGrad.addColorStop(0.85, 'rgba(34, 211, 238, 0.11)');
+          sweepGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = sweepGrad;
+          ctx.fillRect(sweepX - 70, 0, 82, canvasH);
+        }
+
+        // Draw animated taint / telemetry packets flowing along DAG curves
+        for (var p = 0; p < bgParticles.length; p++) {
+          var pt = bgParticles[p];
+          var ed = bgEdges[pt.edgeIdx];
+          var n1 = bgNodes[ed.from];
+          var n2 = bgNodes[ed.to];
+          var u = (pt.offset + t * pt.speed) % 1;
+          var xA = n1.nx * canvasW;
+          var yA = n1.ny * canvasH;
+          var xB = n2.nx * canvasW;
+          var yB = n2.ny * canvasH;
+          var cX = (xA + xB) * 0.5;
+          var inv = 1 - u;
+          var px = inv * inv * inv * xA + 3 * inv * inv * u * cX + 3 * inv * u * u * cX + u * u * u * xB;
+          var py = inv * inv * inv * yA + 3 * inv * inv * u * yA + 3 * inv * u * u * yB + u * u * u * yB;
+
+          var isPrimary = (p % 2 === 0);
+          ctx.beginPath();
+          ctx.arc(px, py, isPrimary ? 2.4 : 1.9, 0, Math.PI * 2);
+          ctx.fillStyle = isPrimary ? primary : secondary;
+          ctx.globalAlpha = 0.65;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Draw DAG ambient nodes
+        for (var k = 0; k < bgNodes.length; k++) {
+          var nd = bgNodes[k];
+          var nx = nd.nx * canvasW;
+          var ny = nd.ny * canvasH;
+          var pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + nd.phase);
+          ctx.beginPath();
+          ctx.arc(nx, ny, 2.2 + pulse * 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = (k % 3 === 0) ? primary : secondary;
+          ctx.globalAlpha = 0.25 + pulse * 0.28;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Scene 4 & 5 subtle geometric wave accent at lower horizon
+        if (sceneIdx === 3 || sceneIdx === 4) {
+          ctx.beginPath();
+          var baseY = canvasH * 0.82;
+          for (var sx = 0; sx <= canvasW; sx += 24) {
+            var wave = Math.sin(sx * 0.008 + t * 1.8) * 14 + Math.cos(sx * 0.015 - t * 1.1) * 7;
+            var rise = sceneIdx === 4 ? -(sx / canvasW) * 55 * (0.4 + 0.6 * localProg) : 0;
+            if (sx === 0) ctx.moveTo(sx, baseY + wave + rise);
+            else ctx.lineTo(sx, baseY + wave + rise);
+          }
+          ctx.strokeStyle = sceneIdx === 4 ? 'rgba(16, 185, 129, 0.22)' : 'rgba(34, 211, 238, 0.16)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      }
+
+      // ============================================================
+      // SCENE CHOREOGRAPHY & TELEMETRY UPDATES
+      // ============================================================
+      function formatTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var mm = Math.floor(s / 60);
+        var ss = s % 60;
+        return (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+      }
+
+      function getSceneForTime(t) {
+        for (var i = SCENES.length - 1; i >= 0; i--) {
+          if (t >= SCENES[i].start) return SCENES[i];
+        }
+        return SCENES[0];
+      }
+
+      function updateSceneChoreography(t, sceneObj, localProg) {
+        var sid = sceneObj.id;
+
+        // Caption beat switch halfway through each scene
+        var beatIdx = localProg < 0.5 ? 0 : 1;
+        if (capLayman.textContent !== sceneObj.laymanBeats[beatIdx]) {
+          capLayman.textContent = sceneObj.laymanBeats[beatIdx];
+        }
+        if (capTech.textContent !== sceneObj.techBeats[beatIdx]) {
+          capTech.textContent = sceneObj.techBeats[beatIdx];
+        }
+
+        // Scene 1: Animate SVG packets & step highlights
+        if (sid === 0) {
+          var stepLit = Math.min(2, Math.floor(localProg * 3));
+          for (var i = 0; i < 3; i++) {
+            s1Steps[i].classList.toggle('lit', i === stepLit);
+            s1Pils[i].classList.toggle('lit', i <= stepLit);
+          }
+          var p1 = (t * 0.55) % 1;
+          var p2 = (t * 0.55 + 0.33) % 1;
+          var p3 = (t * 0.55 + 0.66) % 1;
+          s1Pkt1.setAttribute('cx', (148 + p1 * 84).toFixed(1));
+          s1Pkt1.setAttribute('cy', '92');
+          s1Pkt2.setAttribute('cx', (368 + p2 * 76).toFixed(1));
+          s1Pkt2.setAttribute('cy', (78 - p2 * 36).toFixed(1));
+          s1Pkt3.setAttribute('cx', (368 + p3 * 76).toFixed(1));
+          s1Pkt3.setAttribute('cy', (96 + p3 * 12).toFixed(1));
+          var ang = t * 2.4;
+          s1Pkt4.setAttribute('cx', (282 + Math.cos(ang) * 20).toFixed(1));
+          s1Pkt4.setAttribute('cy', (158 + Math.sin(ang) * 18).toFixed(1));
+        }
+
+        // Scene 2: Sequential highlight of 3 offline stages
+        if (sid === 1) {
+          var cardLit = Math.min(2, Math.floor(localProg * 3));
+          for (var c = 0; c < 3; c++) {
+            s2Cards[c].classList.toggle('lit', c === cardLit);
+          }
+        }
+
+        // Scene 3: Sequentially illuminate 6 engines + 3 Pro feed probes
+        if (sid === 2) {
+          var engLit = Math.min(5, Math.floor(localProg * 6));
+          if (engLit !== state.lastEngineLit && state.playing) {
+            state.lastEngineLit = engLit;
+            playTone(360 + engLit * 45, 0.09, 'sine', 0.018);
+          }
+          for (var e = 0; e < 6; e++) {
+            s3Engs[e].classList.remove('lit', 'lit-crimson', 'lit-amber');
+            if (e === engLit) {
+              if (e === 0 || e === 2) s3Engs[e].classList.add('lit-crimson');
+              else if (e === 3) s3Engs[e].classList.add('lit-amber');
+              else s3Engs[e].classList.add('lit');
+            }
+          }
+          var feedLit = Math.min(2, Math.floor(localProg * 3));
+          for (var f = 0; f < 3; f++) {
+            s3Feeds[f].classList.toggle('lit', f === feedLit);
+          }
+        }
+
+        // Scene 4: Smoothly animate Blastdrum Index counters & bars (reaches exact 100% figures quickly)
+        if (sid === 3) {
+          var ease = Math.min(1, 0.45 + localProg * 5.5);
+          s4KpiTotal.textContent = String(Math.round(110 * ease));
+          s4KpiFail.textContent = (28.2 * ease).toFixed(1) + '%';
+          s4KpiRev.textContent = (24.5 * ease).toFixed(1) + '%';
+          s4KpiPass.textContent = (47.3 * ease).toFixed(1) + '%';
+          for (var b = 0; b < s4Bars.length; b++) {
+            s4Bars[b].el.style.width = (s4Bars[b].target * ease).toFixed(1) + '%';
+          }
+        }
+
+        // Scene 5: Animate ARR growth stroke & milestone highlights
+        if (sid === 4) {
+          var drawProg = Math.min(1, 0.35 + localProg * 4.5);
+          arrLinePath.setAttribute('stroke-dashoffset', String(Math.round(480 * (1 - drawProg))));
+          var milLit = Math.min(2, Math.floor(localProg * 3));
+          for (var m = 0; m < 3; m++) {
+            s5Mils[m].classList.toggle('lit', m <= milLit);
+          }
+        }
+      }
+
+      function renderFrame(t) {
+        var clamped = Math.max(0, Math.min(TOTAL_DURATION, t));
+        var sceneObj = getSceneForTime(clamped);
+        var localProg = Math.max(0, Math.min(1, (clamped - sceneObj.start) / (sceneObj.end - sceneObj.start)));
+
+        // Switch active scene class if changed
+        if (state.activeScene !== sceneObj.id) {
+          state.activeScene = sceneObj.id;
+          state.lastEngineLit = -1;
+          for (var i = 0; i < sceneEls.length; i++) {
+            sceneEls[i].classList.toggle('active', i === sceneObj.id);
+          }
+          for (var d = 0; d < hudDots.length; d++) {
+            hudDots[d].classList.toggle('active', d === sceneObj.id);
+          }
+          for (var cm = 0; cm < chapterMarkers.length; cm++) {
+            chapterMarkers[cm].classList.toggle('current', cm === sceneObj.id);
+          }
+          hudSceneIdx.textContent = '0' + (sceneObj.id + 1) + ' / 05';
+          hudSceneName.textContent = sceneObj.hudName;
+          playSceneChime(sceneObj.id);
+        }
+
+        // Timeline scrubber UI
+        var pct = (clamped / TOTAL_DURATION) * 100;
+        timelineFill.style.width = pct.toFixed(3) + '%';
+        timelineThumb.style.left = pct.toFixed(3) + '%';
+        timelineWrap.setAttribute('aria-valuenow', String(Math.floor(clamped)));
+        timeCurrent.textContent = formatTime(clamped);
+
+        // Foreground choreography + Background HiDPI Canvas
+        updateSceneChoreography(clamped, sceneObj, localProg);
+        drawBackground(clamped, sceneObj.id, localProg);
+      }
+
+      // ============================================================
+      // PLAYBACK LOOP
+      // ============================================================
+      function tick(ts) {
+        if (state.lastTs === null) state.lastTs = ts;
+        var dt = Math.min(0.1, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+
+        if (state.playing && !state.dragging) {
+          state.currentTime += dt * state.speeds[state.speedIdx];
+          if (state.currentTime >= TOTAL_DURATION) {
+            state.currentTime = 0;
+          }
+        }
+
+        renderFrame(state.currentTime);
+        window.requestAnimationFrame(tick);
+      }
+
+      // ============================================================
+      // PLAYER CONTROLS & INTERACTIONS
+      // ============================================================
+      function setPlaying(val) {
+        state.playing = Boolean(val);
+        iconPlay.style.display = state.playing ? 'none' : 'block';
+        iconPause.style.display = state.playing ? 'block' : 'none';
+        btnPlayLabel.textContent = state.playing ? 'Pause' : 'Play';
+      }
+
+      function jumpToScene(idx) {
+        var clampedIdx = Math.max(0, Math.min(SCENES.length - 1, idx));
+        state.currentTime = SCENES[clampedIdx].start + 0.01;
+        renderFrame(state.currentTime);
+      }
+
+      function setAudienceMode(mode) {
+        state.audienceMode = mode;
+        captionGrid.classList.remove('mode-both', 'mode-layman', 'mode-tech');
+        captionGrid.classList.add('mode-' + mode);
+        for (var i = 0; i < segBtns.length; i++) {
+          segBtns[i].classList.toggle('active', segBtns[i].getAttribute('data-mode') === mode);
+        }
+        playTone(520, 0.06, 'sine', 0.018);
+      }
+
+      btnPlay.addEventListener('click', function () {
+        setPlaying(!state.playing);
+        playTone(state.playing ? 440 : 310, 0.07, 'sine', 0.02);
+      });
+
+      btnRestart.addEventListener('click', function () {
+        state.currentTime = 0;
+        setPlaying(true);
+        renderFrame(0);
+        playTone(480, 0.09, 'triangle', 0.025);
+      });
+
+      btnPrev.addEventListener('click', function () {
+        var cur = getSceneForTime(state.currentTime);
+        if (state.currentTime - cur.start > 1.8) {
+          jumpToScene(cur.id);
+        } else {
+          jumpToScene((cur.id - 1 + SCENES.length) % SCENES.length);
+        }
+      });
+
+      btnNext.addEventListener('click', function () {
+        var cur = getSceneForTime(state.currentTime);
+        jumpToScene((cur.id + 1) % SCENES.length);
+      });
+
+      btnSpeed.addEventListener('click', function () {
+        state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
+        btnSpeed.textContent = state.speeds[state.speedIdx] + 'x';
+        btnSpeed.classList.toggle('active', state.speedIdx !== 0);
+        playTone(580, 0.05, 'sine', 0.016);
+      });
+
+      btnAudio.addEventListener('click', function () {
+        state.audioEnabled = !state.audioEnabled;
+        btnAudio.classList.toggle('active', state.audioEnabled);
+        btnAudio.setAttribute('aria-pressed', String(state.audioEnabled));
+        iconMuted.style.display = state.audioEnabled ? 'none' : 'block';
+        iconSound.style.display = state.audioEnabled ? 'block' : 'none';
+        btnAudioLabel.textContent = state.audioEnabled ? 'SFX On' : 'Muted';
+        if (state.audioEnabled) {
+          ensureAudio();
+          playTone(440, 0.14, 'triangle', 0.03);
+        }
+      });
+
+      btnFs.addEventListener('click', function () {
+        var doc = document;
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+          var req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+          if (req) {
+            try { req.call(rootEl); } catch (e) {}
+          }
+        } else {
+          var exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+          if (exit) {
+            try { exit.call(doc); } catch (e) {}
+          }
+        }
+      });
+
+      // Audience toggle buttons
+      for (var s = 0; s < segBtns.length; s++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            setAudienceMode(btn.getAttribute('data-mode'));
+          });
+        })(segBtns[s]);
+      }
+
+      // HUD dots & chapter markers
+      for (var h = 0; h < hudDots.length; h++) {
+        (function (dot) {
+          dot.addEventListener('click', function () {
+            jumpToScene(Number(dot.getAttribute('data-goto')));
+          });
+        })(hudDots[h]);
+      }
+
+      for (var c = 0; c < chapterMarkers.length; c++) {
+        (function (marker) {
+          marker.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            jumpToScene(Number(marker.getAttribute('data-chapter')));
+          });
+        })(chapterMarkers[c]);
+      }
+
+      // Timeline click & drag scrub
+      function scrubFromClientX(clientX) {
+        var rect = timelineWrap.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        state.currentTime = ratio * TOTAL_DURATION;
+        renderFrame(state.currentTime);
+      }
+
+      timelineWrap.addEventListener('pointerdown', function (ev) {
+        state.dragging = true;
+        if (timelineWrap.setPointerCapture) {
+          try { timelineWrap.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        scrubFromClientX(ev.clientX);
+      });
+
+      timelineWrap.addEventListener('pointermove', function (ev) {
+        if (!state.dragging) return;
+        scrubFromClientX(ev.clientX);
+      });
+
+      timelineWrap.addEventListener('pointerup', function () {
+        state.dragging = false;
+      });
+
+      timelineWrap.addEventListener('pointercancel', function () {
+        state.dragging = false;
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', function (ev) {
+        if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+        if (ev.code === 'Space') {
+          ev.preventDefault();
+          setPlaying(!state.playing);
+        } else if (ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          btnNext.click();
+        } else if (ev.key === 'ArrowLeft') {
+          ev.preventDefault();
+          btnPrev.click();
+        } else if (ev.key === 'r' || ev.key === 'R') {
+          btnRestart.click();
+        } else if (ev.key === 'f' || ev.key === 'F') {
+          btnFs.click();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        resizeCanvas();
+        renderFrame(state.currentTime);
+      });
+
+      // ============================================================
+      // BOOTSTRAP (RENDER RICH VISIBLE FRAME IMMEDIATELY AT t=0)
+      // ============================================================
+      timeTotal.textContent = formatTime(TOTAL_DURATION);
+      seedBgGraph();
+      resizeCanvas();
+      renderFrame(0);
+      window.requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
