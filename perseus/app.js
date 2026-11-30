@@ -316,18 +316,20 @@
     const explainerPath = cfg.path;
     const frameId = `explainer-frame-wrap-${appId}`;
 
-    let collapsed = Boolean(state.explainerCollapsed[appId]);
-    let theater = Boolean(state.explainerTheater[appId]);
+    let collapsed = state.explainerCollapsed[appId] !== false;
+    let theater = !collapsed && Boolean(state.explainerTheater[appId]);
 
     const iframe = el('iframe', {
       className: 'explainer-iframe',
-      src: explainerPath,
       title: `${resolvedTitle} — Interactive HTML Explainer Video`,
       sandbox: 'allow-scripts allow-same-origin',
       allow: 'fullscreen',
       allowfullscreen: '',
       referrerpolicy: 'no-referrer',
     });
+    if (!collapsed) {
+      iframe.src = explainerPath;
+    }
 
     const frameWrap = el(
       'div',
@@ -361,7 +363,7 @@
 
     const collapseBtn = el('button', {
       type: 'button',
-      className: 'btn btn-sm',
+      className: 'btn btn-sm btn-primary',
       text: collapsed ? 'Show Video' : 'Collapse Video',
       'aria-expanded': collapsed ? 'false' : 'true',
       'aria-controls': frameId,
@@ -373,9 +375,17 @@
       panel.classList.toggle('is-collapsed', collapsed);
       panel.classList.toggle('is-theater', theater && !collapsed);
       frameWrap.classList.toggle('hidden', collapsed);
+      if (!collapsed) {
+        if (iframe.getAttribute('src') !== explainerPath) {
+          iframe.setAttribute('src', explainerPath);
+        }
+      } else if (iframe.hasAttribute('src')) {
+        iframe.removeAttribute('src');
+      }
       theaterBtn.textContent = theater && !collapsed ? 'Exit Theater' : 'Expand Theater';
       theaterBtn.setAttribute('aria-pressed', theater && !collapsed ? 'true' : 'false');
       collapseBtn.textContent = collapsed ? 'Show Video' : 'Collapse Video';
+      collapseBtn.className = collapsed ? 'btn btn-sm btn-primary' : 'btn btn-sm';
       collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     }
 
@@ -726,13 +736,6 @@
 
     viewport.appendChild(actionBanner);
 
-    const forgeExplainer = EXPLAINER_CONFIG[appId];
-    if (forgeExplainer) {
-      viewport.appendChild(
-        buildExplainerCinemaPanel(appId, forgeExplainer.title, forgeExplainer.tagline),
-      );
-    }
-
     // KPI Strip
     viewport.appendChild(
       el('section', { className: 'grid-4' }, [
@@ -1062,6 +1065,13 @@
         ]),
       );
     }
+
+    const forgeExplainer = EXPLAINER_CONFIG[appId];
+    if (forgeExplainer) {
+      viewport.appendChild(
+        buildExplainerCinemaPanel(appId, forgeExplainer.title, forgeExplainer.tagline),
+      );
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -1160,14 +1170,6 @@
       ]),
     );
     viewport.appendChild(opsBanner);
-
-    viewport.appendChild(
-      buildExplainerCinemaPanel(
-        'cra-switch',
-        EXPLAINER_CONFIG['cra-switch'].title,
-        EXPLAINER_CONFIG['cra-switch'].tagline,
-      ),
-    );
 
     // Executive KPI Strip
     viewport.appendChild(
@@ -1790,6 +1792,14 @@
         ),
       ]),
     );
+
+    viewport.appendChild(
+      buildExplainerCinemaPanel(
+        'cra-switch',
+        EXPLAINER_CONFIG['cra-switch'].title,
+        EXPLAINER_CONFIG['cra-switch'].tagline,
+      ),
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -1872,14 +1882,6 @@
           el('button', { type: 'button', className: 'btn btn-sm', text: 'Refresh', onClick: () => loadAndRenderActiveTab(true) }),
         ]),
       ]),
-    );
-
-    viewport.appendChild(
-      buildExplainerCinemaPanel(
-        'nhi-as-code',
-        EXPLAINER_CONFIG['nhi-as-code'].title,
-        EXPLAINER_CONFIG['nhi-as-code'].tagline,
-      ),
     );
 
     // Executive KPI Strip
@@ -2247,6 +2249,14 @@
         ),
       ]),
     );
+
+    viewport.appendChild(
+      buildExplainerCinemaPanel(
+        'nhi-as-code',
+        EXPLAINER_CONFIG['nhi-as-code'].title,
+        EXPLAINER_CONFIG['nhi-as-code'].tagline,
+      ),
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -2318,13 +2328,6 @@
             el('div', { className: 'row-actions' }, [copyKeyBtn, dismissBtn]),
           ]),
         ]),
-      );
-    }
-
-    const detExplainer = EXPLAINER_CONFIG[brand];
-    if (detExplainer) {
-      viewport.appendChild(
-        buildExplainerCinemaPanel(brand, detExplainer.title, detExplainer.tagline),
       );
     }
 
@@ -2722,6 +2725,13 @@
         ),
       ]),
     );
+
+    const detExplainer = EXPLAINER_CONFIG[brand];
+    if (detExplainer) {
+      viewport.appendChild(
+        buildExplainerCinemaPanel(brand, detExplainer.title, detExplainer.tagline),
+      );
+    }
   }
 
   // -------------------------------------------------------------------------
