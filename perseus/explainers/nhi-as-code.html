@@ -40,40 +40,33 @@
     cursor: pointer;
   }
 
-  /* Minimal Subtitle Pill Dock — guaranteed compact single-row clearance above control bar */
+  /* Minimal Single-Line Subtitle Pill — clean Apple/Linear keynote clarity */
   #subtitle-dock {
     position: fixed;
     left: 50%;
-    bottom: 58px;
+    bottom: 60px;
     transform: translateX(-50%);
-    width: min(94vw, 1120px);
+    max-width: min(88vw, 820px);
     display: flex;
     justify-content: center;
-    align-items: stretch;
-    gap: 10px;
+    align-items: center;
     pointer-events: none;
     z-index: 20;
     transition: opacity 0.25s ease;
   }
   .sub-pill {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
+    gap: 9px;
+    padding: 7px 16px;
     border-radius: 999px;
-    background: rgba(6, 11, 20, 0.78);
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(6, 11, 20, 0.76);
+    border: 1px solid rgba(148, 163, 184, 0.18);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
     max-width: 100%;
     min-width: 0;
-  }
-  #subtitle-dock.mode-both .sub-pill {
-    flex: 1 1 50%;
-    max-width: 555px;
-    border-radius: 12px;
-    padding: 6px 12px;
   }
   .sub-tag {
     flex: 0 0 auto;
@@ -86,7 +79,7 @@
     border-radius: 999px;
     line-height: 1.3;
   }
-  .sub-pill.layman .sub-tag {
+  .sub-pill.simple .sub-tag {
     color: #34d399;
     background: rgba(16, 185, 129, 0.14);
     border: 1px solid rgba(16, 185, 129, 0.35);
@@ -97,9 +90,9 @@
     border: 1px solid rgba(56, 189, 248, 0.35);
   }
   .sub-text {
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.3;
-    color: #e2e8f0;
+    color: #f1f5f9;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -107,7 +100,7 @@
   }
   .sub-pill.tech .sub-text {
     font-family: var(--mono);
-    font-size: 10.4px;
+    font-size: 11.2px;
     color: #cbd5e1;
   }
   .hidden { display: none !important; }
@@ -172,8 +165,13 @@
   .ctrl-btn.icon-only { width: 28px; padding: 0; }
   .ctrl-btn.active {
     background: rgba(16, 185, 129, 0.22);
-    border-color: rgba(16, 185, 129, 0.55);
+    border-color: rgba(16, 185, 129, 0.58);
     color: #6ee7b7;
+  }
+  .ctrl-btn.voice-active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.62);
+    color: #7dd3fc;
   }
 
   /* Timeline Scrubber + 5 Chapter Dots */
@@ -252,6 +250,8 @@
     color: var(--muted);
     letter-spacing: 0.02em;
     flex: 0 0 auto;
+    flex-shrink: 0;
+    white-space: nowrap;
     min-width: 78px;
     text-align: center;
   }
@@ -264,6 +264,8 @@
     padding: 2px;
     gap: 2px;
     flex: 0 0 auto;
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .seg-btn {
     appearance: none;
@@ -276,6 +278,8 @@
     height: 20px;
     padding: 0 7px;
     border-radius: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
   }
@@ -286,9 +290,7 @@
   }
 
   @media (max-width: 860px) {
-    #subtitle-dock.mode-both { flex-direction: column; gap: 4px; bottom: 56px; }
-    #subtitle-dock.mode-both .sub-pill { max-width: 100%; }
-    .sub-text { font-size: 11px; }
+    .sub-text { font-size: 11.5px; }
     #timecode { display: none; }
   }
 </style>
@@ -296,15 +298,12 @@
 <body>
 <canvas id="stage" aria-label="NHI-as-Code Cinematic Product Film"></canvas>
 <audio id="bgm" src="./audio/nhi-as-code.mp3" loop preload="metadata" muted></audio>
+<audio id="vo" src="./audio/nhi-as-code-vo.mp3" loop preload="metadata" muted></audio>
 
-<div id="subtitle-dock" class="mode-both" aria-live="polite">
-  <div id="pill-layman" class="sub-pill layman">
-    <span class="sub-tag">Layman</span>
-    <span id="sub-layman-text" class="sub-text"></span>
-  </div>
-  <div id="pill-tech" class="sub-pill tech">
-    <span class="sub-tag">Technical</span>
-    <span id="sub-tech-text" class="sub-text"></span>
+<div id="subtitle-dock" aria-live="polite">
+  <div id="pill-caption" class="sub-pill simple">
+    <span id="sub-tag" class="sub-tag">Simple</span>
+    <span id="sub-text" class="sub-text"></span>
   </div>
 </div>
 
@@ -321,15 +320,15 @@
 
   <div id="timecode">00:00 / 01:00</div>
 
-  <button id="btn-speed" class="ctrl-btn" title="Playback Speed">1x</button>
-
-  <div class="seg-group" role="group" aria-label="Subtitle Mode">
-    <button class="seg-btn active" data-mode="both">Both</button>
-    <button class="seg-btn" data-mode="layman">Layman</button>
-    <button class="seg-btn" data-mode="tech">Technical</button>
+  <div class="seg-group" role="group" aria-label="Caption Mode">
+    <button class="seg-btn active" data-mode="simple">Simple</button>
+    <button class="seg-btn" data-mode="tech">Tech</button>
+    <button class="seg-btn" data-mode="off">Off</button>
   </div>
 
-  <button id="btn-sound" class="ctrl-btn" title="Toggle Dreamwave Soundtrack & Cyber SFX (M)">♫ Dreamwave: Off</button>
+  <button id="btn-voice" class="ctrl-btn" title="Toggle Keynote Narration (V)" aria-label="Toggle Voice Narration" aria-pressed="false">🎙 Voice</button>
+  <button id="btn-music" class="ctrl-btn" title="Toggle Dreamwave Soundtrack (M)" aria-label="Toggle Music Soundtrack" aria-pressed="false">♫ Music</button>
+  <button id="btn-speed" class="ctrl-btn" title="Playback Speed">1×</button>
   <button id="btn-fs" class="ctrl-btn icon-only" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
 </div>
 
@@ -338,36 +337,37 @@
   'use strict';
 
   const DURATION = 60.0;
+  const VO_WINDOWS = [[0.45, 9.55], [11.45, 21.48], [23.45, 33.50], [36.45, 44.77], [47.45, 56.53]];
   const ACTS = [
     {
       id: 0, start: 0, end: 11, code: '01',
-      title: 'THE 45:1 INVISIBLE ARMY',
-      layman: '45 invisible machine keys orbit each engineer — 1 hijacked bot sparks breach.',
-      tech: '45:1 NHI ratio across AWS, GitHub, Stripe & CF; GhostAction blast radius.'
+      title: '45:1 MACHINE KEYS',
+      simple: '45 machine keys orbit every engineer — one breach cascades everywhere.',
+      tech: '45:1 NHI ratio across AWS, GitHub, Stripe & Cloudflare.'
     },
     {
       id: 1, start: 11, end: 23, code: '02',
-      title: 'THE ZERO-SECRET FIREWALL',
-      layman: 'Our shield shatters raw passwords — only safe math fingerprints cross.',
-      tech: 'Local CLI/CI boundary + HTTP 422 RAW_SECRET_REJECTED; HMAC digests only.'
+      title: 'ZERO-SECRET FIREWALL',
+      simple: 'Raw passwords shatter at the firewall — only safe hashes cross.',
+      tech: 'HTTP 422 RAW_SECRET_REJECTED · HMAC-SHA256 metadata only.'
     },
     {
       id: 2, start: 23, end: 36, code: '03',
-      title: 'STATIC-TO-OIDC ALCHEMY',
-      layman: 'Permanent keys reforge into 15-min crystals inside auto-opened PRs.',
-      tech: 'Zero-wildcard AWS OIDC (StringEquals aud+sub) + 40-char SHA-pinned PRs.'
+      title: 'OIDC ALCHEMY',
+      simple: 'Permanent keys shatter into 15-minute crystals inside auto-opened PRs.',
+      tech: 'Zero-wildcard AWS OIDC (StringEquals aud+sub) + SHA-pinned PRs.'
     },
     {
       id: 3, start: 36, end: 47, code: '04',
-      title: 'HASH-CHAINED PROOF & OFFBOARDING',
-      layman: 'Tamper-proof audit blocks lock in; 1 pulse revokes a departing dev’s bots.',
-      tech: 'SHA-256 chain + Ed25519 SOC 2/ISO evidence, Trust Portal & instant revoke.'
+      title: 'PROOF & OFFBOARDING',
+      simple: 'Tamper-proof audit blocks lock in; one pulse revokes departing access.',
+      tech: 'SHA-256 hash chain + Ed25519 SOC 2 evidence & instant revoke.'
     },
     {
       id: 4, start: 47, end: 60, code: '05',
-      title: 'MARKET & REVENUE ENGINE',
-      layman: 'AI agents push machine keys to 100:1 — Polar tiers scale to $1.9M+ ARR.',
-      tech: '45:1→100:1 wave · Polar $249/$599/$1,299 · 15→75→250 orgs = $1.9M+ ARR.'
+      title: 'REVENUE ENGINE',
+      simple: 'As AI agents hit 100:1, Polar tiers scale past $1.9M ARR.',
+      tech: 'Polar $249 / $599 / $1,299 · 250 orgs = $1.9M+ ARR.'
     }
   ];
 
@@ -451,82 +451,80 @@
   // =========================================================================
   const rand = mulberry32(20261130);
 
-  // Ambient deep-space star/data dust
-  const STARS = Array.from({ length: 130 }, () => ({
+  // Ambient deep-space star/data dust (minimal for generous dark breathing room)
+  const STARS = Array.from({ length: 70 }, () => ({
     x: rand(), y: rand(), z: 0.25 + rand() * 0.75,
-    r: 0.7 + rand() * 1.8,
+    r: 0.7 + rand() * 1.5,
     phase: rand() * Math.PI * 2,
     hue: rand() < 0.55 ? 'cyan' : (rand() < 0.75 ? 'emerald' : 'white')
   }));
 
-  // Act I: 48 orbiting non-human identity satellites
+  // Act I: 30 orbiting non-human identity satellites
   const PROVIDERS_ACT1 = [
-    { id: 'AWS',        label: 'AWS IAM',    ax: -0.34, ay: -0.10, rgb: '245,158,11', hex: '#f59e0b', glow: 'amber' },
-    { id: 'GITHUB',     label: 'GitHub',     ax:  0.34, ay: -0.09, rgb: '56,189,248', hex: '#38bdf8', glow: 'cyan' },
-    { id: 'STRIPE',     label: 'Stripe',     ax: -0.31, ay:  0.22, rgb: '167,139,250',hex: '#a78bfa', glow: 'violet' },
-    { id: 'CLOUDFLARE', label: 'Cloudflare', ax:  0.31, ay:  0.22, rgb: '251,146,60', hex: '#fb923c', glow: 'amber' }
+    { id: 'AWS',        label: 'AWS',        ax: -0.34, ay: -0.10, rgb: '245,158,11', hex: '#f59e0b', glow: 'amber' },
+    { id: 'GITHUB',     label: 'GITHUB',     ax:  0.34, ay: -0.09, rgb: '56,189,248', hex: '#38bdf8', glow: 'cyan' },
+    { id: 'STRIPE',     label: 'STRIPE',     ax: -0.31, ay:  0.22, rgb: '167,139,250',hex: '#a78bfa', glow: 'violet' },
+    { id: 'CLOUDFLARE', label: 'CF',         ax:  0.31, ay:  0.22, rgb: '251,146,60', hex: '#fb923c', glow: 'amber' }
   ];
 
-  const SATELLITES = Array.from({ length: 48 }, (_, i) => {
-    const ring = i < 10 ? 0 : (i < 26 ? 1 : 2);
+  const SATELLITES = Array.from({ length: 30 }, (_, i) => {
+    const ring = i < 7 ? 0 : (i < 17 ? 1 : 2);
     const ringBase = ring === 0 ? 0.165 : (ring === 1 ? 0.275 : 0.39);
     const kinds = ['IAM', 'PAT', 'API', 'SA', 'CI', 'TOK', 'KEY', 'BOT'];
     return {
       idx: i,
       ring,
-      rx: ringBase + (rand() - 0.5) * 0.045,
-      ry: (ringBase * 0.42) + (rand() - 0.5) * 0.025,
-      tilt: (ring === 0 ? -0.18 : (ring === 1 ? 0.24 : -0.11)) + (rand() - 0.5) * 0.14,
-      angle0: (i / (ring === 0 ? 10 : ring === 1 ? 16 : 22)) * Math.PI * 2 + rand() * 0.4,
-      speed: (ring === 0 ? 0.52 : (ring === 1 ? -0.34 : 0.22)) * (0.85 + rand() * 0.3),
-      birth: i < 10 ? 0.0 : (0.35 + ((i - 10) / 38) * 3.8),
+      rx: ringBase + (rand() - 0.5) * 0.04,
+      ry: (ringBase * 0.42) + (rand() - 0.5) * 0.02,
+      tilt: (ring === 0 ? -0.18 : (ring === 1 ? 0.24 : -0.11)) + (rand() - 0.5) * 0.12,
+      angle0: (i / (ring === 0 ? 7 : ring === 1 ? 10 : 13)) * Math.PI * 2 + rand() * 0.35,
+      speed: (ring === 0 ? 0.50 : (ring === 1 ? -0.32 : 0.21)) * (0.85 + rand() * 0.3),
+      birth: i < 7 ? 0.0 : (0.35 + ((i - 7) / 23) * 3.6),
       kind: kinds[i % kinds.length],
       providerIdx: i % 4,
-      isRogue: i === 7,
-      size: ring === 0 ? 1.05 : (ring === 1 ? 0.92 : 0.80)
+      isRogue: i === 5,
+      size: ring === 0 ? 1.05 : (ring === 1 ? 0.90 : 0.78)
     };
   });
 
-  // Act II: Raw secret projectiles & safe metadata digests (overlapping cadence so every frame pops)
+  // Act II: Raw secret projectiles & safe metadata digests
   const ACT2_PROJECTILES = [
-    { t0: 11.9, hit: 13.4, yFrac: 0.30, label: 'AKIA4X9K••••',    sub: 'AWS STATIC KEY',   raw: true },
-    { t0: 12.7, hit: 14.5, yFrac: 0.64, label: 'sha256:9f82…e4a1', sub: 'HMAC METADATA',   raw: false },
-    { t0: 13.9, hit: 15.6, yFrac: 0.48, label: 'ghp_9rQ7••••',     sub: 'GITHUB PAT',       raw: true },
-    { t0: 14.9, hit: 16.5, yFrac: 0.62, label: 'sk_live_51N••••',  sub: 'STRIPE SECRET',    raw: true },
-    { t0: 15.2, hit: 17.0, yFrac: 0.34, label: 'sha256:4c1a…7b02', sub: 'WORKFLOW DIGEST', raw: false },
-    { t0: 16.8, hit: 18.4, yFrac: 0.44, label: 'cf_tok_8vK2••••',  sub: 'CLOUDFLARE TOKEN', raw: true },
-    { t0: 17.6, hit: 19.3, yFrac: 0.58, label: 'sha256:d82e…19f3', sub: 'POLICY FINGERPRINT', raw: false },
-    { t0: 18.8, hit: 20.4, yFrac: 0.35, label: 'sk-ant-9k2••••',   sub: 'AI API KEY',       raw: true },
-    { t0: 19.7, hit: 21.5, yFrac: 0.65, label: 'sha256:7a04…c51d', sub: 'OIDC CLAIM HASH',  raw: false }
+    { t0: 11.9, hit: 13.4, yFrac: 0.32, label: 'AKIA••••',     raw: true },
+    { t0: 12.8, hit: 14.6, yFrac: 0.62, label: 'sha256:9f82',  raw: false },
+    { t0: 14.0, hit: 15.7, yFrac: 0.48, label: 'ghp_••••',     raw: true },
+    { t0: 15.3, hit: 17.1, yFrac: 0.35, label: 'sha256:4c1a',  raw: false },
+    { t0: 16.5, hit: 18.2, yFrac: 0.60, label: 'sk_live_••••', raw: true },
+    { t0: 17.8, hit: 19.6, yFrac: 0.44, label: 'sha256:d82e',  raw: false },
+    { t0: 19.0, hit: 20.6, yFrac: 0.54, label: 'sk-ant-••••',  raw: true }
   ];
 
   // Pre-seeded shatter spark vectors for each raw projectile impact
   const ACT2_SPARKS = ACT2_PROJECTILES.map(() =>
-    Array.from({ length: 28 }, () => {
-      const ang = Math.PI * 0.55 + (rand() - 0.5) * Math.PI * 0.95; // bounce back-left
-      const spd = 90 + rand() * 290;
+    Array.from({ length: 16 }, () => {
+      const ang = Math.PI * 0.55 + (rand() - 0.5) * Math.PI * 0.95;
+      const spd = 90 + rand() * 270;
       return {
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 35,
+        vy: Math.sin(ang) * spd - 30,
         rot: rand() * Math.PI * 2,
         vrot: (rand() - 0.5) * 14,
-        len: 4 + rand() * 10,
-        size: 1.5 + rand() * 3.2,
+        len: 4 + rand() * 9,
+        size: 1.5 + rand() * 2.8,
         hot: rand() < 0.35
       };
     })
   );
 
   // Act III: Shatter shards transforming from Static Key -> OIDC Crystal
-  const ACT3_SHARDS = Array.from({ length: 54 }, (_, i) => {
-    const a = (i / 54) * Math.PI * 2 + (rand() - 0.5) * 0.25;
-    const dist = 55 + rand() * 145;
+  const ACT3_SHARDS = Array.from({ length: 32 }, (_, i) => {
+    const a = (i / 32) * Math.PI * 2 + (rand() - 0.5) * 0.25;
+    const dist = 55 + rand() * 140;
     return {
       ang: a,
       dist,
       z: (rand() - 0.5) * 1.4,
       spin: (rand() - 0.5) * 10,
-      size: 4 + rand() * 9,
+      size: 4 + rand() * 8,
       swirlDir: i % 2 === 0 ? 1 : -1,
       sides: i % 3 === 0 ? 3 : 4
     };
@@ -534,60 +532,62 @@
 
   // Act IV: Hash-chained compliance blocks + Offboarding connected machine nodes
   const ACT4_BLOCKS = [
-    { id: '#1041', tag: 'DISCOVERY', hash: '9f82…a10c', seal: 'Ed25519', tIn: 36.4 },
-    { id: '#1042', tag: '422 GUARD', hash: '4c1a…7b02', seal: 'Ed25519', tIn: 37.1 },
-    { id: '#1043', tag: 'OIDC PR',   hash: 'd82e…19f3', seal: 'Ed25519', tIn: 37.8 },
-    { id: '#1044', tag: 'SOC 2 CC6', hash: '7a04…c51d', seal: 'RFC-8785', tIn: 38.5 },
-    { id: '#1045', tag: 'ISO A.5',   hash: 'e3b0…98f4', seal: 'TRUST',    tIn: 39.2 }
+    { id: '#1041', tag: 'DISCOVERY', hash: '9f82', seal: 'Ed25519', tIn: 36.4 },
+    { id: '#1042', tag: '422 GUARD', hash: '4c1a', seal: 'Ed25519', tIn: 37.1 },
+    { id: '#1043', tag: 'OIDC PR',   hash: 'd82e', seal: 'Ed25519', tIn: 37.8 },
+    { id: '#1044', tag: 'SOC 2',     hash: '7a04', seal: 'SIGNED',  tIn: 38.5 },
+    { id: '#1045', tag: 'ISO 27001', hash: 'e3b0', seal: 'TRUST',   tIn: 39.2 }
   ];
 
   const ACT4_OFFBOARD_NODES = [
-    { label: 'AWS IAM Key',     short: 'AWS IAM',   dx: -0.35, dy: -0.09, dist: 0.72 },
-    { label: 'GitHub PAT',      short: 'GH PAT',    dx: -0.28, dy:  0.11, dist: 0.62 },
-    { label: 'Stripe Live Key', short: 'STRIPE',    dx: -0.17, dy: -0.13, dist: 0.48 },
-    { label: 'Cloudflare API',  short: 'CF API',    dx:  0.17, dy: -0.13, dist: 0.48 },
-    { label: 'CI Deploy Bot',   short: 'CI BOT',    dx:  0.28, dy:  0.11, dist: 0.64 },
-    { label: 'MCP Agent Token', short: 'MCP AGENT', dx:  0.35, dy: -0.09, dist: 0.74 },
-    { label: 'GCP Svc Acct',    short: 'GCP SA',    dx: -0.32, dy:  0.02, dist: 0.56 },
-    { label: 'OpenAI Key',      short: 'AI KEY',    dx:  0.32, dy:  0.02, dist: 0.56 },
-    { label: 'Terraform OIDC',  short: 'TF OIDC',   dx: -0.15, dy:  0.13, dist: 0.42 },
-    { label: 'Webhook Secret',  short: 'WEBHOOK',   dx:  0.15, dy:  0.13, dist: 0.42 }
+    { label: 'AWS IAM',    short: 'AWS',    dx: -0.31, dy: -0.09 },
+    { label: 'GitHub PAT', short: 'GITHUB', dx: -0.25, dy:  0.10 },
+    { label: 'Stripe Key', short: 'STRIPE', dx: -0.14, dy: -0.11 },
+    { label: 'Cloudflare', short: 'CF',     dx:  0.14, dy: -0.11 },
+    { label: 'CI Bot',     short: 'CI BOT', dx:  0.25, dy:  0.10 },
+    { label: 'AI Agent',   short: 'AGENT',  dx:  0.31, dy: -0.09 }
   ];
 
-  const ACT4_DUST = Array.from({ length: 64 }, () => ({
-    ox: (rand() - 0.5) * 34,
-    oy: (rand() - 0.5) * 68,
-    vx: (rand() - 0.5) * 42,
-    vy: -38 - rand() * 88,
-    size: 1.4 + rand() * 2.8,
+  const ACT4_DUST = Array.from({ length: 36 }, () => ({
+    ox: (rand() - 0.5) * 32,
+    oy: (rand() - 0.5) * 64,
+    vx: (rand() - 0.5) * 40,
+    vy: -36 - rand() * 82,
+    size: 1.4 + rand() * 2.4,
     delay: rand() * 0.45
   }));
 
   // Act V: Volumetric wave particles
-  const ACT5_WAVE_DOTS = Array.from({ length: 90 }, (_, i) => ({
-    u: i / 90,
+  const ACT5_WAVE_DOTS = Array.from({ length: 45 }, (_, i) => ({
+    u: i / 45,
     phase: rand() * Math.PI * 2,
-    amp: 12 + rand() * 30,
-    speed: 1.2 + rand() * 1.4,
-    r: 1.5 + rand() * 2.5
+    amp: 10 + rand() * 24,
+    speed: 1.1 + rand() * 1.2,
+    r: 1.4 + rand() * 2.2
   }));
 
   // =========================================================================
-  // Procedural Web Audio API Cyber Synth + Foley SFX (Muted by Default)
+  // Dual-Track Studio Audio Engine (#vo Narration + #bgm Music + Auto-Ducking)
   // =========================================================================
   class CyberAudioEngine {
     constructor() {
       this.ctx = null;
-      this.enabled = false;
+      this.musicOn = false;
+      this.voiceOn = false;
       this.master = null;
       this.padGain = null;
       this.padFilter = null;
       this.firedCues = new Set();
       this.lastTime = 0;
       this.bgm = document.getElementById('bgm');
+      this.vo = document.getElementById('vo');
       this.bgmReady = false;
-      this.fadeRaf = null;
-      this.targetVol = 0.72;
+      this.bgmVol = 0;
+      this.voVol = 0;
+      this.musicBaseVol = 0.72;
+      this.musicDuckVol = 0.20;
+      this.voiceTargetVol = 0.96;
+
       if (this.bgm) {
         this.bgm.volume = 0;
         this.bgm.muted = true;
@@ -601,24 +601,10 @@
           this.bgmReady = false;
         });
       }
-    }
-
-    fadeBgmTo(target, durationMs, onDone) {
-      if (!this.bgm) return;
-      if (this.fadeRaf) cancelAnimationFrame(this.fadeRaf);
-      const startVol = this.bgm.volume;
-      const startMs = performance.now();
-      const step = (now) => {
-        const p = clamp01((now - startMs) / Math.max(1, durationMs));
-        this.bgm.volume = clamp01(lerp(startVol, target, p));
-        if (p < 1) {
-          this.fadeRaf = requestAnimationFrame(step);
-        } else {
-          this.fadeRaf = null;
-          if (onDone) onDone();
-        }
-      };
-      this.fadeRaf = requestAnimationFrame(step);
+      if (this.vo) {
+        this.vo.volume = 0;
+        this.vo.muted = true;
+      }
     }
 
     init() {
@@ -641,7 +627,7 @@
       this.padFilter.connect(this.padGain);
       this.padGain.connect(this.master);
 
-      const freqs = [55.0, 82.41, 110.0, 164.81]; // A1, E2, A2, E3 cinematic fifths
+      const freqs = [55.0, 82.41, 110.0, 164.81];
       freqs.forEach((f, idx) => {
         const osc = this.ctx.createOscillator();
         osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
@@ -655,65 +641,95 @@
       });
     }
 
-    setEnabled(on, isPlaying, tSec, rate) {
-      this.enabled = on;
+    _safePlay(el) {
+      if (!el) return;
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+
+    _seekTrack(el, tSec, force) {
+      if (!el) return;
+      const dur = el.duration;
+      if (!isFinite(dur) || dur <= 1) return;
+      const expected = ((tSec || 0) % dur + dur) % dur;
+      const drift = Math.abs(el.currentTime - expected);
+      if (force || (drift > 0.35 && drift < dur - 0.35)) {
+        try { el.currentTime = expected; } catch (_) {}
+      }
+    }
+
+    setMusicEnabled(on, isPlaying, tSec, rate) {
+      this.musicOn = on;
       if (on) {
         this.init();
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-        if (this.master && this.ctx) {
-          this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-          this.master.gain.setTargetAtTime(0.24, this.ctx.currentTime, 0.12);
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         if (this.bgm) {
           this.bgm.muted = false;
-          this.bgm.playbackRate = rate || 1;
-          if (isFinite(this.bgm.duration) && this.bgm.duration > 1) {
-            this.bgm.currentTime = (tSec || 0) % this.bgm.duration;
-          }
-          if (isPlaying) {
-            const p = this.bgm.play();
-            if (p && p.catch) p.catch(() => {});
-          }
-          this.fadeBgmTo(this.targetVol, 420);
+          try { this.bgm.playbackRate = rate || 1; } catch (_) {}
+          this._seekTrack(this.bgm, tSec, true);
+          if (isPlaying) this._safePlay(this.bgm);
         }
       } else {
+        if (this.bgm) {
+          this.bgmVol = 0;
+          this.bgm.volume = 0;
+          this.bgm.pause();
+          this.bgm.muted = true;
+        }
         if (this.master && this.ctx) {
           this.master.gain.cancelScheduledValues(this.ctx.currentTime);
           this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
         }
-        if (this.bgm) {
-          this.fadeBgmTo(0, 220, () => {
-            if (!this.enabled && this.bgm) {
-              this.bgm.pause();
-              this.bgm.muted = true;
-            }
-          });
+      }
+    }
+
+    setVoiceEnabled(on, isPlaying, tSec, rate) {
+      this.voiceOn = on;
+      if (on) {
+        if (this.vo) {
+          this.vo.muted = false;
+          try { this.vo.playbackRate = rate || 1; } catch (_) {}
+          this._seekTrack(this.vo, tSec, true);
+          if (isPlaying) this._safePlay(this.vo);
+        }
+      } else {
+        if (this.vo) {
+          this.voVol = 0;
+          this.vo.volume = 0;
+          this.vo.pause();
+          this.vo.muted = true;
         }
       }
     }
 
     syncPlayback(isPlaying, tSec, rate) {
-      if (!this.bgm || !this.enabled) return;
-      this.bgm.playbackRate = rate || 1;
-      if (isPlaying) {
-        if (this.bgm.paused) {
-          if (isFinite(this.bgm.duration) && this.bgm.duration > 1) {
-            this.bgm.currentTime = (tSec || 0) % this.bgm.duration;
-          }
-          const p = this.bgm.play();
-          if (p && p.catch) p.catch(() => {});
+      const r = rate || 1;
+      if (this.bgm) {
+        try { this.bgm.playbackRate = r; } catch (_) {}
+        if (this.musicOn && isPlaying) {
+          this.bgm.muted = false;
+          this._seekTrack(this.bgm, tSec, this.bgm.paused);
+          if (this.bgm.paused) this._safePlay(this.bgm);
+        } else if (!this.bgm.paused) {
+          this.bgm.pause();
         }
-        this.fadeBgmTo(this.targetVol, 220);
-      } else if (!this.bgm.paused) {
-        this.bgm.pause();
+      }
+      if (this.vo) {
+        try { this.vo.playbackRate = r; } catch (_) {}
+        if (this.voiceOn && isPlaying) {
+          this.vo.muted = false;
+          this._seekTrack(this.vo, tSec, this.vo.paused);
+          if (this.vo.paused) this._safePlay(this.vo);
+        } else if (!this.vo.paused) {
+          this.vo.pause();
+        }
       }
     }
 
     syncSeek(tSec) {
       this.resetCues();
-      if (this.bgm && this.enabled && isFinite(this.bgm.duration) && this.bgm.duration > 1) {
-        this.bgm.currentTime = (tSec || 0) % this.bgm.duration;
-      }
+      if (this.bgm && this.musicOn) this._seekTrack(this.bgm, tSec, true);
+      if (this.vo && this.voiceOn) this._seekTrack(this.vo, tSec, true);
     }
 
     resetCues() {
@@ -721,7 +737,7 @@
     }
 
     tone(freq, dur, type, vol, freqEnd) {
-      if (!this.enabled || !this.ctx) return;
+      if (!this.musicOn || !this.ctx) return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -729,7 +745,7 @@
       osc.frequency.setValueAtTime(freq, now);
       if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol || 0.18, now + 0.012);
+      g.gain.linearRampToValueAtTime(vol || 0.16, now + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(g);
       g.connect(this.master);
@@ -738,7 +754,7 @@
     }
 
     noiseBurst(dur, filterFreq, vol) {
-      if (!this.enabled || !this.ctx) return;
+      if (!this.musicOn || !this.ctx) return;
       const now = this.ctx.currentTime;
       const len = Math.floor(this.ctx.sampleRate * dur);
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -751,7 +767,7 @@
       flt.frequency.value = filterFreq || 1800;
       flt.Q.value = 1.4;
       const g = this.ctx.createGain();
-      g.gain.value = vol || 0.22;
+      g.gain.value = vol || 0.18;
       src.connect(flt);
       flt.connect(g);
       g.connect(this.master);
@@ -764,12 +780,70 @@
       });
     }
 
-    update(t, playing) {
-      if (!this.enabled || !this.ctx || !playing) return;
+    update(t, playing, dt, rate) {
+      const stepDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+      const speaking = VO_WINDOWS.some(([s, e]) => t >= (s - 0.25) && t <= (e + 0.35));
+
+      // Smooth Studio Auto-Ducking for #bgm
+      if (this.bgm) {
+        const wantMusic = this.musicOn && playing;
+        const targetBgm = wantMusic
+          ? (this.voiceOn && speaking ? this.musicDuckVol : this.musicBaseVol)
+          : 0;
+        const tauBgm = targetBgm < this.bgmVol ? 0.18 : 0.45;
+        this.bgmVol += (targetBgm - this.bgmVol) * (1 - Math.exp(-stepDt / tauBgm));
+        this.bgm.volume = clamp01(this.bgmVol);
+
+        if (wantMusic) {
+          this.bgm.muted = false;
+          if (rate && Math.abs(this.bgm.playbackRate - rate) > 0.01) {
+            try { this.bgm.playbackRate = rate; } catch (_) {}
+          }
+          if (this.bgm.paused) {
+            this._seekTrack(this.bgm, t, true);
+            this._safePlay(this.bgm);
+          } else {
+            this._seekTrack(this.bgm, t, false);
+          }
+        } else if (!this.bgm.paused && (!this.musicOn || !playing)) {
+          this.bgm.pause();
+        }
+      }
+
+      // Smooth Volume & Sync for #vo Narration
+      if (this.vo) {
+        const wantVoice = this.voiceOn && playing;
+        const targetVo = wantVoice ? this.voiceTargetVol : 0;
+        const tauVo = wantVoice ? 0.12 : 0.10;
+        this.voVol += (targetVo - this.voVol) * (1 - Math.exp(-stepDt / tauVo));
+        this.vo.volume = clamp01(this.voVol);
+
+        if (wantVoice) {
+          this.vo.muted = false;
+          if (rate && Math.abs(this.vo.playbackRate - rate) > 0.01) {
+            try { this.vo.playbackRate = rate; } catch (_) {}
+          }
+          if (this.vo.paused) {
+            this._seekTrack(this.vo, t, true);
+            this._safePlay(this.vo);
+          } else {
+            this._seekTrack(this.vo, t, false);
+          }
+        } else if (!this.vo.paused && (!this.voiceOn || !playing)) {
+          this.vo.pause();
+        }
+      }
+
+      // Subtle procedural foley (ducked heavily whenever voice narration is active)
+      if (this.master && this.ctx) {
+        const targetMaster = (!this.musicOn || !playing) ? 0.0001 : (this.voiceOn ? 0.06 : 0.18);
+        this.master.gain.setTargetAtTime(targetMaster, this.ctx.currentTime, 0.12);
+      }
+
+      if (!this.musicOn || !this.ctx || !playing) return;
       if (t < this.lastTime - 0.5) this.firedCues.clear();
       this.lastTime = t;
 
-      // Subtle filter swell with act mood
       if (this.padFilter) {
         const targetHz = t < 11 ? (t > 5.5 ? 520 : 280) : t < 23 ? 380 : t < 36 ? 460 : t < 47 ? 350 : 620;
         this.padFilter.frequency.setTargetAtTime(targetHz, this.ctx.currentTime, 0.25);
@@ -782,41 +856,36 @@
         }
       };
 
-      // Act I: GhostAction lightning zap
       fire('a1-zap', 5.5, () => {
-        this.tone(110, 0.45, 'sawtooth', 0.24, 38);
-        this.noiseBurst(0.28, 2400, 0.28);
+        this.tone(110, 0.45, 'sawtooth', 0.22, 38);
+        this.noiseBurst(0.26, 2400, 0.24);
       });
-      // Act II: Shield deploy & 422 deflections + digest chimes
-      fire('a2-shield', 11.1, () => this.chord([220, 329.6, 440, 659.2], 0.9, 0.22));
+      fire('a2-shield', 11.1, () => this.chord([220, 329.6, 440, 659.2], 0.9, 0.20));
       ACT2_PROJECTILES.forEach((p, idx) => {
         fire('a2-p-' + idx, p.hit, () => {
           if (p.raw) {
-            this.tone(420, 0.16, 'sawtooth', 0.18, 120);
-            this.noiseBurst(0.14, 3200, 0.20);
+            this.tone(420, 0.16, 'sawtooth', 0.16, 120);
+            this.noiseBurst(0.14, 3200, 0.18);
           } else {
-            this.tone(880, 0.35, 'sine', 0.14, 1320);
+            this.tone(880, 0.35, 'sine', 0.12, 1320);
           }
         });
       });
-      // Act III: Static key shatter + OIDC crystal reforge + PR merge ready
       fire('a3-shatter', 26.8, () => {
-        this.tone(150, 0.4, 'sawtooth', 0.26, 42);
-        this.noiseBurst(0.32, 3800, 0.26);
+        this.tone(150, 0.4, 'sawtooth', 0.22, 42);
+        this.noiseBurst(0.30, 3800, 0.22);
       });
-      fire('a3-crystal', 28.7, () => this.chord([523.25, 659.25, 783.99, 1046.5, 1318.5], 1.1, 0.24));
-      fire('a3-pr', 32.6, () => this.chord([440, 554.37, 659.25, 880], 0.8, 0.20));
-      // Act IV: Hash chain block locks + offboarding sonar pulse
+      fire('a3-crystal', 28.7, () => this.chord([523.25, 659.25, 783.99, 1046.5, 1318.5], 1.1, 0.22));
+      fire('a3-pr', 32.6, () => this.chord([440, 554.37, 659.25, 880], 0.8, 0.18));
       ACT4_BLOCKS.forEach((b, idx) => {
-        fire('a4-blk-' + idx, b.tIn, () => this.tone(330 + idx * 75, 0.18, 'triangle', 0.14, 440 + idx * 80));
+        fire('a4-blk-' + idx, b.tIn, () => this.tone(330 + idx * 75, 0.18, 'triangle', 0.12, 440 + idx * 80));
       });
       fire('a4-pulse', 40.6, () => {
-        this.tone(240, 0.7, 'sine', 0.25, 68);
-        this.chord([659.25, 987.77, 1318.5], 0.85, 0.18);
+        this.tone(240, 0.7, 'sine', 0.22, 68);
+        this.chord([659.25, 987.77, 1318.5], 0.85, 0.16);
       });
-      // Act V: Revenue crescendo
-      fire('a5-rise', 47.2, () => this.chord([220, 277.18, 329.63, 440], 1.2, 0.20));
-      fire('a5-arr', 53.8, () => this.chord([440, 554.37, 659.25, 880, 1108.73], 1.6, 0.26));
+      fire('a5-rise', 47.2, () => this.chord([220, 277.18, 329.63, 440], 1.2, 0.18));
+      fire('a5-arr', 53.8, () => this.chord([440, 554.37, 659.25, 880, 1108.73], 1.6, 0.22));
     }
   }
 
@@ -903,17 +972,13 @@
     ctx.textBaseline = 'middle';
     ctx.fillText('NHI-AS-CODE', padX + 16, topY + 6);
 
-    ctx.fillStyle = '#64748b';
-    ctx.font = `500 ${Math.round(clamp(W * 0.0088, 10, 12))}px ${FONT_MONO}`;
-    ctx.fillText('·  ZERO-SECRET GOVERNANCE  ·  nhiascode.dev', padX + 114, topY + 6);
-
     // Act indicator top-right with kinetic slide
     ctx.textAlign = 'right';
     const actX = W - padX + (1 - enter) * 18;
-    ctx.globalAlpha = enter;
+    ctx.globalAlpha = enter * 0.9;
     ctx.font = `700 ${Math.round(clamp(W * 0.009, 10, 12.5))}px ${FONT_MONO}`;
     ctx.fillStyle = '#38bdf8';
-    ctx.fillText(`ACT ${act.code} / 05  ·  ${act.title}`, actX, topY + 6);
+    ctx.fillText(`ACT ${act.code}  ·  ${act.title}`, actX, topY + 6);
     ctx.restore();
   }
 
@@ -1137,15 +1202,9 @@
       ctx.lineWidth = (s.isRogue && infected > 0.2 ? 2.0 : 1.1) * scale;
       ctx.stroke();
 
-      // Tiny gold/cyan microchip square + token glyph
+      // Clean minimalist glowing token chip (no micro-text clutter)
       ctx.fillStyle = infected > 0.4 ? '#ef4444' : '#38bdf8';
-      ctx.fillRect(-cw * 0.36, -ch * 0.22, cw * 0.20, ch * 0.44);
-
-      ctx.font = `700 ${Math.max(7, Math.round(7.5 * scale))}px ${FONT_MONO}`;
-      ctx.fillStyle = infected > 0.4 ? '#fecaca' : '#cbd5e1';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(s.kind, -cw * 0.08, 0.5);
+      ctx.fillRect(-cw * 0.28, -ch * 0.16, cw * 0.56, ch * 0.32);
       ctx.restore();
     };
 
@@ -1188,31 +1247,14 @@
     const humanScale = clamp(minDim / 680, 0.82, 1.18);
     drawHumanSilhouette(ctx, cx, cy + 2, humanScale, '#7dd3fc', 'rgba(56,189,248,0.75)', 'rgba(16,185,129,0.22)', 1);
 
-    // "1 HUMAN" crisp pill below pedestal
-    ctx.save();
-    const hpW = 92, hpH = 22;
-    roundRectPath(ctx, cx - hpW * 0.5, cy + 68, hpW, hpH, 11);
-    ctx.fillStyle = 'rgba(6, 15, 28, 0.88)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.font = `700 10.5px ${FONT_MONO}`;
-    ctx.fillStyle = '#e0f2fe';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('1 HUMAN', cx, cy + 79);
-    ctx.restore();
-
-    // Draw Cloud Provider Beacons
+    // Draw Cloud Provider Beacons (single crisp label inside each hex)
     providers.forEach((p, idx) => {
       const infected = smoothstep(5.7 + idx * 0.28, 6.2 + idx * 0.28, lt);
-      const r = clamp(minDim * 0.044, 24, 34);
-      drawGlow(ctx, infected > 0.35 ? GLOW.crimson : GLOW[p.glow], p.x, p.y, r * 2.1, 0.45 + infected * 0.35);
+      const r = clamp(minDim * 0.042, 22, 32);
+      drawGlow(ctx, infected > 0.35 ? GLOW.crimson : GLOW[p.glow], p.x, p.y, r * 2.0, 0.42 + infected * 0.32);
 
       ctx.save();
       ctx.translate(p.x, p.y);
-      // Hexagonal cloud node
       ctx.beginPath();
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * Math.PI * 2 - Math.PI / 6;
@@ -1230,11 +1272,7 @@
       ctx.fillStyle = infected > 0.4 ? '#fecaca' : '#f8fafc';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(p.id === 'CLOUDFLARE' ? 'CF' : p.id, 0, -3);
-
-      ctx.font = `600 9px ${FONT_MONO}`;
-      ctx.fillStyle = infected > 0.4 ? '#f87171' : p.hex;
-      ctx.fillText(infected > 0.4 ? 'EXPOSED' : p.label.split(' ')[0].toUpperCase(), 0, 11);
+      ctx.fillText(p.label, 0, 0.5);
       ctx.restore();
     });
 
@@ -1313,26 +1351,8 @@
 
     ctx.font = `700 ${Math.round(clamp(W * 0.010, 10.5, 13.5))}px ${FONT_MONO}`;
     ctx.fillStyle = attack > 0.35 ? '#fca5a5' : '#94a3b8';
-    ctx.fillText(attack > 0.35 ? 'STATIC KEYS · FULL BLAST RADIUS' : 'NON-HUMAN IDENTITIES PER HUMAN', titleX + 2, titleY + clamp(W * 0.045, 40, 62));
+    ctx.fillText(attack > 0.35 ? 'BREACH CASCADE' : 'MACHINE KEYS PER HUMAN', titleX + 2, titleY + clamp(W * 0.045, 40, 62));
     ctx.restore();
-
-    // Right-side kinetic warning when GhostAction hits (clean above GitHub beacon)
-    if (lt > 6.1) {
-      const wPop = easeOutExpo(invLerp(6.1, 6.7, lt));
-      ctx.save();
-      ctx.globalAlpha = wPop * alpha;
-      const rx = W - Math.max(32, W * 0.042);
-      const ry = Math.max(60, H * 0.096);
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'top';
-      ctx.font = `800 ${Math.round(clamp(W * 0.0155, 14, 20))}px ${FONT_SANS}`;
-      ctx.fillStyle = '#f87171';
-      ctx.fillText('1 COMPROMISED PAT', rx, ry);
-      ctx.font = `600 ${Math.round(clamp(W * 0.0095, 10, 12.5))}px ${FONT_MONO}`;
-      ctx.fillStyle = '#fecaca';
-      ctx.fillText('EXFILTRATES EVERY STATIC CI SECRET', rx, ry + 24);
-      ctx.restore();
-    }
 
     ctx.restore();
   }
@@ -1349,28 +1369,6 @@
 
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    // Boundary Labels (Left: Customer Trust Boundary | Right: NHI-as-Code Cloud)
-    const labelY = H * 0.14;
-    ctx.save();
-    ctx.font = `700 ${Math.round(clamp(W * 0.0105, 11, 14))}px ${FONT_MONO}`;
-    ctx.textBaseline = 'middle';
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('CUSTOMER TRUST BOUNDARY', W * 0.055, labelY);
-    ctx.font = `600 ${Math.round(clamp(W * 0.0088, 9.5, 11.5))}px ${FONT_MONO}`;
-    ctx.fillStyle = '#64748b';
-    ctx.fillText('LOCAL CLI · CI RUNNER · 0 EXTERNAL DEPS', W * 0.055, labelY + 18);
-
-    ctx.textAlign = 'right';
-    ctx.font = `700 ${Math.round(clamp(W * 0.0105, 11, 14))}px ${FONT_MONO}`;
-    ctx.fillStyle = '#34d399';
-    ctx.fillText('NHI-AS-CODE CONTROL PLANE', W * 0.945, labelY);
-    ctx.font = `600 ${Math.round(clamp(W * 0.0088, 9.5, 11.5))}px ${FONT_MONO}`;
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillText('CLOUDFLARE WORKER + D1 · METADATA ONLY', W * 0.945, labelY + 18);
-    ctx.restore();
 
     // Subtle right-side sanctuary glow
     const rightGlow = ctx.createLinearGradient(shieldX, 0, W, 0);
@@ -1463,11 +1461,11 @@
     ctx.stroke();
     ctx.restore();
 
-    // Shield Top Badge
+    // Shield Top Badge (1 crisp short label)
     ctx.save();
-    const sbW = 246, sbH = 28;
+    const sbW = 196, sbH = 26;
     const sbY = topSafe - 36;
-    roundRectPath(ctx, shieldX - sbW * 0.5, sbY, sbW, sbH, 14);
+    roundRectPath(ctx, shieldX - sbW * 0.5, sbY, sbW, sbH, 13);
     ctx.fillStyle = 'rgba(6, 36, 28, 0.92)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(16, 185, 129, 0.78)';
@@ -1477,7 +1475,7 @@
     ctx.fillStyle = '#6ee7b7';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('HTTP 422 ZERO-SECRET SHIELD', shieldX, sbY + sbH * 0.5 + 0.5);
+    ctx.fillText('HTTP 422 SHIELD', shieldX, sbY + sbH * 0.5 + 0.5);
     ctx.restore();
 
     // Right-side Cloud Core Vault receiving safe metadata digests
@@ -1517,10 +1515,7 @@
     ctx.fillStyle = '#e0f2fe';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('DIGEST VAULT', 0, -9);
-    ctx.font = `600 9.5px ${FONT_MONO}`;
-    ctx.fillStyle = '#34d399';
-    ctx.fillText('0 RAW SECRETS', 0, 9);
+    ctx.fillText('DIGEST VAULT', 0, 0.5);
     ctx.restore();
 
     // Render Raw Secret Projectiles (shatter at shield) & Safe Digests (glide through)
@@ -1610,10 +1605,10 @@
           // Kinetic HTTP 422 badge
           const pop = easeOutBack(invLerp(0, 0.22, dt));
           ctx.save();
-          ctx.translate(impactX - 102, py - 24 - dt * 16);
+          ctx.translate(impactX - 88, py - 24 - dt * 16);
           ctx.scale(pop, pop);
           ctx.globalAlpha = fade * alpha;
-          const bw = 176, bh = 25;
+          const bw = 128, bh = 24;
           roundRectPath(ctx, -bw * 0.5, -bh * 0.5, bw, bh, 6);
           ctx.fillStyle = 'rgba(127, 29, 29, 0.94)';
           ctx.fill();
@@ -1624,7 +1619,7 @@
           ctx.fillStyle = '#fef2f2';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('✕ HTTP 422 REJECTED', 0, 0.5);
+          ctx.fillText('422 BLOCKED', 0, 0.5);
           ctx.restore();
         }
       } else {
@@ -1671,18 +1666,6 @@
       }
     });
 
-    // Bottom-Left Live Telemetry Readout (above safe margin)
-    const statY = H * 0.77;
-    ctx.save();
-    ctx.font = `800 ${Math.round(clamp(W * 0.014, 13, 18))}px ${FONT_MONO}`;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#f87171';
-    ctx.fillText(`RAW SECRETS BLOCKED: ${rejectedCount}`, W * 0.055, statY);
-    ctx.fillStyle = '#34d399';
-    ctx.fillText(`HMAC DIGESTS VERIFIED: ${passedCount}`, W * 0.055, statY + 24);
-    ctx.restore();
-
     ctx.restore();
   }
 
@@ -1711,18 +1694,6 @@
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(Math.sin(lt * 80) * shake, Math.cos(lt * 67) * shake);
-
-    // Kinetic Editorial Title Top-Left
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.font = `800 ${Math.round(clamp(W * 0.022, 20, 30))}px ${FONT_SANS}`;
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillText('STATIC KEY  →  EPHEMERAL OIDC', W * 0.048, H * 0.125);
-    ctx.font = `600 ${Math.round(clamp(W * 0.0095, 10, 12.5))}px ${FONT_MONO}`;
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillText('ZERO-WILDCARD TERRAFORM  ·  40-CHAR SHA-PINNED PR', W * 0.048, H * 0.125 + clamp(W * 0.026, 26, 36));
-    ctx.restore();
 
     // Central Gyroscopic Cyan Transformation Ring
     const ringScale = easeOutBack(invLerp(0.0, 1.0, lt));
@@ -1761,7 +1732,7 @@
     }
 
     // Ring tick marks
-    ctx.strokeStyle = 'rgba(125,211,252,0.35)';
+    ctx.strokeStyle = 'rgba(125,211,252,0.30)';
     ctx.lineWidth = 1.2;
     for (let k = 0; k < 24; k++) {
       const a = (k / 24) * Math.PI * 2 + t * 0.25;
@@ -1770,13 +1741,6 @@
       ctx.lineTo(Math.cos(a) * (ringR * (k % 3 === 0 ? 1.15 : 1.10)), Math.sin(a) * (ringR * (k % 3 === 0 ? 1.15 : 1.10)));
       ctx.stroke();
     }
-
-    // Label below gyro ring
-    ctx.font = `700 10.5px ${FONT_MONO}`;
-    ctx.fillStyle = '#7dd3fc';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText('AUTO-OIDC ALCHEMY ENGINE', 0, ringR * 1.2 + 12);
     ctx.restore();
 
     // PHASE 1: Throbbing Crimson Long-Lived Static Key entering ring (0 .. 3.8s)
@@ -1963,26 +1927,19 @@
       ctx.stroke();
       ctx.restore();
 
-      // Minimal crisp verification pills inside PR
-      const pills = [
-        { txt: 'SHA-PINNED · 40-CHAR COMMIT', ok: merged > 0.1 },
-        { txt: 'AUTO-OIDC · StringEquals aud+sub', ok: merged > 0.3 },
-        { txt: 'ZERO STATIC KEYS · TTL 15m', ok: merged > 0.5 }
-      ];
-      pills.forEach((pl, idx) => {
-        const py = prH * 0.14 + idx * 30;
-        roundRectPath(ctx, -prW * 0.42, py - 11, prW * 0.84, 22, 6);
-        ctx.fillStyle = pl.ok ? 'rgba(16, 185, 129, 0.18)' : 'rgba(15, 23, 42, 0.8)';
-        ctx.fill();
-        ctx.strokeStyle = pl.ok ? 'rgba(52, 211, 153, 0.7)' : 'rgba(148, 163, 184, 0.22)';
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-        ctx.font = `700 10px ${FONT_MONO}`;
-        ctx.fillStyle = pl.ok ? '#a7f3d0' : '#94a3b8';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText((pl.ok ? '✓  ' : '○  ') + pl.txt, 0, py + 0.5);
-      });
+      // Single crisp status pill inside PR (calm Apple keynote minimalism)
+      const statusY = prH * 0.28;
+      roundRectPath(ctx, -prW * 0.38, statusY - 14, prW * 0.76, 28, 14);
+      ctx.fillStyle = merged > 0.5 ? 'rgba(16, 185, 129, 0.22)' : 'rgba(15, 23, 42, 0.82)';
+      ctx.fill();
+      ctx.strokeStyle = merged > 0.5 ? '#34d399' : 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.font = `800 11px ${FONT_MONO}`;
+      ctx.fillStyle = merged > 0.5 ? '#a7f3d0' : '#7dd3fc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(merged > 0.5 ? '✓ 15m OIDC · MERGE READY' : 'AWAITING OIDC CRYSTAL', 0, statusY + 0.5);
 
       // Lock-in shockwave ring when crystal snaps into PR
       if (lt >= 9.5 && lt < 10.6) {
@@ -2103,28 +2060,24 @@
     const blkW = clamp(W * 0.125, 114, 154);
     const blkH = clamp(H * 0.115, 68, 86);
 
-    // Compliance halo badges above chain
-    const compPop = easeOutExpo(invLerp(1.6, 2.6, lt));
+    // Single crisp compliance header above chain
+    const compPop = easeOutExpo(invLerp(1.2, 2.2, lt));
     if (compPop > 0.01) {
-      const badges = ['SOC 2 TYPE II · CC6.1–6.3', 'ISO 27001 · A.5.15–18', 'PUBLIC TRUST PORTAL · Ed25519'];
       ctx.save();
       ctx.globalAlpha = compPop * alpha;
       const pillY = H * 0.135;
-      badges.forEach((b, idx) => {
-        const bx = cx + (idx - 1) * clamp(W * 0.26, 235, 315);
-        const bw = clamp(W * 0.23, 205, 276), bh = 25;
-        roundRectPath(ctx, bx - bw * 0.5, pillY - bh * 0.5, bw, bh, 12.5);
-        ctx.fillStyle = 'rgba(6, 26, 32, 0.88)';
-        ctx.fill();
-        ctx.strokeStyle = idx === 2 ? 'rgba(56,189,248,0.68)' : 'rgba(16,185,129,0.68)';
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
-        ctx.font = `700 ${Math.round(clamp(W * 0.0085, 9.5, 11))}px ${FONT_MONO}`;
-        ctx.fillStyle = idx === 2 ? '#7dd3fc' : '#6ee7b7';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('✓ ' + b, bx, pillY + 0.5);
-      });
+      const bw = 240, bh = 26;
+      roundRectPath(ctx, cx - bw * 0.5, pillY - bh * 0.5, bw, bh, 13);
+      ctx.fillStyle = 'rgba(6, 26, 32, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(16,185,129,0.68)';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.font = `700 10.5px ${FONT_MONO}`;
+      ctx.fillStyle = '#6ee7b7';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✓ SHA-256 · Ed25519 PROOF', cx, pillY + 0.5);
       ctx.restore();
     }
 
@@ -2183,24 +2136,16 @@
       ctx.lineWidth = 1.7;
       ctx.stroke();
 
-      // Block text
+      // Clean minimal block face (2 elements max)
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `800 11px ${FONT_MONO}`;
+      ctx.font = `800 11.5px ${FONT_MONO}`;
       ctx.fillStyle = '#f8fafc';
-      ctx.fillText(b.tag, 0, -16);
+      ctx.fillText(b.tag, 0, -9);
 
       ctx.font = `600 9.5px ${FONT_MONO}`;
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText(`SHA ${b.hash}`, 0, 2);
-
-      // Ed25519 Seal Pill
-      roundRectPath(ctx, -38, 13, 76, 17, 8.5);
-      ctx.fillStyle = 'rgba(16,185,129,0.22)';
-      ctx.fill();
-      ctx.font = `700 8.5px ${FONT_MONO}`;
       ctx.fillStyle = '#6ee7b7';
-      ctx.fillText(`✦ ${b.seal}`, 0, 22);
+      ctx.fillText(`✦ ${b.seal}`, 0, 11);
       ctx.restore();
     });
 
@@ -2318,24 +2263,25 @@
       ctx.restore();
     }
 
-    // Instant Offboarding Center Status Badge (clear below all 10 identity nodes)
+    // Instant Offboarding Center Status Badge (clear below all 6 identity nodes)
+    const totalNodes = ACT4_OFFBOARD_NODES.length;
     ctx.save();
-    const stW = 308, stH = 26;
+    const stW = 286, stH = 26;
     const stY = H * 0.795;
     roundRectPath(ctx, cx - stW * 0.5, stY - stH * 0.5, stW, stH, 13);
-    ctx.fillStyle = revokedCount === 10 ? 'rgba(6, 44, 34, 0.94)' : 'rgba(12, 20, 36, 0.90)';
+    ctx.fillStyle = revokedCount === totalNodes ? 'rgba(6, 44, 34, 0.94)' : 'rgba(12, 20, 36, 0.90)';
     ctx.fill();
-    ctx.strokeStyle = revokedCount === 10 ? '#10b981' : 'rgba(56, 189, 248, 0.45)';
+    ctx.strokeStyle = revokedCount === totalNodes ? '#10b981' : 'rgba(56, 189, 248, 0.45)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
     ctx.font = `800 10.5px ${FONT_MONO}`;
-    ctx.fillStyle = revokedCount === 10 ? '#6ee7b7' : '#cbd5e1';
+    ctx.fillStyle = revokedCount === totalNodes ? '#6ee7b7' : '#cbd5e1';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(
-      revokedCount === 10
-        ? '⚡ INSTANT OFFBOARDING · 10/10 REVOKED'
-        : `OFFBOARDING PLAYBOOK · ${revokedCount}/10 REVOKED`,
+      revokedCount === totalNodes
+        ? `⚡ INSTANT OFFBOARDING · ${totalNodes}/${totalNodes} REVOKED`
+        : `OFFBOARDING PULSE · ${revokedCount}/${totalNodes} REVOKED`,
       cx, stY + 0.5
     );
     ctx.restore();
@@ -2380,82 +2326,45 @@
     }
     ctx.restore();
 
-    // Left Hero Macro Tailwind Typography: 45:1 -> 100:1
-    const waveRatio = Math.round(lerp(45, 100, easeOutExpo(invLerp(0.3, 4.2, lt))));
-    const leftX = W * 0.055;
-    const topY = H * 0.135;
-
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.font = `800 ${Math.round(clamp(W * 0.036, 30, 52))}px ${FONT_SANS}`;
-    const mGrad = ctx.createLinearGradient(leftX, topY, leftX + 260, topY + 45);
-    mGrad.addColorStop(0, '#38bdf8');
-    mGrad.addColorStop(1, '#10b981');
-    ctx.fillStyle = mGrad;
-    ctx.fillText(`45:1 → ${waveRatio}:1`, leftX, topY);
-
-    ctx.font = `700 ${Math.round(clamp(W * 0.010, 10.5, 13))}px ${FONT_MONO}`;
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('AI AGENTS & CI/CD MACHINE-IDENTITY WAVE', leftX + 2, topY + clamp(W * 0.040, 36, 56));
-    ctx.restore();
-
-    // Polar.sh Pricing Tier Beacons (Compact Glowing Holographic Beacons, Top-Left / Mid-Left)
-    const tiers = [
-      { name: 'TEAM',   price: '$249',   sub: '15 REPOS · 250 NHIs',  accent: '#38bdf8', glow: 'cyan',    tIn: 1.0 },
-      { name: 'GROWTH', price: '$599',   sub: '75 REPOS · VANTA/DRATA', accent: '#10b981', glow: 'emerald', tIn: 1.7 },
-      { name: 'SCALE',  price: '$1,299', sub: '∞ REPOS · 10K NHIs',   accent: '#a78bfa', glow: 'violet',  tIn: 2.4 }
-    ];
-
-    const tierW = clamp(W * 0.155, 146, 194);
-    const tierH = 66;
-    const tierGap = 14;
-    const tierStartY = H * 0.275;
-
-    tiers.forEach((tr, idx) => {
-      const pop = easeOutBack(invLerp(tr.tIn, tr.tIn + 0.65, lt));
-      if (pop <= 0.01) return;
-      const tx = leftX + idx * (tierW + tierGap);
-      const ty = tierStartY;
-
-      drawGlow(ctx, GLOW[tr.glow], tx + tierW * 0.5, ty + tierH * 0.5, tierW * 0.45, 0.24 * pop);
-
+    // Sleek Minimal Tier Strip (Upper Left — clean negative space above sweeping ARR curve)
+    const tiersPop = easeOutExpo(invLerp(0.8, 1.8, lt));
+    if (tiersPop > 0.01) {
+      const leftX = W * 0.06;
+      const topY = H * 0.145;
       ctx.save();
-      ctx.translate(tx + tierW * 0.5, ty + tierH * 0.5);
-      ctx.scale(pop, pop);
-
-      roundRectPath(ctx, -tierW * 0.5, -tierH * 0.5, tierW, tierH, 11);
-      ctx.fillStyle = 'rgba(7, 15, 28, 0.90)';
-      ctx.fill();
-      ctx.strokeStyle = tr.accent;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Top accent light bar
-      ctx.fillStyle = tr.accent;
-      roundRectPath(ctx, -tierW * 0.32, -tierH * 0.5, tierW * 0.64, 3, 2);
-      ctx.fill();
-
+      ctx.globalAlpha = tiersPop * alpha;
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.font = `700 9.5px ${FONT_MONO}`;
-      ctx.fillStyle = tr.accent;
-      ctx.fillText(`POLAR · ${tr.name}`, -tierW * 0.42, -16);
+      ctx.textBaseline = 'top';
+      ctx.font = `700 ${Math.round(clamp(W * 0.010, 10.5, 13))}px ${FONT_MONO}`;
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('POLAR TIERS  ·  45:1 → 100:1 AI AGENT WAVE', leftX, topY);
 
-      ctx.font = `800 ${Math.round(clamp(W * 0.018, 17, 23))}px ${FONT_SANS}`;
-      ctx.fillStyle = '#ffffff';
-      const priceW = ctx.measureText(tr.price).width;
-      ctx.fillText(tr.price, -tierW * 0.42, 4);
-
-      ctx.font = `600 9.5px ${FONT_MONO}`;
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillText('/mo', -tierW * 0.42 + priceW + 5, 6);
-
-      ctx.font = `600 8.5px ${FONT_MONO}`;
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillText(tr.sub, -tierW * 0.42, 22);
+      const tiers = [
+        { name: 'TEAM',   price: '$249',   accent: '#38bdf8' },
+        { name: 'GROWTH', price: '$599',   accent: '#10b981' },
+        { name: 'SCALE',  price: '$1,299', accent: '#a78bfa' }
+      ];
+      tiers.forEach((tr, idx) => {
+        const bx = leftX + idx * 144;
+        const by = topY + 26;
+        roundRectPath(ctx, bx, by, 132, 34, 9);
+        ctx.fillStyle = 'rgba(7, 15, 28, 0.86)';
+        ctx.fill();
+        ctx.strokeStyle = tr.accent;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.font = `700 10px ${FONT_MONO}`;
+        ctx.fillStyle = tr.accent;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tr.name, bx + 11, by + 17.5);
+        ctx.font = `800 13px ${FONT_SANS}`;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'right';
+        ctx.fillText(tr.price, bx + 121, by + 17.5);
+        ctx.textAlign = 'left';
+      });
       ctx.restore();
-    });
+    }
 
     // Soaring Volumetric Emerald/Cyan ARR Curve (15 -> 75 -> 250 Orgs -> $1.9M+ ARR)
     const chartL = W * 0.08;
@@ -2605,7 +2514,7 @@
 
       ctx.font = `700 ${Math.round(clamp(W * 0.010, 10.5, 13))}px ${FONT_MONO}`;
       ctx.fillStyle = '#a7f3d0';
-      ctx.fillText('250 ORGS · ZERO DEPS · ZERO SECRETS · nhiascode.dev', 0, clamp(W * 0.049, 40, 68));
+      ctx.fillText('250 ORGS  ·  nhiascode.dev', 0, clamp(W * 0.049, 40, 68));
       ctx.restore();
     }
 
@@ -2640,7 +2549,7 @@
   let playing = true;
   let speedIdx = 0;
   const SPEEDS = [1, 1.25, 1.5];
-  let captionMode = 'both';
+  let captionMode = 'simple'; // 'simple' | 'tech' | 'off'
   let lastFrameMs = performance.now();
   let lastActId = -1;
 
@@ -2648,7 +2557,8 @@
   const btnPlay = document.getElementById('btn-play');
   const btnRestart = document.getElementById('btn-restart');
   const btnSpeed = document.getElementById('btn-speed');
-  const btnSound = document.getElementById('btn-sound');
+  const btnVoice = document.getElementById('btn-voice');
+  const btnMusic = document.getElementById('btn-music');
   const btnFs = document.getElementById('btn-fs');
   const timelineWrap = document.getElementById('timeline-wrap');
   const timelineTrack = document.getElementById('timeline-track');
@@ -2656,10 +2566,9 @@
   const timelineHead = document.getElementById('timeline-head');
   const timecodeEl = document.getElementById('timecode');
   const subDock = document.getElementById('subtitle-dock');
-  const pillLayman = document.getElementById('pill-layman');
-  const pillTech = document.getElementById('pill-tech');
-  const subLaymanText = document.getElementById('sub-layman-text');
-  const subTechText = document.getElementById('sub-tech-text');
+  const pillCaption = document.getElementById('pill-caption');
+  const subTagEl = document.getElementById('sub-tag');
+  const subTextEl = document.getElementById('sub-text');
   const modeBtns = Array.from(document.querySelectorAll('.seg-btn'));
 
   // Create 5 chapter dots on timeline
@@ -2692,19 +2601,25 @@
     return ACTS[0];
   }
 
-  function updateSubtitles(act) {
-    if (act.id === lastActId) return;
+  function updateSubtitles(act, force) {
+    if (!force && act.id === lastActId) return;
     lastActId = act.id;
-    subLaymanText.textContent = act.layman;
-    subTechText.textContent = act.tech;
+    if (captionMode === 'off') {
+      subDock.classList.add('hidden');
+      return;
+    }
+    subDock.classList.remove('hidden');
+    const isTech = captionMode === 'tech';
+    pillCaption.classList.toggle('tech', isTech);
+    pillCaption.classList.toggle('simple', !isTech);
+    subTagEl.textContent = isTech ? 'Tech' : 'Simple';
+    subTextEl.textContent = isTech ? act.tech : act.simple;
   }
 
   function setCaptionMode(mode) {
     captionMode = mode;
-    subDock.classList.toggle('mode-both', mode === 'both');
-    pillLayman.classList.toggle('hidden', mode === 'tech');
-    pillTech.classList.toggle('hidden', mode === 'layman');
     modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    updateSubtitles(getActForTime(currentTime), true);
   }
 
   function seekTo(sec) {
@@ -2721,7 +2636,7 @@
     timelineHead.style.left = pct + '%';
     timecodeEl.textContent = `${formatTime(currentTime)} / ${formatTime(DURATION)}`;
     const act = getActForTime(currentTime);
-    updateSubtitles(act);
+    updateSubtitles(act, false);
     chapterDots.forEach((dot, idx) => {
       dot.classList.toggle('current', idx === act.id);
       dot.classList.toggle('passed', idx < act.id);
@@ -2744,15 +2659,21 @@
   });
   btnSpeed.addEventListener('click', () => {
     speedIdx = (speedIdx + 1) % SPEEDS.length;
-    btnSpeed.textContent = SPEEDS[speedIdx] + 'x';
+    btnSpeed.textContent = SPEEDS[speedIdx] + '×';
     audio.syncPlayback(playing, currentTime, SPEEDS[speedIdx]);
   });
   modeBtns.forEach(b => b.addEventListener('click', () => setCaptionMode(b.dataset.mode)));
-  btnSound.addEventListener('click', () => {
-    const next = !audio.enabled;
-    audio.setEnabled(next, playing, currentTime, SPEEDS[speedIdx]);
-    btnSound.textContent = next ? '♫ Dreamwave: On' : '♫ Dreamwave: Off';
-    btnSound.classList.toggle('active', next);
+  btnVoice.addEventListener('click', () => {
+    const next = !audio.voiceOn;
+    audio.setVoiceEnabled(next, playing, currentTime, SPEEDS[speedIdx]);
+    btnVoice.classList.toggle('voice-active', next);
+    btnVoice.setAttribute('aria-pressed', String(next));
+  });
+  btnMusic.addEventListener('click', () => {
+    const next = !audio.musicOn;
+    audio.setMusicEnabled(next, playing, currentTime, SPEEDS[speedIdx]);
+    btnMusic.classList.toggle('active', next);
+    btnMusic.setAttribute('aria-pressed', String(next));
   });
   btnFs.addEventListener('click', () => {
     if (!document.fullscreenElement) {
@@ -2777,14 +2698,20 @@
   timelineWrap.addEventListener('pointermove', (e) => {
     if (scrubbing) scrubFromEvent(e);
   });
-  window.addEventListener('pointerup', () => { scrubbing = false; });
+  window.addEventListener('pointerup', () => {
+    if (scrubbing) {
+      scrubbing = false;
+      audio.syncPlayback(playing, currentTime, SPEEDS[speedIdx]);
+    }
+  });
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if (e.key === 'r' || e.key === 'R') { seekTo(0); }
-    else if (e.key === 'm' || e.key === 'M') { btnSound.click(); }
+    else if (e.key === 'v' || e.key === 'V') { btnVoice.click(); }
+    else if (e.key === 'm' || e.key === 'M') { btnMusic.click(); }
     else if (e.key === 'f' || e.key === 'F') { btnFs.click(); }
     else if (e.key === 'ArrowRight') {
       const a = getActForTime(currentTime);
@@ -2853,11 +2780,11 @@
       currentTime += dt * SPEEDS[speedIdx];
       if (currentTime >= DURATION) {
         currentTime %= DURATION;
-        audio.resetCues();
+        audio.syncSeek(currentTime);
       }
     }
 
-    audio.update(currentTime, playing);
+    audio.update(currentTime, playing && !scrubbing, dt, SPEEDS[speedIdx]);
     renderFrame(currentTime);
     updateUI();
     requestAnimationFrame(tick);
@@ -2869,7 +2796,7 @@
     pause: () => { if (playing) togglePlay(); },
     play: () => { if (!playing) togglePlay(); },
     setMode: (m) => { setCaptionMode(m); },
-    getState: () => ({ t: currentTime, playing, mode: captionMode, act: getActForTime(currentTime).id })
+    getState: () => ({ t: currentTime, playing, mode: captionMode, voiceOn: audio.voiceOn, musicOn: audio.musicOn, act: getActForTime(currentTime).id })
   };
 
   // Support optional #t=<seconds> deep-link on initial load
@@ -2879,7 +2806,7 @@
   }
 
   // Render rich iconic frame immediately at t=0 before first animation callback
-  setCaptionMode('both');
+  setCaptionMode('simple');
   renderFrame(currentTime);
   updateUI();
   requestAnimationFrame(tick);

@@ -821,3 +821,83 @@ tr:last-child td { border-bottom: 0; }
   background: #270c12;
   color: #fecaca;
 }
+
+/* Founder Hover / Focus Smart Tooltips */
+.tip-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 0.36rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  flex-shrink: 0;
+  opacity: 0.82;
+  transition: opacity 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+[data-tip]:hover .tip-badge,
+[data-tip]:focus-visible .tip-badge {
+  opacity: 1;
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--cyan);
+}
+th[data-tip] {
+  cursor: help;
+  text-decoration: underline dotted rgba(148, 163, 184, 0.45);
+  text-underline-offset: 3px;
+}
+.card[data-tip],
+.milestone-card[data-tip],
+.section-heading-tip[data-tip] {
+  cursor: help;
+}
+.section-heading-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.perseus-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 220;
+  max-width: 340px;
+  padding: 0.62rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--cyan-border);
+  background: #0a1222;
+  color: var(--text-primary);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(56, 189, 248, 0.12);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.perseus-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.perseus-tooltip-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cyan);
+  margin-bottom: 0.24rem;
+}
+.perseus-tooltip-body {
+  color: #dbe7f6;
+}

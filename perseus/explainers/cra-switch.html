@@ -81,7 +81,7 @@
   /* Single-Line Translucent Subtitle Pill */
   .subtitle-pill {
     pointer-events: auto;
-    max-width: min(96vw, 1220px);
+    max-width: min(94vw, 820px);
     padding: 6px 14px;
     border-radius: 999px;
     background: rgba(5, 9, 18, 0.8);
@@ -100,6 +100,10 @@
     line-height: 1.35;
     letter-spacing: 0.005em;
     transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .subtitle-pill.hidden {
+    display: none;
   }
 
   .subtitle-pill.fade {
@@ -157,7 +161,7 @@
   /* Sleek Translucent Bottom Control Bar */
   .control-bar {
     pointer-events: auto;
-    width: min(95vw, 1020px);
+    width: min(95vw, 1060px);
     height: 46px;
     padding: 0 12px;
     border-radius: 999px;
@@ -167,8 +171,9 @@
     -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.25s ease;
   }
 
@@ -183,12 +188,14 @@
     color: var(--text);
     height: 30px;
     min-width: 30px;
-    padding: 0 7px;
+    padding: 0 8px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     font-family: var(--font-sans);
     font-size: 11.5px;
@@ -248,8 +255,14 @@
 
   .btn-sound.active {
     color: var(--emerald-bright);
-    background: rgba(16, 185, 129, 0.14);
-    border-color: rgba(52, 211, 153, 0.34);
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.44);
+  }
+
+  .btn-voice.active {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.44);
   }
 
   /* Timeline Scrubber + 5 Chapter Dots */
@@ -364,8 +377,10 @@
     font-size: 11px;
     color: #cbd5e1;
     letter-spacing: 0.03em;
+    white-space: nowrap;
     flex: 0 0 auto;
-    min-width: 78px;
+    flex-shrink: 0;
+    min-width: 76px;
     text-align: center;
   }
 
@@ -378,6 +393,7 @@
     border-radius: 999px;
     padding: 2px;
     flex: 0 0 auto;
+    flex-shrink: 0;
   }
 
   .seg-btn {
@@ -390,6 +406,8 @@
     font-weight: 600;
     padding: 4px 8px;
     border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     transition: background 0.18s ease, color 0.18s ease;
   }
@@ -409,19 +427,13 @@
     height: 18px;
     background: rgba(148, 163, 184, 0.16);
     flex: 0 0 auto;
-  }
-
-  .sound-label {
-    font-size: 10.5px;
-    font-weight: 600;
-    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   @media (max-width: 740px) {
     .cinema-chrome { padding: 0 10px 10px; gap: 7px; }
     .control-bar { height: 42px; padding: 0 8px; gap: 5px; }
     .timecode { display: none; }
-    .sound-label { display: none; }
     .seg-btn { padding: 3px 6px; font-size: 10px; }
     .subtitle-pill { padding: 5px 12px; font-size: 11px; }
     .sub-tag { display: none; }
@@ -431,14 +443,14 @@
 <body>
 
 <canvas id="stage" aria-label="CRA Switch Animated Product Film"></canvas>
-<audio id="bgm" src="./audio/cra-switch.mp3" loop preload="metadata"></audio>
+<audio id="bgm" src="./audio/cra-switch.mp3" loop preload="metadata" muted></audio>
+<audio id="vo" src="./audio/cra-switch-vo.mp3" loop preload="metadata" muted></audio>
 
 <div class="cinema-chrome" id="chrome">
   <div class="subtitle-pill" id="subtitlePill" role="status" aria-live="polite">
     <span class="sub-tag danger" id="subTag">ACT I</span>
-    <span class="sub-layman" id="subLayman">A legal fire alarm starts a 24h clock the instant a hidden component is exploited.</span>
-    <span class="sub-sep" id="subSep">·</span>
-    <span class="sub-tech" id="subTech">EU CRA Art. 14 · 24h ENISA Early Warning · Up to €15M / 2.5%</span>
+    <span class="sub-layman" id="subSimple">A 24-hour legal clock starts the instant a component is exploited.</span>
+    <span class="sub-tech" id="subTech" style="display:none">EU CRA Art. 14 · 24h ENISA Early Warning · Up to €15M / 2.5%</span>
   </div>
 
   <div class="control-bar" id="controlBar" role="region" aria-label="Video Playback Controls">
@@ -454,32 +466,30 @@
     <div class="timeline-wrap" id="timeline" role="slider" aria-label="Seek timeline" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" tabindex="0">
       <div class="timeline-track" id="timelineTrack">
         <div class="timeline-fill" id="timelineFill"></div>
-        <button class="chapter-dot active" data-act="0" data-time="0" data-label="I · 24h Statutory Cliff" style="left:0%" type="button" aria-label="Act 1"></button>
-        <button class="chapter-dot" data-act="1" data-time="11" data-label="II · Flip The Switch" style="left:18.33%" type="button" aria-label="Act 2"></button>
-        <button class="chapter-dot" data-act="2" data-time="22" data-label="III · 15m Orbital Radar" style="left:36.67%" type="button" aria-label="Act 3"></button>
-        <button class="chapter-dot" data-act="3" data-time="36" data-label="IV · Dossier, WORM & x402" style="left:60%" type="button" aria-label="Act 4"></button>
-        <button class="chapter-dot" data-act="4" data-time="47" data-label="V · Wave & $2.4M+ ARR" style="left:78.33%" type="button" aria-label="Act 5"></button>
+        <button class="chapter-dot active" data-act="0" data-time="0" data-label="I · 24h Cliff" style="left:0%" type="button" aria-label="Act 1"></button>
+        <button class="chapter-dot" data-act="1" data-time="11" data-label="II · Flip Switch" style="left:18.33%" type="button" aria-label="Act 2"></button>
+        <button class="chapter-dot" data-act="2" data-time="22" data-label="III · 15m Radar" style="left:36.67%" type="button" aria-label="Act 3"></button>
+        <button class="chapter-dot" data-act="3" data-time="36" data-label="IV · Vault & x402" style="left:60%" type="button" aria-label="Act 4"></button>
+        <button class="chapter-dot" data-act="4" data-time="47" data-label="V · $2.4M+ ARR" style="left:78.33%" type="button" aria-label="Act 5"></button>
         <div class="timeline-thumb" id="timelineThumb"></div>
       </div>
     </div>
 
     <span class="timecode" id="timecode">00:00 / 01:00</span>
 
-    <button class="btn btn-mono" id="btnSpeed" type="button" title="Playback Speed">1×</button>
-
     <div class="divider"></div>
 
-    <div class="seg-group" id="subModeGroup" role="group" aria-label="Subtitle Mode">
-      <button class="seg-btn active" data-mode="both" type="button">Both</button>
-      <button class="seg-btn" data-mode="layman" type="button">Layman</button>
-      <button class="seg-btn" data-mode="tech" type="button">Technical</button>
+    <div class="seg-group" id="subModeGroup" role="group" aria-label="Caption Mode">
+      <button class="seg-btn active" data-mode="simple" type="button">Simple</button>
+      <button class="seg-btn" data-mode="tech" type="button">Tech</button>
+      <button class="seg-btn" data-mode="off" type="button">Off</button>
     </div>
 
-    <button class="btn btn-mono btn-sound" id="btnSound" type="button" title="Toggle Dreamwave Soundtrack & Foley (M)" aria-label="Toggle Dreamwave Soundtrack">
-      <svg id="iconMuted" viewBox="0 0 24 24"><path d="M11 5L6 9H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l5 4a1 1 0 0 0 1.6-.8V5.8A1 1 0 0 0 11 5zm5.7 4.3a1 1 0 0 1 1.4 0L20 11.2l1.9-1.9a1 1 0 1 1 1.4 1.4L21.4 12.6l1.9 1.9a1 1 0 0 1-1.4 1.4L20 14l-1.9 1.9a1 1 0 1 1-1.4-1.4l1.9-1.9-1.9-1.9a1 1 0 0 1 0-1.4z"/></svg>
-      <svg id="iconSound" viewBox="0 0 24 24" style="display:none"><path d="M11 5L6 9H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l5 4a1 1 0 0 0 1.6-.8V5.8A1 1 0 0 0 11 5zm5.4 2.6a1 1 0 0 1 1.4 0 6.5 6.5 0 0 1 0 9.2 1 1 0 1 1-1.4-1.4 4.5 4.5 0 0 0 0-6.4 1 1 0 0 1 0-1.4zm2.9-2.8a1 1 0 0 1 1.4 0 10.5 10.5 0 0 1 0 14.8 1 1 0 1 1-1.4-1.4 8.5 8.5 0 0 0 0-12 1 1 0 0 1 0-1.4z"/></svg>
-      <span class="sound-label" id="soundLabel">♫ Dreamwave: Off</span>
-    </button>
+    <button class="btn btn-mono btn-voice" id="btnVoice" type="button" title="Toggle Keynote Voiceover (V)" aria-label="Toggle Keynote Voiceover" aria-pressed="false">🎙 Voice</button>
+
+    <button class="btn btn-mono btn-sound" id="btnMusic" type="button" title="Toggle Dreamwave Music (M)" aria-label="Toggle Dreamwave Music" aria-pressed="false">♫ Music</button>
+
+    <button class="btn btn-mono" id="btnSpeed" type="button" title="Playback Speed">1×</button>
 
     <button class="btn" id="btnFullscreen" type="button" title="Fullscreen (F)" aria-label="Toggle Fullscreen">
       <svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2H6v3a1 1 0 1 1-2 0zm16 0a1 1 0 1 1-2 0V6h-3a1 1 0 1 1 0-2h4a1 1 0 0 1 1 1v4zM5 20a1 1 0 0 1-1-1v-4a1 1 0 1 1 2 0v3h3a1 1 0 1 1 0 2H5zm10 0a1 1 0 1 1 0-2h3v-3a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1h-4z"/></svg>
@@ -495,71 +505,72 @@
   // 1. CONSTANTS, STORY TIMELINE & SUBTITLE BEATS
   // =========================================================================
   const TOTAL_DURATION = 60.0;
+  const VO_WINDOWS = [[0.45, 9.07], [11.45, 19.22], [22.45, 34.45], [36.45, 44.82], [47.45, 56.65]];
   const VW = 1920;
   const VH = 1080;
 
   const ACTS = [
-    { id: 0, start: 0,  end: 11, roman: 'ACT I',   title: 'THE 24-HOUR STATUTORY CLIFF', accent: '#ff2e55', tagClass: 'danger' },
-    { id: 1, start: 11, end: 22, roman: 'ACT II',  title: 'FLIP THE SWITCH',             accent: '#10b981', tagClass: '' },
-    { id: 2, start: 22, end: 36, roman: 'ACT III', title: '15-MIN ORBITAL THREAT RADAR', accent: '#38bdf8', tagClass: 'cyan' },
-    { id: 3, start: 36, end: 47, roman: 'ACT IV',  title: 'DOSSIER · WORM VAULT · x402', accent: '#34d399', tagClass: '' },
-    { id: 4, start: 47, end: 60, roman: 'ACT V',   title: 'THE COMPLIANCE WAVE & ARR',   accent: '#fbbf24', tagClass: '' },
+    { id: 0, start: 0,  end: 11, roman: 'ACT I',   title: '24H STATUTORY CLIFF', accent: '#ff2e55', tagClass: 'danger' },
+    { id: 1, start: 11, end: 22, roman: 'ACT II',  title: 'FLIP THE SWITCH',     accent: '#10b981', tagClass: '' },
+    { id: 2, start: 22, end: 36, roman: 'ACT III', title: '15-MIN RADAR',        accent: '#38bdf8', tagClass: 'cyan' },
+    { id: 3, start: 36, end: 47, roman: 'ACT IV',  title: 'VAULT & x402',        accent: '#34d399', tagClass: '' },
+    { id: 4, start: 47, end: 60, roman: 'ACT V',   title: 'MARKET & ARR',        accent: '#fbbf24', tagClass: '' },
   ];
 
   const SUBTITLES = [
     {
       t0: 0, t1: 5.5, act: 0,
-      layman: 'A legal fire alarm starts a 24h clock the instant a hidden component is exploited.',
+      simple: 'A 24-hour legal clock starts the instant a component is exploited.',
       tech: 'EU CRA Art. 14 · 24h ENISA Early Warning · Up to €15M / 2.5%'
     },
     {
       t0: 5.5, t1: 11, act: 0,
-      layman: 'Every vendor shipping software into Europe now faces a razor-sharp legal deadline.',
+      simple: 'Every vendor shipping software to Europe faces a hard legal deadline.',
       tech: 'Active exploit → 24h Early Warning → 72h Detailed → 14d Final SRP'
     },
     {
       t0: 11, t1: 16.5, act: 1,
-      layman: 'Skip bloated dashboards — flip one switch directly on your code repos.',
+      simple: 'Skip bloated dashboards—flip one switch directly on your repos.',
       tech: 'Zero-UI GitHub & GitLab App · Lockfile-only webhooks, zero code exec'
     },
     {
       t0: 16.5, t1: 22, act: 1,
-      layman: 'Lockfiles stream straight to the global edge with zero heavy installs.',
+      simple: 'Lockfiles stream straight to the global edge with zero installs.',
       tech: '0 external deps · Pure TS on Cloudflare Workers, D1, R2 & 15m Cron'
     },
     {
       t0: 22, t1: 27.5, act: 2,
-      layman: 'Three intel satellites sweep your entire dependency tree every 15 minutes.',
-      tech: 'CISA KEV + ENISA EUVD + OSV/GHSA across CycloneDX 1.6 / SPDX SBOMs'
+      simple: 'Three intel satellites sweep your dependency tree every 15 minutes.',
+      tech: 'CISA KEV + ENISA EUVD + OSV/GHSA across CycloneDX 1.6 / SPDX'
     },
     {
       t0: 27.5, t1: 31.8, act: 2,
-      layman: 'When an exploit strikes a deep leaf package, triage fires before humans wake.',
+      simple: 'When an exploit hits a leaf package, triage fires before you wake.',
       tech: 'PURL hit → 4h Triage → 24h Early Warning · .cra-vex.json suppression'
     },
     {
       t0: 31.8, t1: 36, act: 2,
-      layman: 'Every status update gets stamped with a tamper-proof digital wax seal.',
-      tech: 'WebCrypto Ed25519 (cra-switch-v1) signed live at /.well-known/vex.json'
+      simple: 'Every status update gets stamped with a tamper-proof digital seal.',
+      tech: 'WebCrypto Ed25519 (cra-switch-v1) live at /.well-known/vex.json'
     },
     {
       t0: 36, t1: 41.5, act: 3,
-      layman: 'Regulator paperwork and a 10-year unbreakable vault lock in automatically.',
-      tech: 'ENISA SRP JSON/XML/MD drafts + 10-Yr WORM R2/S3 Lock & RFC-3161 TSA'
+      simple: 'Regulator drafts and a 10-year vault lock in automatically.',
+      tech: 'ENISA SRP JSON/XML/MD + 10-Yr WORM R2/S3 Lock & RFC-3161 TSA'
     },
     {
       t0: 41.5, t1: 47, act: 3,
-      layman: 'Outside AI agents pay three cents in a flash to verify live compliance.',
+      simple: 'AI agents pay three cents in a flash to verify live compliance.',
       tech: 'HTTP 402 → $0.03 Base USDC (eip155:8453) → 200 OK x402 attestation'
     },
     {
       t0: 47, t1: 53.5, act: 4,
-      layman: 'Two EU deadlines are sweeping across 250,000+ global software vendors.',
+      simple: 'Two EU deadlines are sweeping across 250,000+ global vendors.',
       tech: 'Sept 2026 (Art. 14) → Dec 2027 (Annex VII) · $49–$399 + $149–$899'
     },
     {
       t0: 53.5, t1: 60.5, act: 4,
-      layman: 'Zero-UI compliance scaling from 50 early teams to $2.4M+ recurring revenue.',
+      simple: 'Zero-UI compliance scaling from 50 teams to $2.4M+ ARR.',
       tech: '50 → 250 → 1,000 orgs · $5/mo edge base → $2.4M+ ARR · craswitch.dev'
     },
   ];
@@ -672,9 +683,9 @@
   // 4. PRE-COMPUTED GEOMETRY ASSETS (EUROPE LATTICE, SBOM TREE, PARTICLES)
   // =========================================================================
 
-  // Ambient floating dust motes (edge-to-edge full viewport)
+  // Ambient floating dust motes (calm, generous negative space)
   const rng = mulberry32(20260911);
-  const AMBIENT_MOTES = Array.from({ length: 90 }, () => ({
+  const AMBIENT_MOTES = Array.from({ length: 48 }, () => ({
     u: rng(),
     v: rng(),
     vx: (rng() - 0.5) * 0.008,
@@ -805,7 +816,7 @@
   // Act V: 250k+ global software vendor constellation field
   const VENDOR_STARS = (() => {
     const rV = mulberry32(20271211);
-    return Array.from({ length: 240 }, () => ({
+    return Array.from({ length: 130 }, () => ({
       x: 110 + rV() * 1700,
       y: 230 + rV() * 590,
       r: 1.2 + rV() * 2.5,
@@ -835,12 +846,13 @@
   })();
 
   // =========================================================================
-  // 5. LYRIA DREAMWAVE SOUNDTRACK + PROCEDURAL FOLEY ENGINE (MUTED BY DEFAULT)
+  // 5. DUAL-TRACK VOICEOVER + DREAMWAVE SOUNDTRACK + AUTO-DUCKING ENGINE
   // =========================================================================
   class CinemaAudio {
     constructor() {
       this.ctx = null;
-      this.enabled = false;
+      this.musicOn = false;
+      this.voiceOn = false;
       this.isPlaying = true;
       this.playbackRate = 1;
       this.master = null;
@@ -852,40 +864,62 @@
       this.firedEvents = new Set();
 
       this.bgm = document.getElementById('bgm');
+      this.vo = document.getElementById('vo');
       this.bgmReady = false;
       this.bgmFailed = false;
-      this.bgmTargetVol = 0;
+      this.voReady = false;
+      this.voFailed = false;
+      this.bgmVol = 0;
+      this.voVol = 0;
 
-      if (this.bgm) {
-        this.bgm.muted = true;
-        this.bgm.volume = 0;
-        this.bgm.loop = true;
-        this.bgm.addEventListener('loadedmetadata', () => {
-          this.bgmReady = true;
-          this.bgmFailed = false;
+      const wire = (el, readyKey, failKey) => {
+        if (!el) return;
+        el.muted = true;
+        el.volume = 0;
+        el.loop = true;
+        el.addEventListener('loadedmetadata', () => {
+          this[readyKey] = true;
+          this[failKey] = false;
           this._updateDroneMix();
         });
-        this.bgm.addEventListener('canplay', () => {
-          this.bgmReady = true;
-          this.bgmFailed = false;
+        el.addEventListener('canplay', () => {
+          this[readyKey] = true;
+          this[failKey] = false;
           this._updateDroneMix();
         });
-        this.bgm.addEventListener('error', () => {
-          this.bgmFailed = true;
-          this.bgmReady = false;
+        el.addEventListener('error', () => {
+          this[failKey] = true;
+          this[readyKey] = false;
           this._updateDroneMix();
         });
-      }
+      };
+
+      wire(this.bgm, 'bgmReady', 'bgmFailed');
+      wire(this.vo, 'voReady', 'voFailed');
+    }
+
+    hasBgm() {
+      return Boolean(this.bgm && !this.bgmFailed && (this.bgmReady || this.bgm.readyState >= 1));
+    }
+
+    hasVo() {
+      return Boolean(this.vo && !this.voFailed && (this.voReady || this.vo.readyState >= 1));
+    }
+
+    isSpeaking(t) {
+      return VO_WINDOWS.some(([s, e]) => t >= (s - 0.25) && t <= (e + 0.35));
     }
 
     _updateDroneMix() {
       if (!this.ctx || !this.droneGain || !this.master) return;
       const now = this.ctx.currentTime;
       const mp3Active = Boolean(this.bgm && !this.bgmFailed);
-      // Let the Lyria dreamwave MP3 shine as hero music; fall back to full synth drone if MP3 fails
-      this.droneGain.gain.setTargetAtTime(mp3Active ? 0.0001 : 0.075, now, 0.15);
-      if (this.enabled && this.isPlaying) {
-        this.master.gain.setTargetAtTime(mp3Active ? 0.24 : 0.42, now, 0.15);
+      this.droneGain.gain.setTargetAtTime(mp3Active ? 0.0001 : 0.065, now, 0.15);
+      if (this.musicOn && this.isPlaying) {
+        const masterTarget = this.voiceOn ? 0.08 : (mp3Active ? 0.20 : 0.36);
+        this.master.gain.setTargetAtTime(masterTarget, now, 0.15);
+      } else {
+        this.master.gain.setTargetAtTime(0.0001, now, 0.1);
       }
     }
 
@@ -898,22 +932,21 @@
       this.master.gain.value = 0.0001;
       this.master.connect(this.ctx.destination);
 
-      // Subtle atmospheric obsidian drone (fallback when MP3 unavailable)
       this.droneFilter = this.ctx.createBiquadFilter();
       this.droneFilter.type = 'lowpass';
       this.droneFilter.frequency.value = 240;
       this.droneFilter.Q.value = 1.4;
 
       this.droneGain = this.ctx.createGain();
-      this.droneGain.gain.value = (this.bgm && !this.bgmFailed) ? 0.0001 : 0.075;
+      this.droneGain.gain.value = (this.bgm && !this.bgmFailed) ? 0.0001 : 0.065;
 
       this.droneOsc1 = this.ctx.createOscillator();
       this.droneOsc1.type = 'triangle';
-      this.droneOsc1.frequency.value = 55; // A1
+      this.droneOsc1.frequency.value = 55;
 
       this.droneOsc2 = this.ctx.createOscillator();
       this.droneOsc2.type = 'sine';
-      this.droneOsc2.frequency.value = 82.41; // E2
+      this.droneOsc2.frequency.value = 82.41;
 
       this.droneOsc1.connect(this.droneFilter);
       this.droneOsc2.connect(this.droneFilter);
@@ -924,14 +957,19 @@
       this.droneOsc2.start();
     }
 
-    syncTime(filmTime, force = false) {
-      if (!this.bgm || this.bgmFailed) return;
-      const dur = this.bgm.duration;
+    _syncElTime(el, failed, filmTime, force = false) {
+      if (!el || failed) return;
+      const dur = el.duration;
       if (!Number.isFinite(dur) || dur <= 0) return;
       const target = ((filmTime % dur) + dur) % dur;
-      if (force || Math.abs((this.bgm.currentTime || 0) - target) > 0.45) {
-        try { this.bgm.currentTime = target; } catch {}
+      if (force || Math.abs((el.currentTime || 0) - target) > 0.35) {
+        try { el.currentTime = target; } catch {}
       }
+    }
+
+    syncTime(filmTime, force = false) {
+      this._syncElTime(this.bgm, this.bgmFailed, filmTime, force);
+      this._syncElTime(this.vo, this.voFailed, filmTime, force);
     }
 
     setRate(rate) {
@@ -939,77 +977,147 @@
       if (this.bgm) {
         try { this.bgm.playbackRate = rate; } catch {}
       }
+      if (this.vo) {
+        try { this.vo.playbackRate = rate; } catch {}
+      }
     }
 
-    setEnabled(on, filmTime = 0, playing = this.isPlaying) {
-      this.enabled = on;
+    setMusic(on, filmTime = 0, playing = this.isPlaying) {
+      this.musicOn = on;
       this.isPlaying = playing;
       if (on) {
         this.init();
         if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume().catch(() => {});
         }
-        if (this.master && this.ctx) {
-          const mp3Active = Boolean(this.bgm && !this.bgmFailed);
-          this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-          this.master.gain.setTargetAtTime(playing ? (mp3Active ? 0.24 : 0.42) : 0.0001, this.ctx.currentTime, 0.14);
-          this._updateDroneMix();
-        }
+        this._updateDroneMix();
         if (this.bgm && !this.bgmFailed) {
           this.bgm.muted = false;
           this.setRate(this.playbackRate);
-          this.syncTime(filmTime, true);
-          this.bgmTargetVol = playing ? 0.72 : 0;
+          this._syncElTime(this.bgm, this.bgmFailed, filmTime, true);
           if (playing) {
             const p = this.bgm.play();
             if (p && typeof p.catch === 'function') p.catch(() => {});
           }
         }
       } else {
-        this.bgmTargetVol = 0;
+        this.bgmVol = 0;
         if (this.bgm) {
           this.bgm.muted = true;
           this.bgm.volume = 0;
           try { this.bgm.pause(); } catch {}
         }
-        if (this.master && this.ctx) {
-          this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-          this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.09);
+        this._updateDroneMix();
+      }
+    }
+
+    setVoice(on, filmTime = 0, playing = this.isPlaying) {
+      this.voiceOn = on;
+      this.isPlaying = playing;
+      this._updateDroneMix();
+      if (on) {
+        if (this.vo && !this.voFailed) {
+          this.vo.muted = false;
+          this.setRate(this.playbackRate);
+          this._syncElTime(this.vo, this.voFailed, filmTime, true);
+          if (playing) {
+            const p = this.vo.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        }
+      } else {
+        this.voVol = 0;
+        if (this.vo) {
+          this.vo.muted = true;
+          this.vo.volume = 0;
+          try { this.vo.pause(); } catch {}
         }
       }
     }
 
     setPlaying(playing, filmTime = null) {
       this.isPlaying = playing;
-      if (!this.enabled) return;
-      if (this.ctx && this.master) {
-        const mp3Active = Boolean(this.bgm && !this.bgmFailed);
-        this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-        this.master.gain.setTargetAtTime(playing ? (mp3Active ? 0.24 : 0.42) : 0.0001, this.ctx.currentTime, 0.1);
-      }
+      this._updateDroneMix();
       if (this.bgm && !this.bgmFailed) {
-        this.bgmTargetVol = playing ? 0.72 : 0;
-        if (playing) {
+        if (this.musicOn && playing) {
           this.bgm.muted = false;
           this.setRate(this.playbackRate);
-          if (filmTime !== null) this.syncTime(filmTime, false);
+          if (filmTime !== null) this._syncElTime(this.bgm, this.bgmFailed, filmTime, false);
           const p = this.bgm.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
         } else {
           try { this.bgm.pause(); } catch {}
         }
       }
+      if (this.vo && !this.voFailed) {
+        if (this.voiceOn && playing) {
+          this.vo.muted = false;
+          this.setRate(this.playbackRate);
+          if (filmTime !== null) this._syncElTime(this.vo, this.voFailed, filmTime, false);
+          const p = this.vo.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else {
+          try { this.vo.pause(); } catch {}
+        }
+      }
     }
 
-    tickFade(dt) {
-      if (!this.bgm || this.bgmFailed) return;
-      const cur = typeof this.bgm.volume === 'number' ? this.bgm.volume : 0;
-      const diff = this.bgmTargetVol - cur;
-      if (Math.abs(diff) > 0.004) {
-        const rate = diff > 0 ? 2.4 : 4.5;
-        this.bgm.volume = clamp(cur + diff * Math.min(1, dt * rate), 0, 1);
-      } else if (cur !== this.bgmTargetVol) {
-        this.bgm.volume = this.bgmTargetVol;
+    tickFade(dt, filmTime, playing) {
+      const speaking = this.voiceOn && playing && this.isSpeaking(filmTime);
+
+      // 1) Lyria Dreamwave Soundtrack (#bgm) with smooth exponential studio auto-ducking
+      if (this.bgm && !this.bgmFailed) {
+        if (this.musicOn && playing) {
+          const targetBgm = speaking ? 0.20 : 0.72;
+          const tau = targetBgm < this.bgmVol ? 0.18 : 0.45;
+          const alpha = 1 - Math.exp(-Math.max(0.001, dt) / tau);
+          this.bgmVol += (targetBgm - this.bgmVol) * alpha;
+          this.bgm.volume = clamp(this.bgmVol, 0, 1);
+          this.bgm.muted = false;
+          if (this.bgm.paused && this.hasBgm()) {
+            this._syncElTime(this.bgm, this.bgmFailed, filmTime, false);
+            const p = this.bgm.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } else if (!this.bgm.paused) {
+            this._syncElTime(this.bgm, this.bgmFailed, filmTime, false);
+          }
+        } else {
+          if (!this.musicOn) {
+            this.bgmVol = 0;
+            this.bgm.volume = 0;
+            this.bgm.muted = true;
+          }
+          if (!this.bgm.paused) {
+            try { this.bgm.pause(); } catch {}
+          }
+        }
+      }
+
+      // 2) Keynote Voiceover Narration (#vo)
+      if (this.vo && !this.voFailed) {
+        if (this.voiceOn && playing) {
+          const targetVo = 0.96;
+          const alpha = 1 - Math.exp(-Math.max(0.001, dt) / 0.14);
+          this.voVol += (targetVo - this.voVol) * alpha;
+          this.vo.volume = clamp(this.voVol, 0, 1);
+          this.vo.muted = false;
+          if (this.vo.paused && this.hasVo()) {
+            this._syncElTime(this.vo, this.voFailed, filmTime, false);
+            const p = this.vo.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } else if (!this.vo.paused) {
+            this._syncElTime(this.vo, this.voFailed, filmTime, false);
+          }
+        } else {
+          if (!this.voiceOn) {
+            this.voVol = 0;
+            this.vo.volume = 0;
+            this.vo.muted = true;
+          }
+          if (!this.vo.paused) {
+            try { this.vo.pause(); } catch {}
+          }
+        }
       }
     }
 
@@ -1019,7 +1127,8 @@
     }
 
     tone(freq, dur, type = 'sine', vol = 0.12, delay = 0, slideTo = null) {
-      if (!this.enabled || !this.ctx || !this.master) return;
+      if (!this.musicOn || !this.ctx || !this.master) return;
+      const duck = this.voiceOn ? 0.28 : 1.0;
       const now = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -1029,7 +1138,7 @@
         osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
       }
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.014);
+      g.gain.linearRampToValueAtTime(Math.max(0.0002, vol * duck), now + 0.014);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(g);
       g.connect(this.master);
@@ -1038,7 +1147,8 @@
     }
 
     noiseBurst(dur, filterFreq, q, vol, delay = 0) {
-      if (!this.enabled || !this.ctx || !this.master) return;
+      if (!this.musicOn || !this.ctx || !this.master) return;
+      const duck = this.voiceOn ? 0.28 : 1.0;
       const now = this.ctx.currentTime + delay;
       const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -1053,7 +1163,7 @@
       flt.frequency.value = filterFreq;
       flt.Q.value = q;
       const g = this.ctx.createGain();
-      g.gain.setValueAtTime(vol, now);
+      g.gain.setValueAtTime(Math.max(0.0002, vol * duck), now);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       src.connect(flt);
       flt.connect(g);
@@ -1068,7 +1178,7 @@
     }
 
     update(t, isPlaying) {
-      if (!this.enabled || !isPlaying || !this.ctx || !this.droneOsc1) return;
+      if (!this.musicOn || !isPlaying || !this.ctx || !this.droneOsc1) return;
       const now = this.ctx.currentTime;
 
       // Adapt drone root & filter per act
@@ -1345,7 +1455,7 @@
 
     // Subtle precision micro-grid across viewport
     ctx.save();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.032)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.022)';
     ctx.lineWidth = 1;
     const step = Math.max(44, Math.round(W / 24));
     const drift = (t * 8) % step;
@@ -1370,7 +1480,7 @@
       const py = (((m.v + m.vy * t) % 1) + 1) % 1 * H;
       const pulse = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.8 + m.phase));
       const tint = actIdx === 0 && i % 3 === 0 ? 'crimson' : m.tint;
-      drawGlow(ctx, tint, px, py, m.r * 5.2, pulse * 0.32);
+      drawGlow(ctx, tint, px, py, m.r * 4.5, pulse * 0.26);
     }
     ctx.restore();
   }
@@ -1379,8 +1489,9 @@
     const actIdx = getActIndex(t);
     const act = ACTS[actIdx];
 
-    // Top-left brand bug: miniature glowing emerald switch + CRA SWITCH
+    // Minimal top-left brand bug + top-right Act tag
     ctx.save();
+    ctx.globalAlpha = 0.65;
     const x = 68, y = 52;
     drawRoundedRect(ctx, x, y - 13, 44, 24, 12);
     ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
@@ -1393,30 +1504,18 @@
     ctx.arc(x + 31, y - 1, 8, 0, TAU);
     ctx.fillStyle = '#34d399';
     ctx.fill();
-    drawGlow(ctx, 'mint', x + 31, y - 1, 18, 0.75);
+    drawGlow(ctx, 'mint', x + 31, y - 1, 16, 0.65);
 
-    ctx.font = '800 17px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+    ctx.font = '800 16px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
     ctx.fillStyle = '#f8fafc';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('CRA SWITCH', x + 56, y - 0.5);
 
-    // Subtle separator + live Act indicator
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
-    ctx.fillRect(x + 178, y - 9, 1.5, 16);
-
+    ctx.textAlign = 'right';
     ctx.font = '700 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
     ctx.fillStyle = act.accent;
-    ctx.fillText(act.roman, x + 194, y - 0.5);
-
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
-    ctx.fillText(`·  ${act.title}`, x + 258, y - 0.5);
-
-    // Top-right crisp domain tag
-    ctx.textAlign = 'right';
-    ctx.font = '600 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
-    ctx.fillText('CRASWITCH.DEV  ·  EU CRA ART. 14', VW - 68, y - 0.5);
+    ctx.fillText(`${act.roman} · ${act.title}`, VW - 68, y - 0.5);
     ctx.restore();
   }
 
@@ -1609,8 +1708,8 @@
     ctx.fillText(clockStr, 0, 4);
     ctx.restore();
 
-    // 4) Kinetic Editorial Callouts (Sparse, Bold, High-Impact)
-    drawPillBadge(ctx, 'EU CRA ART. 14  ·  ACTIVE EXPLOIT EARLY WARNING', cx, 165, {
+    // 4) Kinetic Editorial Callouts (Max 3 elements: badge, hero clock, fine)
+    drawPillBadge(ctx, 'EU CRA ART. 14 · 24H DEADLINE', cx, 165, {
       accent: '#ff2e55',
       bg: 'rgba(26, 8, 16, 0.78)',
       textColor: '#ffe4e8',
@@ -1619,8 +1718,8 @@
     });
 
     // Statutory fine headline
-    const fineProg = smoothstep(0.0, 0.8, localT + 0.5); // visible right at t=0
-    drawKineticLabel(ctx, 'UP TO €15M  OR  2.5% GLOBAL TURNOVER', cx, 785, {
+    const fineProg = smoothstep(0.0, 0.8, localT + 0.5);
+    drawKineticLabel(ctx, 'UP TO €15M OR 2.5% TURNOVER', cx, 805, {
       font: '800 36px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
       color: '#ffb020',
       glowColor: 'rgba(255, 176, 32, 0.5)',
@@ -1629,52 +1728,6 @@
       progress: fineProg,
       slideY: 16,
     });
-
-    // Subtle kinetic milestone rail below Europe lattice
-    const railAlpha = smoothstep(2.0, 3.2, localT) * (1 - exitCompress);
-    if (railAlpha > 0.01) {
-      const stages = [
-        { x: cx - 390, tLabel: '00:00', desc: 'EXPLOIT DETECTED', col: '#ff2e55' },
-        { x: cx,       tLabel: '24:00', desc: 'ENISA EARLY WARNING', col: '#ffb020' },
-        { x: cx + 390, tLabel: '72:00', desc: 'DETAILED DOSSIER', col: '#38bdf8' },
-      ];
-      ctx.save();
-      ctx.globalAlpha = railAlpha;
-      const ry = 852;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(cx - 390, ry);
-      ctx.lineTo(cx + 390, ry);
-      ctx.stroke();
-
-      // Animated tracer pulse along the rail
-      const traceU = smoothstep(2.4, 8.8, localT);
-      const tx = lerp(cx - 390, cx + 390, traceU);
-      const rGrad = ctx.createLinearGradient(cx - 390, ry, tx, ry);
-      rGrad.addColorStop(0, '#ff2e55');
-      rGrad.addColorStop(0.55, '#ffb020');
-      rGrad.addColorStop(1, '#38bdf8');
-      ctx.strokeStyle = rGrad;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx - 390, ry);
-      ctx.lineTo(tx, ry);
-      ctx.stroke();
-      drawGlow(ctx, 'amber', tx, ry, 22, 0.85);
-
-      stages.forEach((st) => {
-        ctx.beginPath();
-        ctx.arc(st.x, ry, 6.5, 0, TAU);
-        ctx.fillStyle = st.col;
-        ctx.fill();
-        ctx.font = '700 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-        ctx.fillStyle = '#e2e8f0';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${st.tLabel}  ·  ${st.desc}`, st.x, ry + 26);
-      });
-      ctx.restore();
-    }
 
     ctx.restore();
   }
@@ -1754,32 +1807,9 @@
         { color: '#38bdf8', glow: 'cyan', width: 2.6, alpha: sideIn, t: localT, pulses: 3, speed: 0.58, phaseOffset: 0.45 }
       );
 
-      // GitHub glowing orbital emblem
-      drawRepoEmblem(ctx, lx, ghY, 'GITHUB', 'github.com/apps/cra-switch', '#34d399', 'mint', sideIn, 'gh');
-      // GitLab glowing orbital emblem
-      drawRepoEmblem(ctx, lx, glY, 'GITLAB', 'webhook · zero clone', '#38bdf8', 'cyan', sideIn, 'gl');
-
-      // Floating lockfile light-chips drifting along the streams
-      const lockfiles = ['package-lock.json', 'Cargo.lock', 'go.sum', 'poetry.lock', 'pom.xml'];
-      ctx.save();
-      ctx.globalAlpha = sideIn * 0.88;
-      ctx.font = '600 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-      ctx.textAlign = 'center';
-      lockfiles.forEach((lf, idx) => {
-        const u = ((localT * 0.34 + idx * 0.2) % 1);
-        const topPath = idx % 2 === 0;
-        const pt = evalQuadBezier(
-          { x: lx + 95, y: topPath ? ghY : glY },
-          { x: 560, y: topPath ? ghY + 12 : glY - 12 },
-          { x: cx - 210, y: cy + (topPath ? -16 : 16) },
-          u
-        );
-        const fade = Math.sin(u * Math.PI);
-        ctx.globalAlpha = sideIn * fade * 0.9;
-        ctx.fillStyle = topPath ? '#a7f3d0' : '#bae6fd';
-        ctx.fillText(lf, pt.x, pt.y - 14);
-      });
-      ctx.restore();
+      // GitHub & GitLab glowing orbital emblems (clean single labels)
+      drawRepoEmblem(ctx, lx, ghY, 'GITHUB', '', '#34d399', 'mint', sideIn, 'gh');
+      drawRepoEmblem(ctx, lx, glY, 'GITLAB', '', '#38bdf8', 'cyan', sideIn, 'gl');
     }
 
     // 3) Right Side: Cloudflare Global Edge Wireframe Globe
@@ -1863,10 +1893,7 @@
       ctx.font = '800 18px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
       ctx.fillStyle = '#f8fafc';
       ctx.textAlign = 'center';
-      ctx.fillText('CLOUDFLARE GLOBAL EDGE', rx, ry + 216);
-      ctx.font = '600 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillText('WORKERS · D1 · R2 · 15-MIN CRON', rx, ry + 240);
+      ctx.fillText('CLOUDFLARE EDGE', rx, ry + 214);
       ctx.restore();
     }
 
@@ -1888,8 +1915,8 @@
     });
 
     if (localT < 3.15) {
-      drawKineticLabel(ctx, 'ONE SWITCH.  INSTANT CRA READINESS.', cx, 195, {
-        font: '800 54px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
+      drawKineticLabel(ctx, 'FLIP THE SWITCH.', cx, 195, {
+        font: '800 62px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
         color: '#e2e8f0',
         progress: enterP,
         alpha: 1 - smoothstep(2.6, 3.15, localT),
@@ -1899,7 +1926,7 @@
 
     drawPillBadge(
       ctx,
-      isOn ? '0 EXTERNAL DEPS  ·  SHALLOW LOCKFILE SCAN  ·  NO CODE EXECUTION' : 'STANDBY  ·  UNMONITORED REPOSITORIES',
+      isOn ? 'LOCKFILE-ONLY · ZERO CODE EXEC' : 'STANDBY · UNMONITORED',
       cx,
       820,
       {
@@ -2307,15 +2334,6 @@
       }
     }
 
-    // Label root SBOM node
-    const rootP = projSBOM[0].p;
-    ctx.save();
-    ctx.font = '700 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-    ctx.fillStyle = '#a7f3d0';
-    ctx.textAlign = 'center';
-    ctx.fillText('CYCLONEDX 1.6 / SPDX SBOM', rootP.x, rootP.y - 26);
-    ctx.restore();
-
     // 5) Crimson Exploited CVE Meteor Streaking in & Impacting Deep Leaf Node!
     if (localT >= 2.75 && localT <= strikeTime + 0.25) {
       const mU = easeInOutCubic(invLerp(2.75, strikeTime, localT));
@@ -2362,7 +2380,7 @@
         }
       }
 
-      // Struck leaf laser tag
+      // Struck leaf laser tag (single concise label)
       const tagA = smoothstep(0.05, 0.5, afterStrike) * (1 - signP * 0.25);
       ctx.save();
       ctx.globalAlpha = tagA;
@@ -2371,28 +2389,13 @@
       ctx.beginPath();
       ctx.moveTo(targetNode.p.x + 12, targetNode.p.y);
       ctx.lineTo(targetNode.p.x + 76, targetNode.p.y - 26);
-      ctx.lineTo(targetNode.p.x + 275, targetNode.p.y - 26);
+      ctx.lineTo(targetNode.p.x + 230, targetNode.p.y - 26);
       ctx.stroke();
       ctx.font = '800 14px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#ff6b87';
       ctx.textAlign = 'left';
-      ctx.fillText('CVE-2026-4192 · KEV HIT', targetNode.p.x + 82, targetNode.p.y - 36);
-      ctx.font = '600 12px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillText('pkg:npm/libssl-shim@1.4.2', targetNode.p.x + 82, targetNode.p.y - 10);
+      ctx.fillText('KEV EXPLOIT HIT', targetNode.p.x + 82, targetNode.p.y - 34);
       ctx.restore();
-
-      // .cra-vex.json non-reachable suppression callout on opposite branch
-      if (vexNode && afterStrike > 1.3) {
-        const vxA = smoothstep(1.3, 2.0, afterStrike) * (1 - signP * 0.35);
-        ctx.save();
-        ctx.globalAlpha = vxA;
-        ctx.font = '700 12px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-        ctx.fillStyle = '#34d399';
-        ctx.textAlign = 'right';
-        ctx.fillText('.cra-vex.json → NOT_AFFECTED', vexNode.p.x - 18, vexNode.p.y - 6);
-        ctx.restore();
-      }
     }
 
     // 6) Draw Satellites Foreground Badges
@@ -2431,9 +2434,9 @@
       ctx.restore();
     });
 
-    // 7) Upper Stage: 4H TRIAGE -> 24H EARLY WARNING Luminous Alert Ribbon
+    // 7) Upper Stage: 15-MIN RADAR -> 4H TRIAGE -> 24H WARNING
     if (localT < 4.0) {
-      drawPillBadge(ctx, 'CRON */15 * * * *  ·  TRIANGULATING 3 LIVE EXPLOIT FEEDS', cx, 148, {
+      drawPillBadge(ctx, '15-MIN ORBITAL EXPLOIT RADAR', cx, 148, {
         accent: '#38bdf8',
         bg: 'rgba(8, 18, 34, 0.82)',
         textColor: '#e0f2fe',
@@ -2443,21 +2446,13 @@
       const barP = easeOutCubic(invLerp(4.0, 4.9, localT));
       ctx.save();
       ctx.globalAlpha = barP;
-      const by = 152;
-      // Glowing escalation banner
-      drawKineticLabel(ctx, '4H TRIAGE   ━━▶   24H EARLY WARNING', cx, by, {
+      drawKineticLabel(ctx, '4H TRIAGE  →  24H WARNING', cx, 154, {
         font: '900 44px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
         color: '#ffffff',
         glowColor: 'rgba(255, 46, 85, 0.72)',
         glowRadius: 24,
         progress: barP,
         slideY: 16,
-      });
-      drawKineticLabel(ctx, 'INSTANT KEV MATCH  ·  72H DETAILED  ·  14D FINAL REPORT READY', cx, by + 44, {
-        font: '700 14px "SF Mono", ui-monospace, Menlo, Consolas, monospace',
-        color: '#ffb020',
-        progress: barP,
-        slideY: 10,
       });
       ctx.restore();
     }
@@ -2516,8 +2511,8 @@
       ctx.fillText('ED25519', 0, 0);
       ctx.restore();
 
-      // /.well-known/vex.json holographic capsule
-      drawRoundedRect(ctx, cx - 235, sy - 30, 570, 60, 30);
+      // /.well-known/vex.json holographic capsule (clean single line)
+      drawRoundedRect(ctx, cx - 210, sy - 26, 440, 52, 26);
       ctx.fillStyle = 'rgba(5, 16, 24, 0.88)';
       ctx.fill();
       ctx.lineWidth = 1.6;
@@ -2526,13 +2521,9 @@
 
       ctx.font = '800 22px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#ecfdf5';
-      ctx.textAlign = 'left';
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('/.well-known/vex.json', cx - 205, sy - 6);
-
-      ctx.font = '600 12px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillStyle = '#fbbf24';
-      ctx.fillText('SIGNED · ED25519 KEY cra-switch-v1 · CLIENT-VERIFIABLE', cx - 205, sy + 16);
+      ctx.fillText('/.well-known/vex.json', cx + 10, sy + 1);
 
       ctx.restore();
     }
@@ -2562,8 +2553,8 @@
     ctx.globalAlpha = opacity * (1 - exitP * 0.25);
 
     // Top Editorial Header
-    drawKineticLabel(ctx, 'INSTANT DOSSIER.  IMMUTABLE VAULT.  x402 RAIL.', VW * 0.5, 142, {
-      font: '900 50px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
+    drawKineticLabel(ctx, 'DOSSIER · WORM VAULT · x402', VW * 0.5, 142, {
+      font: '900 48px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
       color: '#ffffff',
       glowColor: 'rgba(52, 211, 153, 0.45)',
       glowRadius: 22,
@@ -2575,12 +2566,12 @@
     // A) LEFT: Holographic ENISA SRP Dossier (3 floating isometric Z-layers)
     // -----------------------------------------------------------------------
     const docCX = 530;
-    const docCY = 430;
+    const docCY = 435;
     const hoverBob = Math.sin(localT * 2.2) * 8;
     const layers = [
-      { title: 'FINAL REPORT · 14D',       sub: 'ROOT CAUSE · PATCH PROOF',  col: '#818cf8', dz: -88 },
-      { title: 'DETAILED NOTICE · 72H',    sub: 'CVSS · SBOM · IMPACT XML',  col: '#38bdf8', dz: -44 },
-      { title: 'ENISA SRP DRAFT · 24H',    sub: 'JSON / XML / MD · VALID',   col: '#34d399', dz:   0 },
+      { title: '14D FINAL',    col: '#818cf8', dz: -88 },
+      { title: '72H NOTICE',   col: '#38bdf8', dz: -44 },
+      { title: '24H ENISA SRP', col: '#34d399', dz:   0 },
     ];
 
     drawGlow(ctx, 'cyan', docCX, docCY + hoverBob, 240, 0.28 * enterP);
@@ -2623,20 +2614,15 @@
         ctx.stroke();
       }
 
-      // Stylized wireframe document glyph lines (minimal, iconic, not cluttered)
+      // Minimal iconic document title + clean glowing schema bars
       ctx.fillStyle = lay.col;
       ctx.font = '800 19px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(lay.title, -pw / 2 + 24, -ph / 2 + 42);
+      ctx.fillText(lay.title, -pw / 2 + 24, -ph / 2 + 44);
 
-      ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
-      ctx.font = '600 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillText(lay.sub, -pw / 2 + 24, -ph / 2 + 70);
-
-      // Clean glowing schema progress bars
       for (let b = 0; b < 3; b++) {
         const bw = (220 - b * 44) * lp;
-        drawRoundedRect(ctx, -pw / 2 + 24, -ph / 2 + 98 + b * 24, bw, 8, 4);
+        drawRoundedRect(ctx, -pw / 2 + 24, -ph / 2 + 78 + b * 26, bw, 8, 4);
         ctx.fillStyle = `${lay.col}${b === 0 ? '99' : '44'}`;
         ctx.fill();
       }
@@ -2659,18 +2645,6 @@
         ctx.stroke();
       }
       ctx.restore();
-    });
-
-    // Dossier caption
-    drawKineticLabel(ctx, 'ENISA SRP DOSSIER', docCX, 610, {
-      font: '800 22px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
-      color: '#f8fafc',
-      progress: enterP,
-    });
-    drawKineticLabel(ctx, '1-CLICK VENDOR SUBMISSION · NEVER AUTO-FILES', docCX, 638, {
-      font: '600 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace',
-      color: '#7dd3fc',
-      progress: enterP,
     });
 
     // -----------------------------------------------------------------------
@@ -2754,7 +2728,7 @@
       ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      // Core "10 YR" emblem inside crystal
+      // Core "10 YR" emblem inside crystal (clean, no duplicate caption wall below)
       ctx.font = '900 42px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#ecfdf5';
       ctx.textAlign = 'center';
@@ -2762,19 +2736,7 @@
       ctx.fillText('10 YR', vaultCX, vy - 8);
       ctx.font = '700 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#fbbf24';
-      ctx.fillText('WORM LOCKED', vaultCX, vy + 24);
-
-      // Vault caption
-      drawKineticLabel(ctx, '10-YEAR WORM EVIDENCE VAULT', vaultCX, 610, {
-        font: '800 22px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
-        color: '#f8fafc',
-        progress: vaultP,
-      });
-      drawKineticLabel(ctx, 'R2 / S3 OBJECT LOCK · RFC-3161 TSA · SHA-256 SEALED', vaultCX, 638, {
-        font: '600 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace',
-        color: '#34d399',
-        progress: vaultP,
-      });
+      ctx.fillText('WORM LOCK', vaultCX, vy + 24);
       ctx.restore();
     }
 
@@ -2842,9 +2804,6 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(verifiedP > 0.35 ? '200 OK' : '402', gateX, railY);
-      ctx.font = '700 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillStyle = gateCol;
-      ctx.fillText(verifiedP > 0.35 ? 'ATTESTATION VERIFIED' : 'PAYMENT REQUIRED', gateX, railY + 74);
 
       // Lightning-fast HTTP x402 $0.03 Base USDC Bolt!
       if (boltFire > 0 && boltFire < 1.35) {
@@ -2897,9 +2856,7 @@
       // Crisp floating center badge over the x402 rail
       drawPillBadge(
         ctx,
-        verifiedP > 0.35
-          ? 'HTTP x402  ·  $0.03 USDC SETTLED (BASE)  →  LIVE ED25519 ATTESTATION'
-          : 'HTTP x402 M2M RAIL  ·  $0.03 BASE USDC MICRO-PAYMENT',
+        verifiedP > 0.35 ? '$0.03 USDC · x402 VERIFIED' : 'HTTP x402 · $0.03 USDC',
         VW * 0.5,
         railY - 46,
         {
@@ -3004,27 +2961,15 @@
       ctx.fill();
       drawGlow(ctx, col === '#38bdf8' ? 'cyan' : 'gold', bx, baseY, 26, 0.8 * activeP);
 
-      ctx.font = '800 17px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.fillText(dateTxt, bx, baseY + 30);
-      ctx.font = '600 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+      ctx.font = '800 16px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = col;
-      ctx.fillText(subTxt, bx, baseY + 52);
+      ctx.textAlign = 'center';
+      ctx.fillText(dateTxt, bx, baseY + 32);
       ctx.restore();
     };
 
-    drawDeadlineBeacon(sepX, 'SEPT 2026', 'EU CRA ART. 14 MANDATORY', '#38bdf8', smoothstep(0.6, 1.8, localT));
-    drawDeadlineBeacon(decX, 'DEC 2027',  'CRA-FILE ANNEX VII EXPANSION', '#fbbf24', smoothstep(2.0, 3.2, localT));
-
-    // 250k+ global vendors badge on left
-    drawPillBadge(ctx, '250,000+ GLOBAL SOFTWARE VENDORS IN SCOPE', 425, 165, {
-      accent: '#38bdf8',
-      bg: 'rgba(8, 18, 34, 0.82)',
-      textColor: '#e0f2fe',
-      alpha: enterP,
-      fontSize: 14,
-    });
+    drawDeadlineBeacon(sepX, 'SEPT 2026', '', '#38bdf8', smoothstep(0.6, 1.8, localT));
+    drawDeadlineBeacon(decX, 'DEC 2027',  '', '#fbbf24', smoothstep(2.0, 3.2, localT));
     ctx.restore();
 
     // 3) Soaring Volumetric Light-Curve (Core CRA Switch + CRA-File Expansion -> $2.4M+ ARR)
@@ -3116,32 +3061,18 @@
       ctx.stroke();
       ctx.restore();
 
-      // Glowing leading tip flare
+      // Leading tip flare
       const tipU = maxStep / steps;
       const tipX = lerp(x0, x1, tipU);
       const tipY = curveY(tipU);
       drawGlow(ctx, 'gold', tipX, tipY, 85 + finaleP * 60, 0.95);
       drawGlow(ctx, 'mint', tipX, tipY, 150 + finaleP * 75, 0.55);
 
-      // Pricing Tier Floating Ribbons cleanly nested inside the stacked aurora wedges
-      const tierP = smoothstep(3.8, 5.2, localT);
-      if (tierP > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = tierP;
-        ctx.font = '800 15.5px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#fde68a';
-        ctx.fillText('+ CRA-FILE ANNEX VII  $149–$899/mo', 1695, 540);
-        ctx.fillStyle = '#a7f3d0';
-        ctx.fillText('CRA SWITCH CORE  $49 · $149 · $399/mo', 1695, 712);
-        ctx.restore();
-      }
-
-      // 4) Three Radiant Milestone Beacons: 50 -> 250 -> 1,000 ORGS
+      // 4) Three Clean Milestone Beacons: 50 -> 250 -> 1,000 ORGS (no colliding sub-labels)
       const milestones = [
-        { u: 0.25, label: '50 ORGS',    sub: 'SEED LAUNCH',  col: '#38bdf8', glow: 'cyan' },
-        { u: 0.58, label: '250 ORGS',   sub: 'ART. 14 WAVE', col: '#34d399', glow: 'mint' },
-        { u: 0.94, label: '1,000 ORGS', sub: 'CRA-FILE SCALE', col: '#fbbf24', glow: 'gold' },
+        { u: 0.25, label: '50 ORGS',    col: '#38bdf8', glow: 'cyan' },
+        { u: 0.58, label: '250 ORGS',   col: '#34d399', glow: 'mint' },
+        { u: 0.94, label: '1,000 ORGS', col: '#fbbf24', glow: 'gold' },
       ];
       milestones.forEach((ms) => {
         if (tipU < ms.u) return;
@@ -3151,22 +3082,19 @@
         ctx.save();
         ctx.translate(mx, my);
         ctx.scale(mPop, mPop);
-        drawGlow(ctx, ms.glow, 0, 0, 38, 0.85);
+        drawGlow(ctx, ms.glow, 0, 0, 36, 0.82);
         ctx.beginPath();
-        ctx.arc(0, 0, 10, 0, TAU);
+        ctx.arc(0, 0, 9.5, 0, TAU);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.strokeStyle = ms.col;
-        ctx.lineWidth = 3.5;
+        ctx.lineWidth = 3.2;
         ctx.stroke();
 
-        ctx.font = '800 18px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+        ctx.font = '800 17px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
-        ctx.fillText(ms.label, 0, -28);
-        ctx.font = '600 12px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-        ctx.fillStyle = ms.col;
-        ctx.fillText(ms.sub, 0, -50);
+        ctx.fillText(ms.label, 0, -26);
         ctx.restore();
       });
 
@@ -3201,13 +3129,13 @@
       ctx.fillText('$2.4M+ ARR', 0, 0);
 
       ctx.shadowBlur = 0;
-      ctx.font = '700 22px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+      ctx.font = '700 20px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#e2e8f0';
-      ctx.fillText('CRA SWITCH  ·  CRASWITCH.DEV', 0, 88);
+      ctx.fillText('CRA SWITCH  ·  CRASWITCH.DEV', 0, 86);
 
-      ctx.font = '600 15px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+      ctx.font = '600 14px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#34d399';
-      ctx.fillText('ZERO-UI EU CRA COMPLIANCE  ·  FLIP THE SWITCH', 0, 118);
+      ctx.fillText('$49–$899/MO  ·  250K+ EU VENDORS', 0, 116);
       ctx.restore();
     }
 
@@ -3226,10 +3154,8 @@
   const iconPause = document.getElementById('iconPause');
   const btnRestart = document.getElementById('btnRestart');
   const btnSpeed = document.getElementById('btnSpeed');
-  const btnSound = document.getElementById('btnSound');
-  const soundLabel = document.getElementById('soundLabel');
-  const iconMuted = document.getElementById('iconMuted');
-  const iconSound = document.getElementById('iconSound');
+  const btnVoice = document.getElementById('btnVoice');
+  const btnMusic = document.getElementById('btnMusic');
   const btnFullscreen = document.getElementById('btnFullscreen');
   const timeline = document.getElementById('timeline');
   const timelineTrack = document.getElementById('timelineTrack');
@@ -3240,8 +3166,7 @@
   const subModeBtns = Array.from(document.querySelectorAll('.seg-btn'));
   const subtitlePill = document.getElementById('subtitlePill');
   const subTag = document.getElementById('subTag');
-  const subLayman = document.getElementById('subLayman');
-  const subSep = document.getElementById('subSep');
+  const subSimple = document.getElementById('subSimple');
   const subTech = document.getElementById('subTech');
 
   let viewW = window.innerWidth;
@@ -3264,7 +3189,7 @@
   let speedIdx = 0;
   let isPlaying = true;
   let isScrubbing = false;
-  let subMode = 'both'; // 'both' | 'layman' | 'tech'
+  let subMode = 'simple'; // 'simple' | 'tech' | 'off'
   let currentTime = 0.0;
   let lastFrameMs = performance.now();
   let lastSubIdx = -1;
@@ -3285,6 +3210,12 @@
   }
 
   function updateSubtitleUI(t, force = false) {
+    if (subMode === 'off') {
+      subtitlePill.classList.add('hidden');
+      return;
+    }
+    subtitlePill.classList.remove('hidden');
+
     let idx = 0;
     for (let i = 0; i < SUBTITLES.length; i++) {
       if (t >= SUBTITLES[i].t0 && t < SUBTITLES[i].t1) {
@@ -3299,12 +3230,11 @@
 
     subTag.textContent = act.roman;
     subTag.className = `sub-tag${act.tagClass ? ' ' + act.tagClass : ''}`;
-    subLayman.textContent = item.layman;
+    subSimple.textContent = item.simple;
     subTech.textContent = item.tech;
 
-    subLayman.style.display = subMode === 'tech' ? 'none' : 'inline';
-    subTech.style.display = subMode === 'layman' ? 'none' : 'inline';
-    subSep.style.display = subMode === 'both' ? 'inline' : 'none';
+    subSimple.style.display = subMode === 'tech' ? 'none' : 'inline';
+    subTech.style.display = subMode === 'tech' ? 'inline' : 'none';
   }
 
   function updateControlsUI(t) {
@@ -3374,13 +3304,19 @@
     resetIdleTimer();
   });
 
-  btnSound.addEventListener('click', () => {
-    const next = !audio.enabled;
-    audio.setEnabled(next, currentTime, isPlaying);
-    btnSound.classList.toggle('active', next);
-    iconMuted.style.display = next ? 'none' : 'block';
-    iconSound.style.display = next ? 'block' : 'none';
-    if (soundLabel) soundLabel.textContent = next ? '♫ Dreamwave: On' : '♫ Dreamwave: Off';
+  btnVoice.addEventListener('click', () => {
+    const next = !audio.voiceOn;
+    audio.setVoice(next, currentTime, isPlaying);
+    btnVoice.classList.toggle('active', next);
+    btnVoice.setAttribute('aria-pressed', String(next));
+    resetIdleTimer();
+  });
+
+  btnMusic.addEventListener('click', () => {
+    const next = !audio.musicOn;
+    audio.setMusic(next, currentTime, isPlaying);
+    btnMusic.classList.toggle('active', next);
+    btnMusic.setAttribute('aria-pressed', String(next));
     resetIdleTimer();
   });
 
@@ -3403,7 +3339,7 @@
 
   subModeBtns.forEach((b) => {
     b.addEventListener('click', () => {
-      subMode = b.dataset.mode || 'both';
+      subMode = b.dataset.mode || 'simple';
       subModeBtns.forEach((x) => x.classList.toggle('active', x === b));
       updateSubtitleUI(currentTime, true);
       resetIdleTimer();
@@ -3443,8 +3379,10 @@
       updatePlayIcons();
     } else if (e.key === 'r' || e.key === 'R') {
       seekTo(0);
+    } else if (e.key === 'v' || e.key === 'V') {
+      btnVoice.click();
     } else if (e.key === 'm' || e.key === 'M') {
-      btnSound.click();
+      btnMusic.click();
     } else if (e.key === 'f' || e.key === 'F') {
       btnFullscreen.click();
     } else if (e.key === 'ArrowRight') {
@@ -3465,6 +3403,13 @@
       audio.setPlaying(isPlaying, currentTime);
     }
   });
+
+  window.__CRA_SWITCH_CINEMA__ = {
+    seek: (sec) => seekTo(sec),
+    pause: () => { isPlaying = false; updatePlayIcons(); },
+    play: () => { isPlaying = true; updatePlayIcons(); },
+    getState: () => ({ t: currentTime, playing: isPlaying, speed: SPEEDS[speedIdx], subMode, voiceOn: audio.voiceOn, musicOn: audio.musicOn })
+  };
 
   // Render a single frame at exact time t
   function renderFrame(t) {
@@ -3515,8 +3460,6 @@
     const dt = Math.min(0.05, Math.max(0, (nowMs - lastFrameMs) / 1000));
     lastFrameMs = nowMs;
 
-    audio.tickFade(dt);
-
     if (isPlaying && !isScrubbing) {
       const prev = currentTime;
       currentTime += dt * SPEEDS[speedIdx];
@@ -3531,6 +3474,7 @@
       audio.update(currentTime, true);
     }
 
+    audio.tickFade(dt, currentTime, isPlaying && !isScrubbing);
     renderFrame(currentTime);
     updateControlsUI(currentTime);
     requestAnimationFrame(tick);

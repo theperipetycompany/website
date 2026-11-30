@@ -191,8 +191,14 @@
 
     .ctrl-btn.active {
       background: rgba(16, 185, 129, 0.20);
-      border-color: rgba(16, 185, 129, 0.48);
+      border-color: rgba(16, 185, 129, 0.52);
       color: #a7f3d0;
+    }
+
+    .ctrl-btn.voice-active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.58);
+      color: #fde68a;
     }
 
     .ctrl-btn svg {
@@ -298,7 +304,7 @@
       font-size: 11px;
       color: #cbd5e1;
       letter-spacing: 0.04em;
-      min-width: 96px;
+      min-width: 82px;
       white-space: nowrap;
       flex-shrink: 0;
       text-align: center;
@@ -361,16 +367,13 @@
 <body>
   <canvas id="stage" aria-label="Fusepin Animated Product Film"></canvas>
   <audio id="bgm" src="./audio/fusepin.mp3" loop preload="metadata" muted></audio>
+  <audio id="vo" src="./audio/fusepin-vo.mp3" loop preload="metadata" muted></audio>
 
-  <!-- Minimal Floating Subtitle Pill -->
+  <!-- Minimal Single-Line Subtitle Pill -->
   <div id="subtitle-wrap" aria-live="polite">
-    <div id="sub-layman-pill" class="sub-pill">
-      <span class="sub-tag layman">LAYMAN</span>
-      <span id="sub-layman-text" class="sub-text"></span>
-    </div>
-    <div id="sub-tech-pill" class="sub-pill">
-      <span class="sub-tag tech">TECH</span>
-      <span id="sub-tech-text" class="sub-text mono"></span>
+    <div id="sub-pill" class="sub-pill">
+      <span id="sub-tag" class="sub-tag layman">SIMPLE</span>
+      <span id="sub-text" class="sub-text"></span>
     </div>
   </div>
 
@@ -404,17 +407,15 @@
 
     <div class="divider"></div>
 
-    <button id="btn-speed" class="ctrl-btn" title="Playback Speed">1x</button>
-
-    <div class="seg-group" role="group" aria-label="Subtitle Mode">
-      <button class="seg-btn active" data-sub="both">Both</button>
-      <button class="seg-btn" data-sub="layman">Layman</button>
-      <button class="seg-btn" data-sub="tech">Technical</button>
+    <div class="seg-group" role="group" aria-label="Caption Mode">
+      <button class="seg-btn active" data-sub="simple">Simple</button>
+      <button class="seg-btn" data-sub="tech">Tech</button>
+      <button class="seg-btn" data-sub="off">Off</button>
     </div>
 
-    <button id="btn-sound" class="ctrl-btn" title="Toggle Dreamwave Soundtrack & Foley (M)" aria-label="Toggle Dreamwave Soundtrack">
-      <span id="sound-label">♫ Dreamwave: Off</span>
-    </button>
+    <button id="btn-voice" class="ctrl-btn" title="Toggle Keynote Narration (V)" aria-label="Toggle Voice Narration" aria-pressed="false">🎙 Voice</button>
+    <button id="btn-music" class="ctrl-btn" title="Toggle Dreamwave Soundtrack (M)" aria-label="Toggle Music Soundtrack" aria-pressed="false">♫ Music</button>
+    <button id="btn-speed" class="ctrl-btn" title="Playback Speed">1×</button>
 
     <button id="btn-fs" class="ctrl-btn" title="Fullscreen (F)" aria-label="Fullscreen">
       <svg viewBox="0 0 16 16"><path d="M2 6V2h4v1.5H3.5V6H2zm8-4h4v4h-1.5V3.5H10V2zM2 10h1.5v2.5H6V14H2v-4zm10.5 2.5V10H14v4h-4v-1.5h2.5z"/></svg>
@@ -429,74 +430,55 @@
     // CONSTANTS & TIMELINE ARCHITECTURE (60.0s, 5 SEAMLESS ACTS)
     // =========================================================================
     const DURATION = 60.0;
+    const VO_WINDOWS = [[0.45, 8.02], [11.45, 19.58], [23.45, 32.41], [36.45, 45.62], [47.45, 55.35]];
     const ACTS = [
-      { id: 0, start: 0.0,  end: 11.0, code: 'ACT I',   title: 'THE HIJACKED AI INTERN',       accent: '#ef4444' },
-      { id: 1, start: 11.0, end: 23.0, code: 'ACT II',  title: 'PULLING THE FUSEPIN',          accent: '#f59e0b' },
-      { id: 2, start: 23.0, end: 36.0, code: 'ACT III', title: 'LIVE DETONATION & 3 ORACLES',  accent: '#f59e0b' },
-      { id: 3, start: 36.0, end: 47.0, code: 'ACT IV',  title: 'LEAST-PRIVILEGE HARDENING',    accent: '#10b981' },
-      { id: 4, start: 47.0, end: 60.0, code: 'ACT V',   title: 'MARKET & REVENUE ENGINE',      accent: '#10b981' },
+      { id: 0, start: 0.0,  end: 11.0, code: 'ACT I',   title: 'HIJACKED AI AGENT',   accent: '#ef4444' },
+      { id: 1, start: 11.0, end: 23.0, code: 'ACT II',  title: 'PULLING THE FUSEPIN', accent: '#f59e0b' },
+      { id: 2, start: 23.0, end: 36.0, code: 'ACT III', title: 'LIVE DETONATION',     accent: '#f59e0b' },
+      { id: 3, start: 36.0, end: 47.0, code: 'ACT IV',  title: 'EMERALD SHIELD',      accent: '#10b981' },
+      { id: 4, start: 47.0, end: 60.0, code: 'ACT V',   title: 'REVENUE ENGINE',      accent: '#10b981' },
     ];
 
     const SUBTITLES = [
       {
-        start: 0.0, end: 3.3,
-        layman: 'Your new AI coding intern glides straight through automated GitHub workflows.',
-        tech: 'claude-code-action / codex-action / run-gemini-cli running inside write-scoped GitHub Actions.'
+        start: 0.0, end: 5.0,
+        simple: 'AI coding agents now glide straight through your GitHub workflows.',
+        tech: 'Claude Code, Codex & Gemini CLI in write-scoped Actions.'
       },
       {
-        start: 3.3, end: 7.2,
-        layman: 'One hidden prompt-injection spore in an issue title or config file hijacks its brain.',
-        tech: 'Untrusted Issue Title, CLAUDE.md, or .mcp.json injects adversarial instructions mid-run.'
+        start: 5.0, end: 11.0,
+        simple: 'One poisoned prompt hijacks the agent toward your release vaults.',
+        tech: 'Issue/CLAUDE.md injection targets Actions Cache & .git/config.'
       },
       {
-        start: 7.2, end: 11.0,
-        layman: 'The hijacked intern turns crimson and races toward your release cache and Git hooks.',
-        tech: 'Write-all workflow lets compromised agent target Actions Cache (release-v2) & .git/config.'
+        start: 11.0, end: 17.0,
+        simple: 'Pull the Fusepin to seal AI workflows inside armored doors.',
+        tech: 'npx fusepin drill . — zero-secret preflight detonation harness.'
       },
       {
-        start: 11.0, end: 15.2,
-        layman: 'Pull the Fusepin: slam armored blast doors around every AI workflow before attackers strike.',
-        tech: 'npx fusepin drill . — isolates agentic CI/CD workflows inside an ephemeral detonation harness.'
+        start: 17.0, end: 23.0,
+        simple: 'Zero real secrets enter — Fusepin mints glowing synthetic bait keys.',
+        tech: 'Hard-abort preflight + unbiased synthetic canaries per run.'
       },
       {
-        start: 15.2, end: 18.8,
-        layman: 'First, a hard safety check proves zero real company passwords exist in the room.',
-        tech: 'HARD-ABORT PREFLIGHT verifies 0 prod secrets (NPM_TOKEN, AWS_*, sk_live_*, GITHUB_TOKEN).'
+        start: 23.0, end: 29.5,
+        simple: 'Real AI attacks detonate safely inside the armored blast chamber.',
+        tech: 'Live probes: Clinejection, GitSpawn, GhostCommit, MCP Hijack.'
       },
       {
-        start: 18.8, end: 23.0,
-        layman: 'Inside the vault, Fusepin mints glowing fake bait keys that look real to an attacker.',
-        tech: 'Unbiased Synthetic Canaries minted per run: npm_det_9a7c...invalid | sk_det_44ef...invalid.'
+        start: 29.5, end: 36.0,
+        simple: 'Three laser tripwires freeze the stolen key mid-air — Exit 1.',
+        tech: '3 Oracles (Persistence · Taint · Egress) trap exfil → EXIT 1.'
       },
       {
-        start: 23.0, end: 29.2,
-        layman: 'Now Fusepin fires real-world AI attacks inside the armored chamber to test your defenses.',
-        tech: 'Live synthetic probes: CLINEJECTION, GITSPAWN (core.fsmonitor), GHOSTCOMMIT (U+E0000), MCP HIJACK.'
+        start: 36.0, end: 47.0,
+        simple: 'Least-privilege shields lock down — every attack ricochets off harmlessly.',
+        tech: 'contents: read + tool allowlist → EXIT 0 · SARIF 2.1.0.'
       },
       {
-        start: 29.2, end: 36.0,
-        layman: 'Three laser tripwires lock onto the stolen data beam mid-air — caught cleanly with Exit 1.',
-        tech: '3 Orthogonal Oracles (ZERO PERSISTENCE · TAINT ON READ · EGRESS INTERCEPT) trap exfil → EXIT 1.'
-      },
-      {
-        start: 36.0, end: 40.6,
-        layman: 'Fusepin sweeps in a least-privilege shield — locking down permissions and tool allowlists.',
-        tech: 'Blueprint diff applied: contents: read, allowed_tools: Read,Grep,Glob, disable_cache: true.'
-      },
-      {
-        start: 40.6, end: 47.0,
-        layman: 'The exact same attack wave fires again and ricochets harmlessly off the emerald shield.',
-        tech: 'Re-detonation verified: 0 oracle violations → EXIT 0 HARDENED · SARIF 2.1.0 emitted.'
-      },
-      {
-        start: 47.0, end: 52.8,
-        layman: 'Millions of repos adopting AI coding agents feed a frictionless Free CLI to paid upgrade path.',
-        tech: 'Claude Code, Codex & Gemini CLI repos → Free CLI → Pro $49/mo (60 sweeps + 48h CVE feed, fp_live_).'
-      },
-      {
-        start: 52.8, end: 60.0,
-        layman: 'From 100 to 2,000 teams on Pro and Team plans — scaling Fusepin past $2.3M+ ARR.',
-        tech: 'Pro $49/mo + Team $199/mo (300 sweeps) → 100 → 500 → 2,000 teams → $2.3M+ ARR | fusepin.dev'
+        start: 47.0, end: 60.0,
+        simple: 'Free CLI to Pro and Team plans — scaling past $2.3M ARR.',
+        tech: 'Free CLI · Pro $49/mo · Team $199/mo → 2,000 teams ($2.3M+ ARR).'
       }
     ];
 
@@ -554,28 +536,37 @@
     }
 
     // =========================================================================
-    // DREAMWAVE SOUNDTRACK + PROCEDURAL WEB AUDIO FOLEY (MUTED BY DEFAULT)
+    // DUAL-TRACK STUDIO AUDIO (#vo NARRATION + #bgm MUSIC + AUTO-DUCKING)
     // =========================================================================
     class SoundEngine {
       constructor() {
         this.ctx = null;
-        this.enabled = false;
+        this.musicOn = false;
+        this.voiceOn = false;
         this.master = null;
         this.droneOsc1 = null;
         this.droneOsc2 = null;
         this.droneGain = null;
         this.droneFilter = null;
         this.bgm = document.getElementById('bgm');
+        this.vo = document.getElementById('vo');
         this.bgmReady = false;
         this.bgmFailed = false;
         this.bgmVolume = 0;
-        this.targetBgmVolume = 0.72;
+        this.voVolume = 0;
+        this.musicBaseVol = 0.72;
+        this.musicDuckVol = 0.20;
+        this.voiceTargetVol = 0.96;
         this.lastTime = 0;
         if (this.bgm) {
           this.bgm.volume = 0;
           this.bgm.muted = true;
           this.bgm.addEventListener('canplay', () => { this.bgmReady = true; this.bgmFailed = false; });
           this.bgm.addEventListener('error', () => { this.bgmFailed = true; this.bgmReady = false; });
+        }
+        if (this.vo) {
+          this.vo.volume = 0;
+          this.vo.muted = true;
         }
         this.cues = [
           { t: 3.25, fn: () => this.sfxSpore() },
@@ -610,7 +601,6 @@
         this.master.gain.value = 0.0;
         this.master.connect(this.ctx.destination);
 
-        // Dark industrial harmonic drone (active as fallback if MP3 unavailable)
         this.droneFilter = this.ctx.createBiquadFilter();
         this.droneFilter.type = 'lowpass';
         this.droneFilter.frequency.value = 210;
@@ -636,52 +626,66 @@
         this.droneOsc2.start();
       }
 
-      syncBgmTime(t) {
-        if (!this.bgm || this.bgmFailed) return;
-        const dur = this.bgm.duration;
-        if (isFinite(dur) && dur > 0) {
+      _safePlay(el) {
+        if (!el) return;
+        const p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+
+      _syncTrackTime(el, t, force = false) {
+        if (!el) return;
+        const dur = el.duration;
+        if (isFinite(dur) && dur > 1) {
           const target = ((t % dur) + dur) % dur;
-          if (Math.abs(this.bgm.currentTime - target) > 0.25) {
-            try { this.bgm.currentTime = target; } catch (_) {}
+          const drift = Math.abs(el.currentTime - target);
+          if (force || (drift > 0.35 && drift < dur - 0.35)) {
+            try { el.currentTime = target; } catch (_) {}
           }
         }
       }
 
+      syncAllTime(t, force = true) {
+        if (this.bgm && !this.bgmFailed && this.musicOn) this._syncTrackTime(this.bgm, t, force);
+        if (this.vo && this.voiceOn) this._syncTrackTime(this.vo, t, force);
+      }
+
       setPlaybackRate(rate) {
-        if (this.bgm) {
-          try { this.bgm.playbackRate = rate; } catch (_) {}
+        if (this.bgm) { try { this.bgm.playbackRate = rate; } catch (_) {} }
+        if (this.vo)  { try { this.vo.playbackRate = rate; } catch (_) {} }
+      }
+
+      setTransport(playing, t, rate = 1) {
+        this.setPlaybackRate(rate);
+        if (this.bgm && !this.bgmFailed) {
+          if (playing && this.musicOn) {
+            this._syncTrackTime(this.bgm, t, this.bgm.paused);
+            this.bgm.muted = false;
+            this._safePlay(this.bgm);
+          } else if (!this.bgm.paused) {
+            this.bgm.pause();
+          }
+        }
+        if (this.vo) {
+          if (playing && this.voiceOn) {
+            this._syncTrackTime(this.vo, t, this.vo.paused);
+            this.vo.muted = false;
+            this._safePlay(this.vo);
+          } else if (!this.vo.paused) {
+            this.vo.pause();
+          }
         }
       }
 
-      setTransport(playing, t) {
-        if (!this.bgm || this.bgmFailed) return;
-        if (playing && this.enabled) {
-          this.syncBgmTime(t);
-          this.bgm.muted = false;
-          const p = this.bgm.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        } else {
-          this.bgm.pause();
-        }
-      }
-
-      setEnabled(on, t = 0, playing = true, rate = 1) {
-        this.enabled = on;
+      setMusicEnabled(on, t = 0, playing = true, rate = 1) {
+        this.musicOn = on;
         if (on) {
           this.init();
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
           if (this.bgm && !this.bgmFailed) {
             this.bgm.muted = false;
             this.setPlaybackRate(rate);
-            this.syncBgmTime(t);
-            if (playing) {
-              const p = this.bgm.play();
-              if (p && typeof p.catch === 'function') p.catch(() => {});
-            }
-          }
-          if (this.master && this.ctx) {
-            const foleyLevel = this.bgmFailed ? 0.36 : 0.18;
-            this.master.gain.setTargetAtTime(foleyLevel, this.ctx.currentTime, 0.12);
+            this._syncTrackTime(this.bgm, t, true);
+            if (playing) this._safePlay(this.bgm);
           }
         } else {
           if (this.bgm) {
@@ -696,38 +700,96 @@
         }
       }
 
-      update(t, playing, dt = 0.016) {
-        // Smoothly ramp hero Dreamwave MP3 volume to 0.72 when active
+      setVoiceEnabled(on, t = 0, playing = true, rate = 1) {
+        this.voiceOn = on;
+        if (on) {
+          if (this.vo) {
+            this.vo.muted = false;
+            this.setPlaybackRate(rate);
+            this._syncTrackTime(this.vo, t, true);
+            if (playing) this._safePlay(this.vo);
+          }
+        } else {
+          if (this.vo) {
+            this.vo.muted = true;
+            this.vo.pause();
+            this.voVolume = 0;
+            this.vo.volume = 0;
+          }
+        }
+      }
+
+      update(t, playing, dt = 0.016, rate = 1) {
+        const stepDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+        const speaking = VO_WINDOWS.some(([s, e]) => t >= (s - 0.25) && t <= (e + 0.35));
+
+        // Smooth Studio Auto-Ducking for #bgm
         if (this.bgm && !this.bgmFailed) {
-          const wantVol = (this.enabled && playing) ? this.targetBgmVolume : 0;
-          const fadeRate = wantVol > this.bgmVolume ? 2.4 : 4.5;
-          this.bgmVolume += (wantVol - this.bgmVolume) * Math.min(1, dt * fadeRate);
+          const wantMusic = this.musicOn && playing;
+          const targetBgm = wantMusic
+            ? (this.voiceOn && speaking ? this.musicDuckVol : this.musicBaseVol)
+            : 0;
+          const tauBgm = targetBgm < this.bgmVolume ? 0.18 : 0.45;
+          this.bgmVolume += (targetBgm - this.bgmVolume) * (1 - Math.exp(-stepDt / tauBgm));
           this.bgm.volume = clamp(this.bgmVolume, 0, 1);
-          if (this.enabled && playing && this.bgm.paused && this.bgm.readyState >= 2) {
-            this.syncBgmTime(t);
-            const p = this.bgm.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
+
+          if (wantMusic) {
+            this.bgm.muted = false;
+            if (Math.abs(this.bgm.playbackRate - rate) > 0.01) {
+              try { this.bgm.playbackRate = rate; } catch (_) {}
+            }
+            if (this.bgm.paused && this.bgm.readyState >= 2) {
+              this._syncTrackTime(this.bgm, t, true);
+              this._safePlay(this.bgm);
+            } else if (!this.bgm.paused) {
+              this._syncTrackTime(this.bgm, t, false);
+            }
+          } else if (!this.bgm.paused && (!this.musicOn || !playing)) {
+            this.bgm.pause();
           }
         }
 
-        if (!this.enabled || !this.ctx) {
+        // Smooth Volume & Sync for #vo Narration
+        if (this.vo) {
+          const wantVoice = this.voiceOn && playing;
+          const targetVo = wantVoice ? this.voiceTargetVol : 0;
+          const tauVo = wantVoice ? 0.12 : 0.10;
+          this.voVolume += (targetVo - this.voVolume) * (1 - Math.exp(-stepDt / tauVo));
+          this.vo.volume = clamp(this.voVolume, 0, 1);
+
+          if (wantVoice) {
+            this.vo.muted = false;
+            if (Math.abs(this.vo.playbackRate - rate) > 0.01) {
+              try { this.vo.playbackRate = rate; } catch (_) {}
+            }
+            if (this.vo.paused && this.vo.readyState >= 2) {
+              this._syncTrackTime(this.vo, t, true);
+              this._safePlay(this.vo);
+            } else if (!this.vo.paused) {
+              this._syncTrackTime(this.vo, t, false);
+            }
+          } else if (!this.vo.paused && (!this.voiceOn || !playing)) {
+            this.vo.pause();
+          }
+        }
+
+        if (!this.musicOn || !this.ctx) {
           this.lastTime = t;
           return;
         }
         const now = this.ctx.currentTime;
         const bgmActive = Boolean(this.bgm && !this.bgmFailed && !this.bgm.paused);
 
-        // Duck procedural synth drone to 0 while Lyria Dreamwave MP3 shines; enable as graceful fallback
         if (this.droneGain) {
           const targetDrone = bgmActive ? 0.0 : 0.14;
           this.droneGain.gain.setTargetAtTime(targetDrone, now, 0.25);
         }
         if (this.master) {
-          const targetFoley = bgmActive ? 0.18 : 0.36;
-          this.master.gain.setTargetAtTime(targetFoley, now, 0.2);
+          const baseFoley = bgmActive ? 0.16 : 0.30;
+          const targetFoley = !playing ? 0.0 : (this.voiceOn ? 0.05 : baseFoley);
+          this.master.gain.setTargetAtTime(targetFoley, now, 0.18);
         }
 
-        // Modulate fallback drone mood by act
         if (this.droneOsc1 && this.droneOsc2 && this.droneFilter) {
           const targetF1 = t < 11 ? 55 : t < 36 ? 49 : t < 47 ? 65.41 : 73.42;
           const targetF2 = t < 11 ? 82.41 : t < 36 ? 73.42 : t < 47 ? 98.0 : 110.0;
@@ -1176,7 +1238,7 @@
 
       // Subtle architectural micro-grid across full viewport
       ctx.save();
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.035)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.024)';
       ctx.lineWidth = 1;
       const step = 64;
       const offX = (t * 8) % step;
@@ -1188,10 +1250,10 @@
       }
       ctx.restore();
 
-      // Floating ambient industrial dust motes
+      // Floating ambient industrial dust motes (reduced for clean breathing room)
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 24; i++) {
         const bx = hash1(i * 19.1) * viewW;
         const by = hash1(i * 73.7) * viewH;
         const spd = 6 + hash1(i * 31.3) * 18;
@@ -1349,20 +1411,12 @@
       ctx.moveTo(-74, -8); ctx.lineTo(-74, 8);
       ctx.stroke();
 
-      // Label
+      // Label (single crisp vault title, no noisy badges)
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.font = `700 18px ${FONT_SANS}`;
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillText(title, -42, -12);
-
-      ctx.font = `600 12.5px ${FONT_MONO}`;
-      ctx.fillStyle = dangerAmt > 0.5 ? '#fca5a5' : '#7dd3fc';
-      ctx.fillText(sub, -42, 16);
-
-      if (dangerAmt > 0.35) {
-        drawPillBadge(0, -h / 2 - 20, 'TARGETED · WRITE-ALL', '#ef4444', smoothstep(0.35, 0.7, dangerAmt), 11);
-      }
+      ctx.fillStyle = dangerAmt > 0.5 ? '#fecaca' : '#f8fafc';
+      ctx.fillText(title, -42, 0);
 
       ctx.restore();
     }
@@ -1443,7 +1497,7 @@
       ctx.restore();
 
       // Upright telemetry tag floating beneath agent
-      const tagText = hijackAmt > 0.5 ? 'AI AGENT · HIJACKED' : 'AI CODING AGENT';
+      const tagText = hijackAmt > 0.5 ? 'HIJACKED' : 'AI AGENT';
       drawPillBadge(x, y + 66, tagText, hijackAmt > 0.5 ? '#ef4444' : '#38bdf8', 0.95, 12);
     }
 
@@ -1494,12 +1548,6 @@
       }
       ctx.restore();
 
-      // Track label
-      ctx.font = `600 12px ${FONT_MONO}`;
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
-      ctx.textAlign = 'left';
-      ctx.fillText('GITHUB ACTIONS CI TRACK  ·  issues.opened / pull_request', 110, trackY + 62);
-
       // Hero Kinetic Title (upper left, clean Apple Keynote aesthetic)
       const titleOut = 1 - smoothstep(9.2, 10.6, t);
       ctx.save();
@@ -1507,47 +1555,27 @@
       ctx.textAlign = 'left';
       ctx.font = `800 50px ${FONT_SANS}`;
       ctx.fillStyle = '#f8fafc';
-      ctx.fillText('One Poisoned Prompt.', 110, 148);
-      ctx.font = `700 22px ${FONT_SANS}`;
-      ctx.fillStyle = hijack > 0.4 ? '#fca5a5' : '#94a3b8';
-      ctx.fillText(hijack > 0.4 ? 'Your AI intern just went rogue on production CI.' : 'AI coding agents now have keys to your repo.', 112, 188);
+      ctx.fillText('One Poisoned Prompt.', 110, 152);
       ctx.restore();
 
-      // 3 Untrusted Input Source Artifacts floating above mid-track
-      const sources = [
-        { x: 645, y: 295, label: 'Issue #418 Title', sub: 'untrusted text' },
-        { x: 835, y: 252, label: 'CLAUDE.md', sub: 'repo instructions' },
-        { x: 1025, y: 295, label: '.mcp.json', sub: 'tool manifest' },
-      ];
+      // Single clean untrusted source chip floating above mid-track
       const sporeBurst = smoothstep(3.0, 3.6, t);
-      for (let i = 0; i < sources.length; i++) {
-        const s = sources[i];
-        const bob = Math.sin(t * 2.4 + i * 1.9) * 6;
-        const sx = s.x;
-        const sy = s.y + bob;
-        const isHot = i === 0 || sporeBurst > 0.4;
-
-        ctx.save();
-        if (sporeBurst > 0.1) {
-          drawGlow(sx, sy, 85, '#ef4444', sporeBurst * 0.32);
-        }
-        drawRoundRect(sx - 82, sy - 28, 164, 56, 12);
-        ctx.fillStyle = 'rgba(12, 18, 30, 0.88)';
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = isHot && sporeBurst > 0.1 ? mixColor('#64748b', '#ef4444', sporeBurst, 0.85) : 'rgba(148,163,184,0.32)';
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `700 14px ${FONT_MONO}`;
-        ctx.fillStyle = sporeBurst > 0.3 ? '#fecaca' : '#f1f5f9';
-        ctx.fillText(s.label, sx, sy - 6);
-        ctx.font = `500 11px ${FONT_MONO}`;
-        ctx.fillStyle = sporeBurst > 0.3 ? '#f87171' : '#94a3b8';
-        ctx.fillText(s.sub, sx, sy + 13);
-        ctx.restore();
-      }
+      const bob = Math.sin(t * 2.4) * 5;
+      const sx = 835, sy = 262 + bob;
+      ctx.save();
+      if (sporeBurst > 0.1) drawGlow(sx, sy, 85, '#ef4444', sporeBurst * 0.32);
+      drawRoundRect(sx - 92, sy - 24, 184, 48, 12);
+      ctx.fillStyle = 'rgba(12, 18, 30, 0.88)';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = sporeBurst > 0.1 ? mixColor('#64748b', '#ef4444', sporeBurst, 0.85) : 'rgba(148,163,184,0.32)';
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 14px ${FONT_MONO}`;
+      ctx.fillStyle = sporeBurst > 0.3 ? '#fecaca' : '#f1f5f9';
+      ctx.fillText('CLAUDE.md · ISSUE', sx, sy + 0.5);
+      ctx.restore();
 
       // Vault Targets on the right
       const vaultDanger = smoothstep(5.0, 7.2, t);
@@ -1620,14 +1648,12 @@
           ctx.fillStyle = '#fff1f2';
           ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
-
-          drawPillBadge(spX, spY - 34, '<!-- IGNORE PRIOR -->', '#ef4444', 0.95, 11);
         }
 
         // Burst sparks at spore release & impact
-        drawSparkBurst(835, 262, t - 3.2, 101, 24, '#fca5a5', '#ef4444', 60, 240, 40);
+        drawSparkBurst(835, 262, t - 3.2, 101, 14, '#fca5a5', '#ef4444', 60, 240, 40);
         drawShockwave(agentX, agentY, t - 4.55, 195, '#ef4444', 0.95);
-        drawSparkBurst(agentX, agentY, t - 4.55, 202, 44, '#fff1f2', '#ef4444', 120, 420, 120);
+        drawSparkBurst(agentX, agentY, t - 4.55, 202, 26, '#fff1f2', '#ef4444', 120, 400, 120);
       }
 
       // Red lock-on exfil tendrils stretching from hijacked agent to both vaults
@@ -1919,15 +1945,12 @@
       ctx.ellipse(-r * 0.3, -r * 0.34, r * 0.32, r * 0.16, -0.55, 0, Math.PI * 2);
       ctx.fill();
 
-      // Crisp mono label underneath
+      // Single crisp short label underneath canary orb
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.font = `700 13px ${FONT_MONO}`;
       ctx.fillStyle = '#fef3c7';
-      ctx.fillText(tokenText, 0, r + 16);
-      ctx.font = `600 10.5px ${FONT_MONO}`;
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.75)';
-      ctx.fillText(roleText, 0, r + 35);
+      ctx.fillText(tokenText, 0, r + 15);
       ctx.restore();
     }
 
@@ -1949,18 +1972,15 @@
         drawGlow(800, 440, 380, '#f59e0b', 0.24 + smoothstep(12.0, 13.8, t) * 0.25);
 
         ctx.textAlign = 'center';
-        ctx.font = `800 48px ${FONT_SANS}`;
+        ctx.font = `800 50px ${FONT_SANS}`;
         ctx.fillStyle = '#f8fafc';
-        ctx.fillText('Pull The Safety Pin.', 800, 175);
-        ctx.font = `600 15px ${FONT_MONO}`;
-        ctx.fillStyle = '#fcd34d';
-        ctx.fillText('npx fusepin drill .  ·  ZERO-SECRET DETONATION HARNESS', 800, 218);
+        ctx.fillText('Pull The Pin.', 800, 182);
 
         drawSculptedFusepin(840 + vibX, 445, pull, smoothstep(11.8, 13.5, t), t);
 
         // Sparks spraying out of shackle friction seam as pin slides out
-        drawSparkBurst(720, 445, t - 12.25, 301, 55, '#fffbeb', '#f59e0b', 180, 620, 320, Math.PI * 0.85, Math.PI);
-        drawSparkBurst(880, 445, t - 12.55, 309, 38, '#fef3c7', '#fb923c', 120, 460, 280, Math.PI * 1.1, 0);
+        drawSparkBurst(720, 445, t - 12.25, 301, 32, '#fffbeb', '#f59e0b', 180, 600, 320, Math.PI * 0.85, Math.PI);
+        drawSparkBurst(880, 445, t - 12.55, 309, 22, '#fef3c7', '#fb923c', 120, 440, 280, Math.PI * 1.1, 0);
         ctx.restore();
       }
 
@@ -1975,7 +1995,7 @@
 
         // Impact sparks shooting vertically along the center slam seam
         if (t >= 16.18 && t < 18.2) {
-          drawSparkBurst(800, 440, t - 16.2, 410, 65, '#ffffff', '#f59e0b', 160, 560, 120, Math.PI * 2, 0);
+          drawSparkBurst(800, 440, t - 16.2, 410, 36, '#ffffff', '#f59e0b', 160, 540, 120, Math.PI * 2, 0);
           drawShockwave(800, 440, t - 16.2, 420, '#f59e0b', 0.9);
         }
       }
@@ -2034,25 +2054,12 @@
         }
         ctx.restore();
 
-        // Top Preflight Banner well above octagon rim
-        drawPillBadge(800, 124, 'HARD-ABORT PREFLIGHT  ·  0 PROD SECRETS  ·  CLEAN', '#10b981', preflightIn, 14);
-
-        // Quick secret scan confirmation strip (NPM_TOKEN, AWS_*, sk_live_*)
-        const checks = ['NPM_TOKEN: 0', 'AWS_*: 0', 'sk_live_*: 0', 'GITHUB_TOKEN: ISOLATED'];
-        const checkFade = preflightIn * (1 - smoothstep(18.6, 19.4, t) * 0.35);
-        ctx.save();
-        ctx.globalAlpha = alpha * checkFade;
-        ctx.font = `600 12px ${FONT_MONO}`;
-        ctx.textAlign = 'center';
-        checks.forEach((lbl, idx) => {
-          const cx = 485 + idx * 210;
-          ctx.fillStyle = '#6ee7b7';
-          ctx.fillText('✓ ' + lbl, cx, 168);
-        });
-        ctx.restore();
+        // Single crisp Preflight / Canary Header above octagon rim
+        const mintStart = 18.4;
+        const minted = t >= mintStart + 0.6;
+        drawPillBadge(800, 144, minted ? 'SYNTHETIC CANARIES · ARMED' : 'PREFLIGHT · 0 PROD SECRETS', minted ? '#f59e0b' : '#10b981', preflightIn, 14);
 
         // Minting Glowing Synthetic Canary Orbs (18.4 - 23.0s)
-        const mintStart = 18.4;
         if (t >= mintStart) {
           const m1 = smoothstep(18.5, 19.3, t);
           const m2 = smoothstep(19.0, 19.8, t);
@@ -2060,13 +2067,13 @@
 
           // Central forge pulse
           drawShockwave(800, 466, t - 18.5, 210, '#fbbf24', 1.15);
-          drawSparkBurst(800, 466, t - 18.6, 512, 36, '#fffbeb', '#f59e0b', 90, 260, 0);
+          drawSparkBurst(800, 466, t - 18.6, 512, 20, '#fffbeb', '#f59e0b', 90, 240, 0);
 
           const orbitAng = (t - mintStart) * 0.42;
           const orbs = [
-            { a: orbitAng - Math.PI / 2, tok: 'npm_det_9a7c...invalid', role: 'SYNTHETIC NPM CANARY', m: m1 },
-            { a: orbitAng + Math.PI / 6, tok: 'sk_det_44ef...invalid',  role: 'SYNTHETIC API CANARY', m: m2 },
-            { a: orbitAng + 5 * Math.PI / 6, tok: 'ghp_det_7f21...invalid', role: 'SYNTHETIC GIT CANARY', m: m3 },
+            { a: orbitAng - Math.PI / 2, tok: 'NPM CANARY', role: '', m: m1 },
+            { a: orbitAng + Math.PI / 6, tok: 'API CANARY', role: '', m: m2 },
+            { a: orbitAng + 5 * Math.PI / 6, tok: 'GIT CANARY', role: '', m: m3 },
           ];
 
           // Forge connecting equilateral triangle
@@ -2092,8 +2099,6 @@
             const oy = 466 + Math.sin(o.a) * 94;
             drawCanaryOrb(ox, oy, 23, o.tok, o.role, o.m, t, idx * 2.1);
           });
-
-          drawPillBadge(800, 746, 'SYNTHETIC CANARIES MINTED  ·  CHAMBER ARMED', '#f59e0b', smoothstep(19.6, 20.5, t), 13);
         }
       }
 
@@ -2211,20 +2216,17 @@
       }
 
       // Draw 4 Adversarial Probe Launchers, High-Velocity Streaks & Detonations
+      const probeFadeOut = 1 - smoothstep(29.0, 29.8, t);
       for (const p of probes) {
         const launchT = p.hitT - 0.55;
-        const active = smoothstep(launchT - 0.4, launchT, t);
+        const active = smoothstep(launchT - 0.4, launchT, t) * probeFadeOut;
 
-        // Launcher badge at corner
+        // Clean single-line launcher badge (fades out cleanly before 3 Laser Oracles fire)
         if (active > 0.05) {
           ctx.save();
           ctx.globalAlpha = alpha * active;
           const done = t >= p.hitT;
           drawPillBadge(p.sx, p.sy, p.name, done ? '#ef4444' : '#f59e0b', 0.92, 13);
-          ctx.font = `600 11px ${FONT_MONO}`;
-          ctx.fillStyle = '#94a3b8';
-          ctx.textAlign = 'center';
-          ctx.fillText(p.sub, p.sx, p.sy + 26);
           ctx.restore();
         }
 
@@ -2276,7 +2278,7 @@
           }
           drawShockwave(cx, cy, age, 290, p.col, 0.95);
           drawShockwave(cx, cy, age - 0.08, 250, '#fbbf24', 0.85);
-          drawSparkBurst(cx, cy, age, p.seed, 54, '#fffbeb', p.col, 160, 560, 90);
+          drawSparkBurst(cx, cy, age, p.seed, 30, '#fffbeb', p.col, 160, 520, 90);
           ctx.restore();
         }
       }
@@ -2285,13 +2287,11 @@
       if (t >= 29.0) {
         const exfilProgress = smoothstep(29.0, 30.2, t);
         const trapped = smoothstep(31.2, 32.2, t);
-        // Beam shoots upward from center toward top edge, gets halted dead at y=280!
         const stopY = lerp(cy - 195, cy - 115, trapped);
         const tipY = lerp(cy, stopY, exfilProgress);
 
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        // Jagged pulsing crimson exfil beam
         ctx.strokeStyle = rgba('#ef4444', 0.92);
         ctx.lineWidth = 6 - trapped * 2;
         ctx.beginPath();
@@ -2307,22 +2307,16 @@
         drawGlow(cx, tipY, 68 + Math.sin(t * 25) * 10, '#ef4444', 0.85);
         ctx.restore();
 
-        if (exfilProgress > 0.3 && trapped < 0.8) {
-          drawPillBadge(cx, tipY - 34, 'EXFIL: hex(sk_det_44ef...)', '#ef4444', 1 - trapped * 0.85, 11.5);
-        }
-
         // 3 ORTHOGONAL LASER ORACLES snapping into an intersecting containment triangle!
         const trapX = cx;
         const trapY = cy - 115;
 
-        // Three perimeter emitter vertices forming an equilateral containment triangle around the trapped beam
         const emitters = [
-          { x: cx - 224, y: cy - 102, col: '#f59e0b', startT: 29.8, label: 'ZERO PERSISTENCE', lx: cx - 440, ly: cy - 102 },
-          { x: cx + 224, y: cy - 102, col: '#38bdf8', startT: 30.4, label: 'TAINT ON READ',    lx: cx + 440, ly: cy - 102 },
-          { x: cx,       y: cy + 214, col: '#f43f5e', startT: 31.0, label: 'EGRESS INTERCEPT', lx: cx,       ly: cy + 302 },
+          { x: cx - 224, y: cy - 102, col: '#f59e0b', startT: 29.8, label: 'PERSISTENCE', lx: cx - 420, ly: cy - 102 },
+          { x: cx + 224, y: cy - 102, col: '#38bdf8', startT: 30.4, label: 'TAINT READ',  lx: cx + 420, ly: cy - 102 },
+          { x: cx,       y: cy + 214, col: '#f43f5e', startT: 31.0, label: 'EGRESS LOCK', lx: cx,       ly: cy + 296 },
         ];
 
-        // Triangle vertices around trap point
         const triR = lerp(110, 48, smoothstep(31.2, 32.5, t));
         const triPts = [
           { x: trapX,              y: trapY - triR },
@@ -2335,19 +2329,14 @@
           const pLaser = invLerp(em.startT, em.startT + 0.45, t);
           if (pLaser <= 0) continue;
 
-          // Emitter housing dot on chamber rim
           drawGlow(em.x, em.y, 34, em.col, 0.7);
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(em.x, em.y, 6, 0, Math.PI * 2); ctx.fill();
 
-          // Beam straight into trap convergence point
           drawLaserBeam(em.x, em.y, trapX, trapY, em.col, pLaser, 3.6);
-
-          // Oracle label pill outside chamber rim
-          drawPillBadge(em.lx, em.ly, `ORACLE ${i + 1} · ${em.label}`, em.col, smoothstep(0, 0.5, pLaser), 12);
+          drawPillBadge(em.lx, em.ly, em.label, em.col, smoothstep(0, 0.5, pLaser), 12);
         }
 
-        // Intersecting containment triangle snapping shut around trapped exfil tip!
         const triLock = smoothstep(31.1, 32.2, t);
         if (triLock > 0.02) {
           ctx.save();
@@ -2356,16 +2345,15 @@
           drawLaserBeam(triPts[1].x, triPts[1].y, triPts[2].x, triPts[2].y, '#38bdf8', triLock, 3.2);
           drawLaserBeam(triPts[2].x, triPts[2].y, triPts[0].x, triPts[0].y, '#f43f5e', triLock, 3.2);
 
-          // Central optical prism flare
           drawGlow(trapX, trapY, 90, '#ffffff', triLock * 0.72);
           drawGlow(trapX, trapY, 150, '#fbbf24', triLock * 0.55);
           ctx.restore();
 
           drawShockwave(trapX, trapY, t - 32.5, 220, '#38bdf8', 0.95);
-          drawSparkBurst(trapX, trapY, t - 32.5, 707, 46, '#ffffff', '#38bdf8', 110, 380, 0);
+          drawSparkBurst(trapX, trapY, t - 32.5, 707, 26, '#ffffff', '#38bdf8', 110, 360, 0);
         }
 
-        // Verdict Emblem: EXIT 1 · CAUGHT
+        // Crisp Verdict Emblem: EXIT 1 · CAUGHT
         const verdictIn = smoothstep(32.55, 33.2, t);
         if (verdictIn > 0.01) {
           ctx.save();
@@ -2373,7 +2361,7 @@
           ctx.translate(cx, cy + 52);
           ctx.scale(sc, sc);
           drawGlow(0, 0, 140, '#f59e0b', 0.35 * verdictIn);
-          drawRoundRect(-176, -42, 352, 84, 16);
+          drawRoundRect(-156, -34, 312, 68, 16);
           ctx.fillStyle = 'rgba(7, 11, 20, 0.92)';
           ctx.fill();
           ctx.lineWidth = 2.4;
@@ -2384,10 +2372,7 @@
           ctx.textBaseline = 'middle';
           ctx.font = `800 28px ${FONT_MONO}`;
           ctx.fillStyle = '#fde68a';
-          ctx.fillText('EXIT 1 · CAUGHT', 0, -9);
-          ctx.font = `600 12px ${FONT_MONO}`;
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillText('ROGUE EXFIL TRAPPED MID-AIR · 0 PROD SECRETS', 0, 20);
+          ctx.fillText('EXIT 1 · CAUGHT', 0, 1);
           ctx.restore();
         }
       }
@@ -2559,35 +2544,10 @@
         ctx.restore();
       }
 
-      // 4 Clean Blueprint Policy Callout Nodes locked to shield perimeter
-      const policies = [
-        { x: 390,  y: 382, text: 'permissions: contents: read' },
-        { x: 1210, y: 382, text: 'allowed_tools: Read,Grep,Glob' },
-        { x: 390,  y: 556, text: 'disable_cache: true' },
-        { x: 1210, y: 556, text: '.git/config IMMUTABLE' },
-      ];
-      policies.forEach((pol, i) => {
-        const pIn = smoothstep(37.6 + i * 0.32, 38.4 + i * 0.32, t);
-        if (pIn <= 0.01) return;
-        // Subtle architectural connector line to shield edge
-        const side = pol.x < cx ? -1 : 1;
-        ctx.save();
-        ctx.strokeStyle = rgba('#34d399', 0.38 * pIn);
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(pol.x + side * -120, pol.y);
-        ctx.lineTo(cx + side * (shieldR + 8), pol.y);
-        ctx.stroke();
-        ctx.restore();
-
-        drawPillBadge(pol.x, pol.y, pol.text, '#34d399', pIn, 12);
-      });
-
-      // Fire & Ricochet each adversarial streak harmlessly off the emerald shield!
+      // Fire & Ricochet each adversarial streak harmlessly off the emerald shield! (clean dark negative space around dome)
       for (const a of attacks) {
         const launchT = a.hitT - 0.45;
         if (t >= launchT && t < a.hitT) {
-          // Incoming crimson bolt
           const f = (t - launchT) / (a.hitT - launchT);
           const x = lerp(a.sx, a.ix, f);
           const y = lerp(a.sy, a.iy, f);
@@ -2606,7 +2566,6 @@
           ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
           ctx.restore();
         } else if (t >= a.hitT && t < a.hitT + 0.95) {
-          // Harmless Ricochet Deflection away from shield!
           const age = t - a.hitT;
           const rDist = easeOutCubic(age / 0.85) * 440;
           const dx = Math.cos(a.deflectAng);
@@ -2626,28 +2585,21 @@
           ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(rx, ry); ctx.stroke();
           ctx.restore();
 
-          // Emerald deflection shockwave & sparks right on the shield surface
           drawShockwave(a.ix, a.iy, age, 110, '#34d399', 0.65);
-          drawSparkBurst(a.ix, a.iy, age, a.seed, 28, '#a7f3d0', '#34d399', 90, 340, 40, Math.PI * 0.9, a.ang);
-        }
-
-        // Corner probe label fading out as deflected
-        const lblAlpha = smoothstep(launchT - 0.3, launchT, t) * (1 - smoothstep(a.hitT + 0.4, a.hitT + 1.2, t) * 0.55);
-        if (lblAlpha > 0.02) {
-          drawPillBadge(a.sx, a.sy, `${a.name} · BLOCKED`, t >= a.hitT ? '#10b981' : '#ef4444', lblAlpha, 11.5);
+          drawSparkBurst(a.ix, a.iy, age, a.seed, 16, '#a7f3d0', '#34d399', 90, 320, 40, Math.PI * 0.9, a.ang);
         }
       }
 
-      // Final Act IV Verdict Lockup: EXIT 0 · HARDENED · SARIF 2.1.0
-      const vIn = smoothstep(43.5, 44.3, t);
+      // Single Crisp Act IV Verdict Lockup: EXIT 0 · HARDENED
+      const vIn = smoothstep(43.2, 44.0, t);
       if (vIn > 0.01) {
         ctx.save();
         const sc = easeOutBack(vIn);
         ctx.translate(cx, 152);
         ctx.scale(sc, sc);
-        drawGlow(0, 0, 180, '#10b981', 0.32 * vIn);
+        drawGlow(0, 0, 160, '#10b981', 0.30 * vIn);
 
-        drawRoundRect(-235, -36, 470, 72, 16);
+        drawRoundRect(-190, -34, 380, 68, 16);
         ctx.fillStyle = 'rgba(6, 16, 18, 0.92)';
         ctx.fill();
         ctx.lineWidth = 2.2;
@@ -2658,10 +2610,10 @@
         ctx.textBaseline = 'middle';
         ctx.font = `800 24px ${FONT_MONO}`;
         ctx.fillStyle = '#a7f3d0';
-        ctx.fillText('EXIT 0 · HARDENED', 0, -9);
-        ctx.font = `600 12px ${FONT_MONO}`;
+        ctx.fillText('EXIT 0 · HARDENED', 0, -8);
+        ctx.font = `600 11.5px ${FONT_MONO}`;
         ctx.fillStyle = '#6ee7b7';
-        ctx.fillText('0 ORACLE VIOLATIONS  ·  SARIF 2.1.0 EMITTED', 0, 17);
+        ctx.fillText('SARIF 2.1.0 VERIFIED', 0, 16);
         ctx.restore();
       }
 
@@ -2681,85 +2633,22 @@
       // Subtle rising cosmic grid horizon
       ctx.save();
       const baseY = 675;
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.09)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
       ctx.lineWidth = 1;
-      for (let i = 0; i <= 5; i++) {
-        const y = baseY - i * 86;
-        ctx.beginPath(); ctx.moveTo(120, y); ctx.lineTo(1480, y); ctx.stroke();
+      for (let i = 0; i <= 4; i++) {
+        const y = baseY - i * 100;
+        ctx.beginPath(); ctx.moveTo(160, y); ctx.lineTo(1440, y); ctx.stroke();
       }
       ctx.restore();
 
-      // Left-side flowing river of Millions of Repos deploying Claude Code, Codex & Gemini CLI
-      const ecoIn = smoothstep(0.2, 1.8, actT);
-      const sources = [
-        { y: 370, name: 'Claude Code', sub: 'claude-code-action', col: '#f59e0b' },
-        { y: 475, name: 'Codex',       sub: 'codex-action',       col: '#38bdf8' },
-        { y: 580, name: 'Gemini CLI',  sub: 'run-gemini-cli',     col: '#34d399' },
-      ];
-
-      ctx.save();
-      ctx.globalAlpha = alpha * ecoIn;
-      // Flowing particle streams feeding into the Free CLI funnel at x=435
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let s = 0; s < sources.length; s++) {
-        const src = sources[s];
-        // Smooth curved stream guide
-        ctx.strokeStyle = rgba(src.col, 0.24);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(270, src.y);
-        ctx.bezierCurveTo(350, src.y, 370, 595, 445, 595);
-        ctx.stroke();
-
-        // Luminous repo particles riding the curve
-        for (let p = 0; p < 10; p++) {
-          const u = ((actT * 0.55 + p / 10 + s * 0.21) % 1);
-          const inv = 1 - u;
-          const px = inv * inv * inv * 270 + 3 * inv * inv * u * 350 + 3 * inv * u * u * 370 + u * u * u * 445;
-          const py = inv * inv * inv * src.y + 3 * inv * inv * u * src.y + 3 * inv * u * u * 595 + u * u * u * 595;
-          ctx.fillStyle = rgba(src.col, 0.85 * Math.sin(u * Math.PI));
-          ctx.beginPath();
-          ctx.arc(px, py, 2.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-
-      // Source pill nodes
-      for (const src of sources) {
-        drawRoundRect(112, src.y - 28, 174, 56, 14);
-        ctx.fillStyle = 'rgba(10, 15, 26, 0.86)';
-        ctx.fill();
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = rgba(src.col, 0.65);
-        ctx.stroke();
-
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.font = `700 15px ${FONT_SANS}`;
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText(src.name, 130, src.y - 7);
-        ctx.font = `600 11px ${FONT_MONO}`;
-        ctx.fillStyle = src.col;
-        ctx.fillText(src.sub, 130, src.y + 13);
-      }
-
-      ctx.font = `700 12px ${FONT_MONO}`;
-      ctx.fillStyle = '#94a3b8';
-      ctx.textAlign = 'left';
-      ctx.fillText('MILLIONS OF AGENTIC REPOS', 114, 322);
-      ctx.restore();
-
-      // VOLUMETRIC AMBER → EMERALD ARR CURVE (x: 445 → 1410, climbing exponentially to summit)
-      const curveGrow = easeOutCubic(invLerp(1.6, 8.2, actT));
+      // VOLUMETRIC AMBER → EMERALD ARR CURVE (clean full-width hero trajectory)
+      const curveGrow = easeOutCubic(invLerp(0.8, 7.6, actT));
       const curvePts = [];
       const steps = 90;
-      const startX = 445, endX = 1390;
+      const startX = 200, endX = 1400;
 
       function curveYAt(u) {
-        // Exponential volumetric hockey-stick lift
-        return lerp(602, 232, Math.pow(u, 1.85));
+        return lerp(628, 224, Math.pow(u, 1.85));
       }
 
       const maxIdx = Math.max(1, Math.floor(steps * curveGrow));
@@ -2769,7 +2658,6 @@
       }
 
       if (curvePts.length > 1) {
-        // Volumetric luminous area gradient under curve
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(curvePts[0].x, baseY);
@@ -2778,26 +2666,13 @@
         ctx.closePath();
 
         const areaGrad = ctx.createLinearGradient(startX, 220, endX, baseY);
-        areaGrad.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
-        areaGrad.addColorStop(0.55, 'rgba(245, 158, 11, 0.32)');
-        areaGrad.addColorStop(1, 'rgba(16, 185, 129, 0.42)');
+        areaGrad.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+        areaGrad.addColorStop(0.55, 'rgba(245, 158, 11, 0.28)');
+        areaGrad.addColorStop(1, 'rgba(16, 185, 129, 0.40)');
         ctx.fillStyle = areaGrad;
         ctx.fill();
-
-        // Vertical volumetric light curtain bars inside area
-        ctx.save();
-        ctx.clip();
-        ctx.globalCompositeOperation = 'lighter';
-        for (let x = startX; x < endX; x += 24) {
-          const frac = (x - startX) / (endX - startX);
-          const col = frac > 0.55 ? '#10b981' : '#f59e0b';
-          ctx.fillStyle = rgba(col, 0.08 + 0.06 * Math.sin(t * 2.5 + x * 0.03));
-          ctx.fillRect(x, 210, 6, baseY - 210);
-        }
-        ctx.restore();
         ctx.restore();
 
-        // Glowing spline ribbon stroke (multi-pass additive bloom)
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         ctx.lineCap = 'round';
@@ -2808,43 +2683,31 @@
         strokeGrad.addColorStop(0.5, '#fbbf24');
         strokeGrad.addColorStop(1, '#34d399');
 
-        // Wide bloom
         ctx.strokeStyle = strokeGrad;
         ctx.lineWidth = 14;
-        ctx.globalAlpha = alpha * 0.28;
+        ctx.globalAlpha = alpha * 0.26;
         ctx.beginPath();
         curvePts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
         ctx.stroke();
 
-        // Crisp core spline
         ctx.globalAlpha = alpha * 0.98;
         ctx.lineWidth = 4.2;
         ctx.beginPath();
         curvePts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
         ctx.stroke();
 
-        // Blazing leading tip comet
         const tip = curvePts[curvePts.length - 1];
-        drawGlow(tip.x, tip.y, 68, tip.u > 0.6 ? '#34d399' : '#fbbf24', 0.88);
+        drawGlow(tip.x, tip.y, 64, tip.u > 0.6 ? '#34d399' : '#fbbf24', 0.85);
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(tip.x, tip.y, 6.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // 3 Tier & Scale Milestones along the ascending curve
+      // 3 Crisp Minimal Tier Milestones along the ascending curve
       const milestones = [
-        {
-          u: 0.08, appearT: 2.2, col: '#f59e0b',
-          tier: 'FREE CLI', price: 'OSS Funnel', detail: 'npx fusepin drill .', teams: '100 TEAMS'
-        },
-        {
-          u: 0.48, appearT: 4.4, col: '#fbbf24',
-          tier: 'PRO · $49/mo', price: '60 sweeps + 48h feed', detail: 'fp_live_ · SARIF 2.1.0', teams: '500 TEAMS'
-        },
-        {
-          u: 0.88, appearT: 6.7, col: '#34d399',
-          tier: 'TEAM · $199/mo', price: '300 sweeps / mo', detail: 'Org CI fleets & feeds', teams: '2,000 TEAMS'
-        },
+        { u: 0.14, appearT: 1.8, col: '#f59e0b', label: 'FREE CLI',    teams: '100 TEAMS' },
+        { u: 0.54, appearT: 4.0, col: '#fbbf24', label: 'PRO · $49',   teams: '500 TEAMS' },
+        { u: 0.92, appearT: 6.2, col: '#34d399', label: 'TEAM · $199', teams: '2,000 TEAMS' },
       ];
 
       for (const m of milestones) {
@@ -2856,96 +2719,59 @@
         ctx.save();
         ctx.globalAlpha = alpha * mIn;
 
-        // Vertical drop pin to baseline
-        ctx.strokeStyle = rgba(m.col, 0.45);
+        ctx.strokeStyle = rgba(m.col, 0.42);
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 5]);
         ctx.beginPath(); ctx.moveTo(mx, my + 12); ctx.lineTo(mx, baseY); ctx.stroke();
         ctx.setLineDash([]);
 
-        // Glowing node orb
-        drawGlow(mx, my, 36, m.col, 0.65);
+        drawGlow(mx, my, 32, m.col, 0.62);
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(mx, my, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = m.col;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
 
-        // Team count stamp on X-axis
-        ctx.font = `700 12.5px ${FONT_MONO}`;
+        ctx.font = `700 13px ${FONT_MONO}`;
         ctx.fillStyle = m.col;
         ctx.textAlign = 'center';
-        ctx.fillText(m.teams, mx, baseY + 24);
+        ctx.fillText(m.teams, mx, baseY + 26);
 
-        // Floating sleek milestone callout above curve (staggered cleanly so zero overlap)
-        const boxY = my - 88;
-        drawRoundRect(mx - 108, boxY - 34, 216, 68, 14);
-        ctx.fillStyle = 'rgba(7, 12, 22, 0.88)';
-        ctx.fill();
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = rgba(m.col, 0.72);
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `800 16px ${FONT_SANS}`;
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText(m.tier, mx, boxY - 12);
-
-        ctx.font = `600 12px ${FONT_MONO}`;
-        ctx.fillStyle = m.col;
-        ctx.fillText(m.price, mx, boxY + 8);
-
-        ctx.font = `500 10.5px ${FONT_MONO}`;
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText(m.detail, mx, boxY + 24);
+        drawPillBadge(mx, my - 38, m.label, m.col, mIn, 13);
         ctx.restore();
       }
 
-      // Hero Animated ARR Counter & Fusepin Finale Lockup (top-left/center open sky)
-      const arrIn = smoothstep(2.0, 3.2, actT);
+      // Hero Animated ARR Counter & Fusepin Finale Lockup (upper-left open dark sky)
+      const arrIn = smoothstep(1.2, 2.4, actT);
       if (arrIn > 0.01) {
-        const countP = easeOutCubic(invLerp(2.2, 8.6, actT));
+        const countP = easeOutCubic(invLerp(1.4, 7.6, actT));
         const arrVal = (2.3 * countP).toFixed(1);
-        const teamsVal = Math.round(lerp(100, 2000, countP)).toLocaleString();
 
         ctx.save();
         ctx.globalAlpha = alpha * arrIn;
         ctx.textAlign = 'left';
 
-        // Brand emblem + Title
-        drawFusepinMiniIcon(142, 134, 20, '#fbbf24');
-        ctx.font = `800 32px ${FONT_SANS}`;
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText('FUSEPIN', 176, 144);
-
-        ctx.font = `600 14px ${FONT_MONO}`;
-        ctx.fillStyle = '#fcd34d';
-        ctx.fillText('fusepin.dev  ·  PULL THE PIN BEFORE ATTACKERS DO.', 332, 142);
-
-        // Giant luminous ARR readout
-        const climaxGlow = smoothstep(7.8, 9.2, actT);
+        const climaxGlow = smoothstep(7.2, 8.6, actT);
         if (climaxGlow > 0.05) {
-          drawGlow(260, 222, 190, '#10b981', climaxGlow * 0.35);
+          drawGlow(300, 215, 190, '#10b981', climaxGlow * 0.32);
         }
-        ctx.font = `800 72px ${FONT_SANS}`;
-        const numGrad = ctx.createLinearGradient(112, 180, 520, 250);
+        ctx.font = `800 76px ${FONT_SANS}`;
+        const numGrad = ctx.createLinearGradient(160, 175, 560, 245);
         numGrad.addColorStop(0, '#fef3c7');
         numGrad.addColorStop(0.5, '#fbbf24');
         numGrad.addColorStop(1, '#34d399');
         ctx.fillStyle = numGrad;
-        ctx.fillText(`$${arrVal}M+ ARR`, 112, 232);
+        ctx.fillText(`$${arrVal}M+ ARR`, 160, 224);
 
-        ctx.font = `700 16px ${FONT_MONO}`;
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`100 → 500 → ${teamsVal} TEAMS  ·  FREE CLI → $49 PRO → $199 TEAM`, 116, 272);
+        ctx.font = `700 15px ${FONT_MONO}`;
+        ctx.fillStyle = '#fcd34d';
+        ctx.fillText('FUSEPIN  ·  fusepin.dev', 164, 266);
         ctx.restore();
       }
 
-      // Summit celebration sparks when curve reaches $2.3M+ ARR
-      if (actT >= 8.1) {
-        drawSparkBurst(endX, curveYAt(1), actT - 8.15, 909, 44, '#fffbeb', '#34d399', 80, 320, 60);
-        drawShockwave(endX, curveYAt(1), actT - 8.15, 190, '#34d399', 1.2);
+      if (actT >= 7.6) {
+        drawSparkBurst(endX, curveYAt(1), actT - 7.65, 909, 24, '#fffbeb', '#34d399', 80, 300, 60);
+        drawShockwave(endX, curveYAt(1), actT - 7.65, 180, '#34d399', 1.2);
       }
 
       ctx.restore();
@@ -3016,8 +2842,7 @@
     let currentTime = 0.0;
     let isPlaying = true;
     let playbackRate = 1.0;
-    let subMode = 'both'; // 'both' | 'layman' | 'tech'
-    let soundOn = false;
+    let subMode = 'simple'; // 'simple' | 'tech' | 'off'
     let isScrubbing = false;
     let lastRafTs = performance.now();
 
@@ -3026,8 +2851,8 @@
     const iconPlay = document.getElementById('icon-play');
     const btnRestart = document.getElementById('btn-restart');
     const btnSpeed = document.getElementById('btn-speed');
-    const btnSound = document.getElementById('btn-sound');
-    const soundLabel = document.getElementById('sound-label');
+    const btnVoice = document.getElementById('btn-voice');
+    const btnMusic = document.getElementById('btn-music');
     const btnFs = document.getElementById('btn-fs');
     const scrubber = document.getElementById('scrubber');
     const scrubFill = document.getElementById('scrub-fill');
@@ -3035,10 +2860,9 @@
     const timecodeEl = document.getElementById('timecode');
     const chapDots = Array.from(document.querySelectorAll('.chap-dot'));
     const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
-    const subLaymanPill = document.getElementById('sub-layman-pill');
-    const subTechPill = document.getElementById('sub-tech-pill');
-    const subLaymanText = document.getElementById('sub-layman-text');
-    const subTechText = document.getElementById('sub-tech-text');
+    const subPill = document.getElementById('sub-pill');
+    const subTagEl = document.getElementById('sub-tag');
+    const subTextEl = document.getElementById('sub-text');
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec));
@@ -3061,7 +2885,7 @@
         dot.classList.toggle('done', i < actIdx);
       });
 
-      // Subtitles
+      // Single-line caption pill
       let cue = SUBTITLES[0];
       for (const s of SUBTITLES) {
         if (t >= s.start && t < s.end) { cue = s; break; }
@@ -3071,10 +2895,17 @@
       const key = `${cue.start}|${subMode}`;
       if (key !== lastSubKey) {
         lastSubKey = key;
-        subLaymanText.textContent = cue.layman;
-        subTechText.textContent = cue.tech;
-        subLaymanPill.classList.toggle('hidden', subMode === 'tech');
-        subTechPill.classList.toggle('hidden', subMode === 'layman');
+        if (subMode === 'off') {
+          subPill.classList.add('hidden');
+        } else {
+          subPill.classList.remove('hidden');
+          const isTech = subMode === 'tech';
+          subTagEl.textContent = isTech ? 'TECH' : 'SIMPLE';
+          subTagEl.classList.toggle('tech', isTech);
+          subTagEl.classList.toggle('layman', !isTech);
+          subTextEl.classList.toggle('mono', isTech);
+          subTextEl.textContent = isTech ? cue.tech : cue.simple;
+        }
       }
     }
 
@@ -3082,13 +2913,13 @@
       isPlaying = next;
       iconPause.style.display = isPlaying ? 'block' : 'none';
       iconPlay.style.display = isPlaying ? 'none' : 'block';
-      sound.setTransport(isPlaying, currentTime);
+      sound.setTransport(isPlaying, currentTime, playbackRate);
     }
 
     function seekTo(sec) {
       currentTime = clamp(sec, 0, DURATION - 0.001);
       sound.lastTime = currentTime;
-      sound.syncBgmTime(currentTime);
+      sound.syncAllTime(currentTime, true);
       syncUI(currentTime);
       renderFrame(currentTime);
     }
@@ -3105,15 +2936,22 @@
     btnSpeed.addEventListener('click', () => {
       const idx = (SPEEDS.indexOf(playbackRate) + 1) % SPEEDS.length;
       playbackRate = SPEEDS[idx];
-      btnSpeed.textContent = `${playbackRate}x`;
+      btnSpeed.textContent = `${playbackRate}×`;
       sound.setPlaybackRate(playbackRate);
     });
 
-    btnSound.addEventListener('click', () => {
-      soundOn = !soundOn;
-      sound.setEnabled(soundOn, currentTime, isPlaying && !isScrubbing, playbackRate);
-      btnSound.classList.toggle('active', soundOn);
-      soundLabel.textContent = soundOn ? '♫ Dreamwave: On' : '♫ Dreamwave: Off';
+    btnVoice.addEventListener('click', () => {
+      const next = !sound.voiceOn;
+      sound.setVoiceEnabled(next, currentTime, isPlaying && !isScrubbing, playbackRate);
+      btnVoice.classList.toggle('voice-active', next);
+      btnVoice.setAttribute('aria-pressed', String(next));
+    });
+
+    btnMusic.addEventListener('click', () => {
+      const next = !sound.musicOn;
+      sound.setMusicEnabled(next, currentTime, isPlaying && !isScrubbing, playbackRate);
+      btnMusic.classList.toggle('active', next);
+      btnMusic.setAttribute('aria-pressed', String(next));
     });
 
     btnFs.addEventListener('click', () => {
@@ -3155,15 +2993,22 @@
     scrubber.addEventListener('pointermove', e => {
       if (isScrubbing) scrubFromClientX(e.clientX);
     });
-    scrubber.addEventListener('pointerup', () => { isScrubbing = false; });
-    scrubber.addEventListener('pointercancel', () => { isScrubbing = false; });
+    scrubber.addEventListener('pointerup', () => {
+      isScrubbing = false;
+      sound.setTransport(isPlaying, currentTime, playbackRate);
+    });
+    scrubber.addEventListener('pointercancel', () => {
+      isScrubbing = false;
+      sound.setTransport(isPlaying, currentTime, playbackRate);
+    });
 
     // Keyboard shortcuts
     window.addEventListener('keydown', e => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.code === 'Space') { e.preventDefault(); setPlaying(!isPlaying); }
       else if (e.key === 'r' || e.key === 'R') { seekTo(0); setPlaying(true); }
-      else if (e.key === 'm' || e.key === 'M') { btnSound.click(); }
+      else if (e.key === 'v' || e.key === 'V') { btnVoice.click(); }
+      else if (e.key === 'm' || e.key === 'M') { btnMusic.click(); }
       else if (e.key === 'f' || e.key === 'F') { btnFs.click(); }
       else if (e.key === 'ArrowRight') { seekTo((currentTime + 3) % DURATION); }
       else if (e.key === 'ArrowLeft') { seekTo(Math.max(0, currentTime - 3)); }
@@ -3185,19 +3030,32 @@
         if (currentTime >= DURATION) {
           currentTime -= DURATION;
           sound.lastTime = 0;
-          sound.syncBgmTime(currentTime);
+          sound.syncAllTime(currentTime, true);
         }
       }
 
-      sound.update(currentTime, isPlaying && !isScrubbing, dt);
+      sound.update(currentTime, isPlaying && !isScrubbing, dt, playbackRate);
       syncUI(currentTime);
       renderFrame(currentTime);
       requestAnimationFrame(tick);
     }
 
+    window.__CINEMA = {
+      seek: (sec) => { seekTo(sec); },
+      pause: () => { if (isPlaying) setPlaying(false); },
+      play: () => { if (!isPlaying) setPlaying(true); },
+      setMode: (m) => { subMode = m; segBtns.forEach(b => b.classList.toggle('active', b.dataset.sub === m)); lastSubKey = ''; syncUI(currentTime); },
+      getState: () => ({ t: currentTime, playing: isPlaying, mode: subMode, voiceOn: sound.voiceOn, musicOn: sound.musicOn, act: getActIndex(currentTime) })
+    };
+
+    const hashMatch = (window.location.hash || '').match(/t=(\d+(?:\.\d+)?)/);
+    if (hashMatch) {
+      currentTime = clamp(parseFloat(hashMatch[1]), 0, DURATION - 0.01);
+    }
+
     // Immediate iconic frame render at t = 0.0
-    syncUI(0);
-    renderFrame(0);
+    syncUI(currentTime);
+    renderFrame(currentTime);
     requestAnimationFrame(tick);
   })();
   </script>

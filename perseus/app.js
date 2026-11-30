@@ -159,8 +159,329 @@
     }).catch(function () {});
   }
 
+  // -------------------------------------------------------------------------
+  // Founder Hover / Focus Smart Tooltip Engine & All-6-App Catalog
+  // -------------------------------------------------------------------------
+
+  const APP_TAB_TIPS = Object.freeze({
+    'change-guard': {
+      title: 'Change Guard · Atlassian Forge',
+      body: 'Read-only Jira Cloud & JSM compliance app. Proves 6 SOC 2 / ISO 27001 / DORA change-management controls (Segregation of Duties, pre-deploy approval, workflow trail, PR traceability, test evidence, post-closure tampering) and exports SHA-256 Evidence Binders. Paid via Atlassian Marketplace.',
+    },
+    'limit-guard': {
+      title: 'Limit Guard · Atlassian Forge',
+      body: 'Read-only Jira Cloud guardrail monitor tracking 11 hard Atlassian configuration limits (700 fields/space, 20k custom field options, 500 MB HTTP 413 payload cap) with Blast-Radius dependency mapping and safe Admin Cleanup Packs.',
+    },
+    'cra-switch': {
+      title: 'CRA Switch · EU CRA Compliance Rail',
+      body: 'Git-native EU Cyber Resilience Act (CRA) Article 14 platform on Cloudflare Workers + D1 + R2. Watches CISA KEV / ENISA EUVD / OSV every 15 min, runs 4-state VEX triage, generates 1:1 ENISA SRP worksheets, serves Ed25519-signed OpenVEX, and tracks Phase 2 CRA-File demand.',
+    },
+    'nhi-as-code': {
+      title: 'NHI As Code · Non-Human Identity Governance',
+      body: 'Zero-secret CI/CD non-human identity control plane on Cloudflare Workers. Audits GitHub Actions for static credentials, opens automated OIDC & SHA-pinning remediation PRs, runs offboarding blast-radius playbooks, and maintains a hash-chained Ed25519 audit log.',
+    },
+    fusepin: {
+      title: 'Fusepin · Agentic CI/CD Detonation',
+      body: 'Offline adversarial CI/CD & repo-config security drill CLI (npx fusepin) & GitHub Action. Detonates synthetic CLAUDE.md, .mcp.json, and Actions Cache prompt-injection probes against 3 safety oracles using brand-isolated fp_live_ API keys.',
+    },
+    blastdrum: {
+      title: 'Blastdrum · n8n & Dify DAG Detonation',
+      body: 'Offline visual workflow security scanner (npx blastdrum) for n8n and Dify exports. Detects Lethal-Trifecta taint paths, 2-turn AI memory sleepers, expression injection, and JS/Python Code-node AST sinks using brand-isolated bd_live_ API keys.',
+    },
+  });
+
+  const KPI_TIPS = Object.freeze({
+    'Estimated MRR': 'Estimated Monthly Recurring Revenue from active paid subscriptions (or manual Atlassian Marketplace ledger for Forge apps). ARR below is MRR × 12.',
+    'Active Installations': 'Total Jira Cloud sites with this Forge app installed, broken down into active Marketplace evaluations vs. paying licensed sites.',
+    'Marketplace Rating': 'Public Atlassian Marketplace star rating (scored out of 4.0 stars on Atlassian Marketplace) and total customer reviews.',
+    'Forge Release & Support': 'Currently deployed Atlassian Forge app version, open JSM support tickets, and Forge SQL tenant data retention window.',
+    'Total Installations': 'Total GitHub App installations of CRA-Switch across organizations (excluding internal canary). Reaching 100 active installs unlocks GitHub Marketplace Verified Publisher eligibility.',
+    'Monitored Repos': 'Public and private GitHub repositories connected to CRA-Switch, plus total exploit advisories currently indexed from CISA KEV, ENISA EUVD, and OSV/GHSA.',
+    'Open KEV Alerts': 'Open actively exploited vulnerabilities across monitored repos. Split between 4h Triage SLA (unconfirmed lockfile matches awaiting reachability review — statutory clock NOT started) and 24h Confirmed (vendor-confirmed exploited vulnerabilities under active EU CRA Article 14 deadlines).',
+    'Published Advisories': 'SEO-indexed public CVE/supply-chain advisory pages live at craswitch.dev/feed and /advisories/:cveId (Loop A organic developer acquisition).',
+    'Active 7-Day Previews': 'Clean, non-indexable (noindex, nofollow) 7-day buyer-proof OpenVEX preview links minted for US/UK corporate outreach — auto-pruned after expiry.',
+    'Loop A Pending Drafts': 'Auto-drafted X/Bluesky/LinkedIn supply-chain CVE posts waiting in gtm_advisory_drafts for your manual review and copy/paste publishing.',
+    'Loop B Queued Leads': 'Strictly US corporate and UK Ltd/PLC commercial software leads waiting in gtm_prospects for your approval before CSV export.',
+    'Permanent Suppressions': 'Emails and domains permanently opted out or bounced in gtm_suppressions (via Resend Svix webhook or manual Suppress). Never contacted or exported again.',
+    'Early-Access Signups': 'Painted-door waitlist signups for Phase 2 CRA-File (Dec 2027 Annex VII Technical File compiler). 15 verified signups within 60 days is your Go/No-Go gate before building Phase 2 backend infrastructure.',
+    'Founder-Prepay (-30%)': 'Waitlist leads who explicitly opted into being contacted about locking annual founder pricing (-30%) — your strongest willingness-to-pay signal.',
+    'cra.yaml Downloads': 'Anonymous aggregate download count from the free client-side /tools/cra-yaml-builder generator (zero PII or IP addresses stored).',
+    'Tool -> Waitlist Conv.': 'Ratio of CRA-File early-access waitlist signups compared to anonymous cra.yaml downloads — measures tool-led demand conversion.',
+    'Orgs & GitHub Installs': 'Total organizations tracked in NHI As Code and active GitHub App installations authorized to run zero-secret OIDC scans and remediation PRs.',
+    'NHI Posture & Remediation': 'Total discovered Non-Human Identities (service accounts, static keys, tokens), open/critical security findings, and automated OIDC/SHA-pinning PRs opened vs. merged.',
+    'Integrity & Canary': 'Health of the Ed25519 hash-chained compliance audit log (VERIFIED means zero tampering across checkpoints), latest synthetic canary status, and public /trust portals.',
+    'Fusepin MRR': 'Monthly Recurring Revenue strictly isolated to brand="fusepin" Pro ($49) and Team ($199) subscribers.',
+    'Blastdrum MRR': 'Monthly Recurring Revenue strictly isolated to brand="blastdrum" Pro ($49) and Team ($199) subscribers.',
+    'Active Subscribers': 'Currently active paying accounts for this specific brand (strictly isolated — Fusepin and Blastdrum accounts never mix).',
+    'Sweeps Consumed': 'Total paid 48h probe feed sweeps executed by this brand’s CLI/Action subscribers during the current monthly billing cycle.',
+    'Active License Keys': 'Unrevoked API keys currently authorized for this brand’s prefix (fp_live_ for Fusepin, bd_live_ for Blastdrum). Only SHA-256 hashes are stored in D1.',
+    'Workflows Audited': 'Total public MIT/Apache-2.0 n8n & Dify workflows scanned to produce the public Blastdrum Index benchmark dataset.',
+    'Failed (Critical)': 'Percentage of audited community workflows that triggered a critical security finding such as a Lethal Trifecta taint path or canary leak.',
+    'Passed / Review': 'Percentage of audited workflows that passed cleanly vs. workflows containing opaque HTTP/SaaS sinks requiring human review.',
+  });
+
+  const SECTION_TIPS = [
+    ['Marketplace KPI & Release Ledger', 'Manual & API-synced business ledger stored in Perseus D1 (forge_app_metrics). Update installs, MRR, ratings, or tickets here anytime until Atlassian Vendor API auto-sync is connected.'],
+    ['Live Documentation & Support Health', 'Runs live HTTP GET checks from the gateway against your public Docs, Privacy Policy, EULA, and Atlassian Support Portal — required to stay HTTP 200 for Atlassian Marketplace compliance.'],
+    ['6 Deterministic Compliance Controls', 'The 6 tamper-evident audit checks Change Guard evaluates on every Jira Cloud & JSM deployment cycle for SOC 2, ISO 27001, and DORA auditors.'],
+    ['11 Enforced Jira Cloud Configuration Limits', 'The 11 official Atlassian Jira Cloud scalability guardrails Limit Guard monitors across spaces and schemes before admins hit hard errors or HTTP 413 payload caps.'],
+    ['Atlassian Cloud Pricing Schedule', 'Graduated Paid-via-Atlassian user-tier pricing bands (plus interactive gross & net-after-15%-Marketplace-fee revenue calculator on Change Guard).'],
+    ['Architecture & Artifacts', 'Pure Runs-on-Atlassian Forge capabilities: zero external egress, tenant-isolated Forge SQL storage, and deterministic audit artifact exports.'],
+    ['Forge CLI Operations Runbook', 'Copy-paste terminal commands to lint, test, stage, and deploy this Atlassian Forge app from your local machine.'],
+    ['Exploit Feed Sync Health', 'Health of CRA-Switch’s 15-minute cron that pulls CISA KEV, ENISA EUVD, and OSV/GHSA advisories and checks SHA-256 feed checksums for changes.'],
+    ['Daily Synthetic Canary', 'Automated 03:00 UTC end-to-end self-test verifying lockfile parsing, D1 indexing, KEV/VEX matching, ENISA schema validation, Ed25519 signing, and R2 artifact round-trip.'],
+    ['Connected Installations', 'GitHub/GitLab organizations that installed CRA-Switch, showing their current billing plan (Free OSS / Team $49 / Scale $149 / Org $399), repo count, and open alerts.'],
+    ['Recent Billing Events', 'Immutable webhook ledger recording Polar.sh Merchant-of-Record subscriptions, GitHub Marketplace events, and optional x402 USDC micro-payments.'],
+    ['Loop A — Supply-Chain Advisory Drafts', 'Event-driven supply-chain CVE social drafts auto-generated from live KEV/EUVD/OSV feeds. Reviewing here moves drafts between Pending, Approved, Published, and Discarded — never auto-posts.'],
+    ['Loop B — US & UK Corporate Prospect Queue', 'Compliant outbound lead queue strictly gated to US corporate and UK Ltd/PLC software vendors with verified EU commercial signals. Approve marks leads ready for CSV export (never auto-sends emails).'],
+    ['Phase 2 Demand — CRA-File Early Access', 'Tracks real buyer demand for Phase 2 CRA-File (Dec 2027 Annex VII Technical File compiler) from the landing page and /tools/cra-yaml-builder before building Phase 2 backend infrastructure.'],
+    ['Mint 7-Day Clean Buyer-Proof Preview', 'Creates a temporary, non-indexable (noindex, nofollow) clean OpenVEX preview URL valid for 1–7 days to share safely with prospective buyers — strictly blocked from exposing active exploit alerts.'],
+    ['HITL Social & Advisory Approval Queue', 'Legacy v2 human-in-the-loop social draft queue. Shown only when non-empty; zero autonomous posting without founder approval.'],
+    ['Customer-Owned Evidence Exports', 'Audit log of signed Ed25519 / RFC-3161 10-year WORM evidence bundles exported directly to customers’ own GitHub Releases/Repos or AWS S3/R2 Object Lock buckets.'],
+    ['Open Article 14 KEV Alerts', 'Active KEV matches across monitored repos. Raw lockfile hits start in TRIAGE 4H (internal reachability SLA) and only enter CONFIRMED 24H (statutory ENISA reporting clock) after vendor confirmation.'],
+    ['Production Configuration Readiness', 'Live boolean check of required Cloudflare Workers bindings and secrets (e.g., D1, Ed25519 keys, GitHub App, Polar, Resend) — never renders actual secret values.'],
+    ['Organizations & Posture', 'Customer organizations onboarded to NHI As Code, showing their latest posture score/grade, Ed25519 audit-chain checkpoint status, and 1-click Public Trust Portal toggle.'],
+    ['GitHub App Installations', 'GitHub accounts connected to NHI As Code authorized to scan workflows and open automated OIDC / SHA-pinning remediation PRs.'],
+    ['Polar.sh Subscriptions', 'Recurring Polar.sh Merchant-of-Record subscriptions synced into NHI As Code D1 across Team ($249), Growth ($599), and Scale ($1,299) tiers.'],
+    ['Remediation Pull Requests', 'Automated GitHub PRs opened by NHI As Code to replace static cloud secrets with short-lived OIDC federation or pin GitHub Actions to immutable commit SHAs.'],
+    ['Offboarding Playbook Events', 'Metadata-only departure blast-radius audits listing every Non-Human Identity touched by a departing engineer so teams can rotate/revoke cleanly.'],
+    ['Customer Append-Only Audit Log', 'Per-organization SHA-256 hash-chained compliance ledger proving every NHI scan, remediation, and policy decision has not been tampered with.'],
+    ['Platform Operator Audit Log', 'Isolated admin-only audit trail recording founder/operator actions without ever polluting customer cryptographic hash chains.'],
+    ['Mint Fusepin License Key', 'Manually issue a brand-locked fp_live_ API key for a customer or demo. Plaintext is shown once immediately after creation; only its SHA-256 hash is stored in D1.'],
+    ['Mint Blastdrum License Key', 'Manually issue a brand-locked bd_live_ API key for a customer or demo. Plaintext is shown once immediately after creation; only its SHA-256 hash is stored in D1.'],
+    ['Subscribers & Quotas', 'Brand-isolated subscriber accounts showing tier, active/canceled status, and monthly sweep quota consumption with instant Reset Sweeps and Suspend/Activate controls.'],
+    ['License Keys', 'Active and revoked SHA-256 hashed API keys for this brand. Clicking Revoke immediately invalidates the key on every edge API route.'],
+    ['Sweep Executions', 'Real-time log of paid CLI/GitHub Action drill sweeps consuming monthly subscriber quotas on the Detonation API.'],
+    ['Billing Webhooks', 'Idempotent Stripe/Polar webhook processing ledger proving subscription creation, renewal, and cancellation events are never double-applied.'],
+    ['Billing & API Readiness', 'Boolean health check of Cloudflare bindings, Stripe/Polar secrets, and brand isolation configuration on peripety-detonation-api.'],
+    ['48h Pro Probe Feed', 'Live paid adversarial probe templates served via /v1/templates/feed to Pro & Team subscribers (strictly isolated by brand API key prefix).'],
+    ['Fusepin Built-In Adversarial CI/CD Drill Templates', 'The 10 offline synthetic attack drills shipped inside npx fusepin testing CLAUDE.md, .mcp.json, .git/config, and GitHub Actions Cache defenses.'],
+    ['3 Orthogonal Safety Oracles', 'The 3 independent runtime invariants Fusepin enforces during drills (zero canary persistence, taint-on-read detection, and local egress interception) without ever touching real production secrets.'],
+    ['Blastdrum Index Live Benchmark Telemetry', 'Aggregated vulnerability prevalence across audited open-source n8n & Dify workflows (MIT/Apache-2.0 only) powering Blastdrum’s public research index.'],
+    ['6 Offline DAG Detection Engines', 'The 6 static & 2-turn mocked-runtime engines inside npx blastdrum (Lethal Trifecta DAG taint, JS/Python Code AST sinks, AI memory sleepers, opaque sinks, expression injection, canary leak oracle).'],
+    ['Founder Execution Checklist', 'Your prioritized launch, security, growth, and billing tasks persisted live in Cloudflare D1. Completing launch items automatically unlocks your Launch Ready milestones.'],
+    ['Growth & Governance Milestones', 'Auto-computed strategic inflection points (First Paying Customer, 100 Installs Verified Publisher, MRR legal/SOC 2 gates, and Bet #2 triggers) plus quick operator links.'],
+    ['Vendor Milestones & Operator Links', 'Auto-computed Atlassian Marketplace growth milestones alongside 1-click links to your Atlassian Developer Console, Vendor Portal, Docs, Legal pages, and GitHub repo.'],
+  ];
+
+  const TH_TIPS = Object.freeze({
+    Jurisdiction: 'Verified corporate headquarters country & legal entity type (strictly US corporate or UK Ltd/PLC only — EU/EEA/CA/AU/sole traders are hard-blocked).',
+    'Repo & Proof': 'Public GitHub repository plus verifiable HTTPS links to the company’s EU commercial signal and public non-security contact source.',
+    '7-Day Preview': 'Non-indexable (noindex, nofollow) clean buyer-proof OpenVEX preview URL valid for 7 days.',
+    'Triage / Stage': '4-state EU CRA triage status: TRIAGE 4H (internal reachability review; 24h statutory clock NOT started) vs. CONFIRMED 24H (active statutory ENISA deadline).',
+    Deadline: 'Either the 4-hour internal Triage SLA target (for unconfirmed matches) or the statutory 24-hour ENISA Early Warning deadline (for vendor-confirmed exploited CVEs).',
+    Scope: 'Number of matched Package URLs (PURLs) across production dependencies in the latest scanned release.',
+    Integrity: 'Cryptographic integrity proof: SHA-256 manifest digest plus Ed25519 signature or RFC-3161 trusted timestamp status.',
+    'Audit Checkpoint': 'Latest automated verification of the organization’s SHA-256 hash-chained audit ledger (VERIFIED = unbroken chain; ALERT = mismatch).',
+    'Public Trust': 'Controls whether the organization’s public /trust/<slug> posture portal and embeddable badge are publicly visible.',
+    'Patch SHA': 'SHA-256 digest of the generated remediation diff proving exact patch integrity.',
+    'Entry Hash': 'Cryptographic SHA-256 chain hash linking this audit log entry to all prior entries for tamper detection.',
+    Sweeps: 'Monthly paid 48h probe feed sweeps used vs. the subscriber’s monthly tier allowance.',
+    Prepay: 'Whether the Phase 2 CRA-File waitlist lead opted into locking annual founder pricing (-30%).',
+    Source: 'Which page or free tool generated this lead (e.g., landing page vs. /tools/cra-yaml-builder).',
+    'Scope / Limit': 'Atlassian Jira Cloud resource boundary or hard platform cap enforced by this control/guardrail.',
+    'Detection Invariant': 'Exact runtime condition that causes a Fusepin adversarial drill to fail loudly.',
+    'Analysis Scope': 'Attack class detected by this Blastdrum offline workflow DAG/AST engine.',
+    Prevalence: 'Share of audited open-source n8n & Dify workflows in the Blastdrum Index exhibiting this risk signal.',
+    'Checksum / Detail': 'Short SHA-256 hash of the fetched exploit feed payload (used to short-circuit unchanged polls) or latest error message.',
+    Latency: 'Round-trip HTTP response time measured from the Perseus gateway.',
+    Applicability: 'Deterministic legal classification: ART. 14 TRIGGER (active exploitation) vs. WATCHLIST ONLY (informational; no statutory reporting trigger).',
+    'Affected NHIs': 'Total Non-Human Identities touched by the departing engineer (and how many are critical/privileged).',
+    Migration: 'Type of automated remediation PR opened by NHI As Code (e.g., static AWS/GCP keys -> OIDC federation, or Action tag -> commit SHA).',
+  });
+
+  function resolveSectionTip(title) {
+    if (!title) return '';
+    for (const [prefix, body] of SECTION_TIPS) {
+      if (title === prefix || title.startsWith(prefix) || title.includes(prefix)) {
+        return body;
+      }
+    }
+    return '';
+  }
+
+  function applyTip(node, tipBody, tipTitle) {
+    if (!node || !tipBody) return node;
+    node.setAttribute('data-tip', String(tipBody));
+    if (tipTitle) node.setAttribute('data-tip-title', String(tipTitle));
+    return node;
+  }
+
+  function makeTipBadge() {
+    return el('span', { className: 'tip-badge', 'aria-hidden': 'true', text: '?' });
+  }
+
+  function initTooltipEngine() {
+    if (document.getElementById('perseus-tooltip')) return;
+    const tipTitleEl = el('div', { className: 'perseus-tooltip-title' });
+    const tipBodyEl = el('div', { className: 'perseus-tooltip-body' });
+    const tooltipEl = el('div', { id: 'perseus-tooltip', className: 'perseus-tooltip hidden', role: 'tooltip' }, [
+      tipTitleEl,
+      tipBodyEl,
+    ]);
+    document.body.appendChild(tooltipEl);
+
+    let activeTarget = null;
+    let showTimer = null;
+
+    function hideTooltip() {
+      if (showTimer) {
+        window.clearTimeout(showTimer);
+        showTimer = null;
+      }
+      activeTarget = null;
+      tooltipEl.classList.remove('visible');
+      tooltipEl.classList.add('hidden');
+    }
+
+    function positionTooltip(target) {
+      const rect = target.getBoundingClientRect();
+      tooltipEl.classList.remove('hidden');
+      const tipRect = tooltipEl.getBoundingClientRect();
+      const margin = 12;
+      const gap = 8;
+
+      let left = rect.left + rect.width / 2 - tipRect.width / 2;
+      left = Math.max(margin, Math.min(window.innerWidth - tipRect.width - margin, left));
+
+      let top = rect.top - tipRect.height - gap;
+      if (top < margin) {
+        top = rect.bottom + gap;
+      }
+      if (top + tipRect.height > window.innerHeight - margin) {
+        top = Math.max(margin, window.innerHeight - tipRect.height - margin);
+      }
+
+      tooltipEl.style.left = `${Math.round(left)}px`;
+      tooltipEl.style.top = `${Math.round(top)}px`;
+    }
+
+    function showForTarget(target) {
+      const body = target.getAttribute('data-tip');
+      if (!body) return;
+      const title = target.getAttribute('data-tip-title') || '';
+      activeTarget = target;
+      if (showTimer) window.clearTimeout(showTimer);
+      showTimer = window.setTimeout(() => {
+        if (activeTarget !== target || !document.body.contains(target)) return;
+        tipTitleEl.textContent = title;
+        tipTitleEl.classList.toggle('hidden', !title);
+        tipBodyEl.textContent = body;
+        positionTooltip(target);
+        tooltipEl.classList.add('visible');
+      }, 110);
+    }
+
+    document.addEventListener('mouseover', (ev) => {
+      const target = ev.target && ev.target.closest ? ev.target.closest('[data-tip]') : null;
+      if (!target) {
+        if (activeTarget) hideTooltip();
+        return;
+      }
+      if (target === activeTarget) return;
+      showForTarget(target);
+    });
+
+    document.addEventListener('mouseout', (ev) => {
+      if (!activeTarget) return;
+      const related = ev.relatedTarget;
+      if (related && activeTarget.contains(related)) return;
+      const nextTip = related && related.closest ? related.closest('[data-tip]') : null;
+      if (nextTip && nextTip !== activeTarget) {
+        showForTarget(nextTip);
+        return;
+      }
+      hideTooltip();
+    });
+
+    document.addEventListener('focusin', (ev) => {
+      const target = ev.target && ev.target.closest ? ev.target.closest('[data-tip]') : null;
+      if (target) showForTarget(target);
+    });
+
+    document.addEventListener('focusout', (ev) => {
+      if (!activeTarget) return;
+      const related = ev.relatedTarget;
+      if (related && activeTarget.contains(related)) return;
+      hideTooltip();
+    });
+
+    window.addEventListener('scroll', hideTooltip, { passive: true });
+    window.addEventListener('resize', hideTooltip, { passive: true });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') hideTooltip();
+    });
+  }
+
+  function wireStaticShellTooltips() {
+    // Top header controls
+    applyTip(
+      document.getElementById('global-status-pill'),
+      'Aggregate real-time health badge across all 6 Perseus Initiative apps. Turns green when every app is reachable and open alerts/tickets are zero.',
+      'Initiative Status',
+    );
+    applyTip(
+      document.getElementById('session-badge'),
+      'Your active revocable server-side D1 operator session prefix and UTC expiration time (4-hour TTL).',
+      'Operator Session',
+    );
+    applyTip(
+      document.getElementById('refresh-all-btn'),
+      'Re-fetches live telemetry across all 6 apps and refreshes the active tab in place without resetting your scroll position.',
+      'Refresh Telemetry',
+    );
+    applyTip(
+      document.getElementById('open-audit-btn'),
+      'Opens the unified append-only control-plane audit log (perseus_audit_log) recording every operator action across all 6 apps.',
+      'Unified Audit Log',
+    );
+    applyTip(
+      document.getElementById('revoke-all-btn'),
+      'Emergency kill-switch: immediately revokes EVERY active Perseus operator session across all devices/browsers in Cloudflare D1.',
+      'Revoke All Sessions',
+    );
+    applyTip(
+      document.getElementById('logout-btn'),
+      'Locks the console immediately, clears your browser token, and revokes this session server-side in D1.',
+      'Lock & Sign Out',
+    );
+
+    // All 6 App Tabs
+    const tabBtns = document.querySelectorAll('#app-tablist [data-tab]');
+    tabBtns.forEach((btn) => {
+      const tabId = btn.getAttribute('data-tab');
+      const info = tabId ? APP_TAB_TIPS[tabId] : null;
+      if (info) applyTip(btn, info.body, info.title);
+    });
+
+    // Global Portfolio Strip cards
+    const pfCards = document.querySelectorAll('.portfolio-strip .card');
+    const pfTips = [
+      { title: 'Combined Perseus MRR', body: 'Sum of Monthly Recurring Revenue across all 6 apps (Change Guard + Limit Guard + CRA Switch + NHI As Code + Fusepin + Blastdrum). ARR = Combined MRR × 12.' },
+      { title: 'Active Installs & Accounts', body: 'Combined active Atlassian Jira sites, GitHub App organizations, and paying Fusepin/Blastdrum API subscriber accounts.' },
+      { title: 'Initiative Health', body: 'Count of apps currently reporting nominal health out of 6 total Perseus Initiative products.' },
+      { title: 'Open Alerts & Tickets', body: 'Combined count of open CRA Switch KEV alerts, NHI critical findings, and open Atlassian Forge support tickets requiring attention.' },
+    ];
+    pfCards.forEach((card, i) => {
+      const info = pfTips[i];
+      if (!info) return;
+      applyTip(card, info.body, info.title);
+      const lbl = card.querySelector('.kpi-label');
+      if (lbl && !lbl.querySelector('.tip-badge')) lbl.appendChild(makeTipBadge());
+    });
+  }
+
   function buildTable(headers, rows, emptyText) {
-    const theadRow = el('tr', null, headers.map((h) => el('th', { text: h })));
+    const theadRow = el(
+      'tr',
+      null,
+      headers.map((h) => {
+        const th = el('th', { text: h });
+        const tip = TH_TIPS[h];
+        if (tip) applyTip(th, tip, h);
+        return th;
+      }),
+    );
     const tbody = el('tbody');
     if (!rows || rows.length === 0) {
       tbody.appendChild(
@@ -182,11 +503,17 @@
     return el('div', { className: 'table-wrap' }, el('table', null, [el('thead', null, theadRow), tbody]));
   }
 
-  function buildSectionPanel(title, subtitle, rightNode, bodyNodes) {
+  function buildSectionPanel(title, subtitle, rightNode, bodyNodes, explicitTip) {
+    const tip = explicitTip || resolveSectionTip(title);
+    const heading = el('h2', { className: tip ? 'section-heading-tip' : '' }, [
+      el('span', { text: title }),
+      tip ? makeTipBadge() : null,
+    ]);
+    if (tip) applyTip(heading, tip, title);
     return el('article', { className: 'panel' }, [
       el('div', { className: 'section-top' }, [
         el('div', null, [
-          el('h2', { text: title }),
+          heading,
           subtitle ? el('div', { className: 'subtle', text: subtitle }) : null,
         ]),
         rightNode || null,
@@ -195,13 +522,20 @@
     ]);
   }
 
-  function buildKpiCard(label, value, valueClass, subText, extraNode) {
-    return el('article', { className: 'card' }, [
-      el('div', { className: 'kpi-label', text: label }),
+  function buildKpiCard(label, value, valueClass, subText, extraNode, explicitTip) {
+    const tip = explicitTip || KPI_TIPS[label] || '';
+    const labelEl = el('div', { className: 'kpi-label' }, [
+      el('span', { text: label }),
+      tip ? makeTipBadge() : null,
+    ]);
+    const card = el('article', { className: 'card' }, [
+      labelEl,
       el('div', { className: `kpi-value ${valueClass || ''}`.trim(), text: String(value) }),
       subText ? el('div', { className: 'kpi-sub mono', text: subText }) : null,
       extraNode || null,
     ]);
+    if (tip) applyTip(card, tip, label);
+    return card;
   }
 
   function buildApprovalGuide(entries) {
@@ -330,15 +664,21 @@
     const grid = el(
       'div',
       { className: 'milestone-grid' },
-      milestones.map((m) =>
-        el('div', { className: `milestone-card${m.reached ? ' reached' : ''}` }, [
+      milestones.map((m) => {
+        const card = el('div', { className: `milestone-card${m.reached ? ' reached' : ''}` }, [
           el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem' } }, [
-            el('strong', { style: { fontSize: '0.85rem' }, text: m.title }),
+            el('strong', { style: { fontSize: '0.85rem' } }, [el('span', { text: m.title }), makeTipBadge()]),
             pill(m.badge, m.reached ? 'emerald' : ''),
           ]),
           el('p', { className: 'subtle', style: { margin: '0.35rem 0 0' }, text: m.detail }),
-        ]),
-      ),
+        ]);
+        applyTip(
+          card,
+          m.tip || `${m.detail} Status: ${m.reached ? 'Threshold reached' : `In progress (${m.badge})`}.`,
+          m.title,
+        );
+        return card;
+      }),
     );
 
     const linksWrap = el('div', { className: 'divider-top' }, [
@@ -394,28 +734,40 @@
       'aria-label': `${resolvedTitle} Cinema Deck`,
     });
 
-    const theaterBtn = el('button', {
-      type: 'button',
-      className: 'btn btn-sm',
-      text: theater ? 'Exit Theater' : 'Expand Theater',
-      'aria-pressed': theater ? 'true' : 'false',
-    });
+    const theaterBtn = applyTip(
+      el('button', {
+        type: 'button',
+        className: 'btn btn-sm',
+        text: theater ? 'Exit Theater' : 'Expand Theater',
+        'aria-pressed': theater ? 'true' : 'false',
+      }),
+      'Expands this interactive product explainer into wide theater mode inside the tab.',
+      'Theater View',
+    );
 
-    const openTabLink = el('a', {
-      href: explainerPath,
-      target: '_blank',
-      rel: 'noopener noreferrer',
-      className: 'btn btn-sm btn-cyan',
-      text: 'Open in New Tab ↗',
-    });
+    const openTabLink = applyTip(
+      el('a', {
+        href: explainerPath,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        className: 'btn btn-sm btn-cyan',
+        text: 'Open in New Tab ↗',
+      }),
+      'Opens the standalone interactive HTML5 product explainer in a separate full-screen browser tab.',
+      'Standalone Explainer',
+    );
 
-    const collapseBtn = el('button', {
-      type: 'button',
-      className: 'btn btn-sm btn-primary',
-      text: collapsed ? 'Show Video' : 'Collapse Video',
-      'aria-expanded': collapsed ? 'false' : 'true',
-      'aria-controls': frameId,
-    });
+    const collapseBtn = applyTip(
+      el('button', {
+        type: 'button',
+        className: 'btn btn-sm btn-primary',
+        text: collapsed ? 'Show Video' : 'Collapse Video',
+        'aria-expanded': collapsed ? 'false' : 'true',
+        'aria-controls': frameId,
+      }),
+      'Shows or collapses the interactive product walkthrough video (collapsed by default to keep telemetry fast).',
+      'Toggle Explainer',
+    );
 
     function syncCinemaUi() {
       state.explainerCollapsed[appId] = collapsed;
@@ -725,7 +1077,7 @@
     const arrUsd = Number(m.arr_cents || 0) / 100;
     const actionBanner = el('div', { className: 'ops-banner hidden' });
 
-    const syncBtn = el('button', {
+    const syncBtn = applyTip(el('button', {
       type: 'button',
       className: 'btn btn-cyan btn-sm',
       text: 'Sync Marketplace API',
@@ -751,9 +1103,9 @@
           syncBtn.textContent = 'Sync Marketplace API';
         }
       },
-    });
+    }), 'Calls the Atlassian Marketplace Vendor REST API v2 from the Perseus gateway to sync active installs, evaluations, and paid licenses into D1.', 'Sync Marketplace API');
 
-    const probeBtn = el('button', {
+    const probeBtn = applyTip(el('button', {
       type: 'button',
       className: 'btn btn-primary btn-sm',
       text: 'Probe Live Docs & Support',
@@ -776,7 +1128,7 @@
           probeBtn.textContent = 'Probe Live Docs & Support';
         }
       },
-    });
+    }), 'Runs live HTTP GET probes against your public Docs, Privacy Policy, EULA, and Atlassian Support Portal URLs to verify they all return HTTP 200.', 'Probe Public Endpoints');
 
     clearEl(viewport);
     viewport.appendChild(
@@ -784,8 +1136,8 @@
         el('div', null, [
           el('div', { className: 'row-actions', style: { marginBottom: '0.35rem' } }, [
             el('h1', { text: `${p.name} · Atlassian Forge Command` }),
-            pill('Runs on Atlassian', 'emerald', true),
-            pill(data.marketplaceApiConfigured ? 'MP API Connected' : 'Manual / Ledger Mode', data.marketplaceApiConfigured ? 'cyan' : 'amber'),
+            applyTip(pill('Runs on Atlassian', 'emerald', true), '100% Atlassian Forge architecture: strictly read-only OAuth scopes, zero external egress, and tenant-isolated Forge SQL storage.', 'Runs on Atlassian'),
+            applyTip(pill(data.marketplaceApiConfigured ? 'MP API Connected' : 'Manual / Ledger Mode', data.marketplaceApiConfigured ? 'cyan' : 'amber'), data.marketplaceApiConfigured ? 'Atlassian Marketplace Vendor API secrets are configured for 1-click live license syncing.' : 'Using the manual D1 metrics ledger below until Atlassian Vendor API secrets are added to perseus-admin-gateway.', 'Marketplace Sync Mode'),
           ]),
           el('div', { className: 'muted', text: p.subtitle }),
           el('div', { className: 'subtle mono', style: { marginTop: '0.3rem' }, text: `${p.forgeAppId} · ${p.runtime}` }),
@@ -1180,7 +1532,7 @@
 
     const opsBanner = el('div', { className: 'ops-banner hidden' });
 
-    const pollBtn = el('button', {
+    const pollBtn = applyTip(el('button', {
       type: 'button',
       className: 'btn btn-cyan btn-sm',
       text: 'Poll Feeds Now',
@@ -1200,9 +1552,9 @@
           pollBtn.textContent = 'Poll Feeds Now';
         }
       },
-    });
+    }), 'Triggers an immediate manual sync of CISA KEV, ENISA EUVD, and OSV/GHSA feeds into CRA-Switch D1 (normally runs automatically every 15 minutes).', 'Poll Exploit Feeds');
 
-    const canaryBtn = el('button', {
+    const canaryBtn = applyTip(el('button', {
       type: 'button',
       className: 'btn btn-primary btn-sm',
       text: 'Run Canary Now',
@@ -1222,7 +1574,7 @@
           canaryBtn.textContent = 'Run Canary Now';
         }
       },
-    });
+    }), 'Executes the 6-step synthetic canary (lockfile SBOM -> D1 index -> KEV/VEX match -> ENISA schema -> Ed25519 sign/verify -> R2 round-trip) without touching customer data.', 'Run Synthetic Canary');
 
     viewport.appendChild(
       el('div', { className: 'app-hero' }, [
@@ -1497,6 +1849,12 @@
       { key: 'all', label: 'All', match: () => true },
     ];
 
+    const loopATipMap = {
+      approved: 'Marks this draft founder-approved and moves it to Approved. Does NOT auto-post externally — copy & post manually.',
+      published: 'Records this draft as published and clears it into Published history.',
+      discarded: 'Clears this draft out of active review into Discarded history.',
+    };
+
     const loopAActionMessage = {
       approved: 'moved to Approved (no auto-posting — copy & post manually).',
       published: 'cleared into Published history.',
@@ -1564,7 +1922,7 @@
         const actionButtons = [];
 
         const makeActionBtn = (label, nextStatus, cls) => {
-          const btn = el('button', {
+          const btn = applyTip(el('button', {
             type: 'button',
             className: `btn btn-sm ${cls}`,
             text: label,
@@ -1590,7 +1948,7 @@
                 actionButtons.forEach((b) => { b.disabled = false; });
               }
             },
-          });
+          }), loopATipMap[nextStatus] || '', label);
           actionButtons.push(btn);
           return btn;
         };
@@ -1678,12 +2036,12 @@
 
     // Loop B — US & UK Corporate Prospect Queue (explicit action guide, category filters, in-place clear/re-categorize)
     const loopBHeaderSupPill = pill(`Suppressed: ${data.gtmSuppressionCount || 0}`, 'crimson');
-    const loopBExportBtn = el('button', {
+    const loopBExportBtn = applyTip(el('button', {
       type: 'button',
       className: 'btn btn-cyan btn-sm',
       text: `Export Approved CSV (${prospects.filter((p) => p.status === 'approved').length})`,
       onClick: () => downloadCsv('/api/apps/cra-switch/gtm/prospects/export', 'cra-switch-approved-prospects.csv'),
-    });
+    }), 'Downloads an OWASP formula-safe CSV containing ONLY Approved, unsuppressed US corporate & UK Ltd/PLC leads (re-checked against Section 0 guardrails on export).', 'Export Approved CSV');
     const loopBStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
     const loopBFilterBar = el('div', { className: 'queue-filter-bar', role: 'tablist', 'aria-label': 'Filter Loop B corporate prospects' });
     const loopBTableContainer = el('div');
@@ -1699,6 +2057,12 @@
       { key: 'suppressed', label: 'Suppressed', match: (p) => p.status === 'suppressed' },
       { key: 'all', label: 'All', match: () => true },
     ];
+
+    const loopBTipMap = {
+      approved: 'Moves this prospect into Approved · Ready for CSV and includes them in Export Approved CSV. Does NOT send any email automatically.',
+      rejected: 'Clears this prospect from review into Rejected (excluded from CSV export; reversible).',
+      suppressed: 'Permanent opt-out — adds email and domain to gtm_suppressions and blocks all future discovery runs & CSV exports.',
+    };
 
     const loopBActionMessage = {
       approved: 'moved to Approved · Ready for CSV (no email sent automatically).',
@@ -1751,7 +2115,7 @@
         const rowBtns = [];
 
         const reviewBtn = (label, nextStatus, cls) => {
-          const btn = el('button', {
+          const btn = applyTip(el('button', {
             type: 'button',
             className: `btn btn-sm ${cls}`,
             text: label,
@@ -1781,7 +2145,7 @@
                 rowBtns.forEach((b) => { b.disabled = false; });
               }
             },
-          });
+          }), loopBTipMap[nextStatus] || '', label);
           rowBtns.push(btn);
           return btn;
         };
@@ -1897,12 +2261,12 @@
         'Painted-door demand validation for Dec 2027 Annex VII Technical File compiler (Day-60 Go/No-Go gate: 15 signups)',
         el('div', { className: 'row-actions' }, [
           pill(wlTotal >= 15 ? 'GO THRESHOLD MET' : `${wlTotal} / 15 GATE`, wlTotal >= 15 ? 'emerald' : 'cyan'),
-          el('button', {
+          applyTip(el('button', {
             type: 'button',
             className: 'btn btn-cyan btn-sm',
             text: 'Export Waitlist CSV',
             onClick: () => downloadCsv('/api/apps/cra-switch/cra-file-waitlist.csv', 'cra-file-waitlist.csv'),
-          }),
+          }), 'Downloads an OWASP formula-safe CSV of all Phase 2 CRA-File early-access signups (tier, product type, EU product count, founder prepay flag, and source page).', 'Export Waitlist CSV'),
         ]),
         [
           el('div', { className: 'grid-4', style: { marginBottom: '0.9rem' } }, [
@@ -1946,7 +2310,11 @@
     const pvTtl = el('input', { className: 'input', type: 'number', min: 1, max: 7, value: 7, required: true });
     const pvNote = el('input', { className: 'input', type: 'text', placeholder: 'Informational EU CRA OpenVEX buyer-proof preview (clean only).' });
     const pvResult = el('div', { className: 'ops-banner ops-banner-minted hidden mono wrap-anywhere' });
-    const pvBtn = el('button', { type: 'submit', className: 'btn btn-primary', text: 'Mint 7-Day Clean Preview' });
+    const pvBtn = applyTip(
+      el('button', { type: 'submit', className: 'btn btn-primary', text: 'Mint 7-Day Clean Preview' }),
+      'Mints a clean, non-indexable (noindex, nofollow) OpenVEX buyer-proof preview URL stored in D1 with a strict 1–7 day TTL.',
+      'Mint 7-Day Preview',
+    );
 
     const previewForm = el(
       'form',
@@ -2084,7 +2452,7 @@
                     : el('span', { className: 'subtle', text: '—' });
               const rowBtns = [];
               const makeHitlBtn = (label, nextStatus, cls) => {
-                const b = el('button', {
+                const b = applyTip(el('button', {
                   type: 'button',
                   className: `btn btn-sm ${cls}`,
                   text: label,
@@ -2111,7 +2479,7 @@
                       rowBtns.forEach((btn) => { btn.disabled = false; });
                     }
                   },
-                });
+                }), nextStatus === 'approved' ? 'Marks this draft founder-approved and moves it to Approved (zero autonomous external posting).' : 'Clears this draft from pending review into Rejected.', label);
                 rowBtns.push(b);
                 return b;
               };
@@ -2271,7 +2639,7 @@
           ? pill('Awaiting Canary', 'amber', true)
           : pill('All Systems Nominal', 'emerald', true);
 
-    const canaryBtn = el('button', {
+    const canaryBtn = applyTip(el('button', {
       type: 'button',
       className: 'btn btn-primary btn-sm',
       text: 'Run Canary Now',
@@ -2289,7 +2657,7 @@
           canaryBtn.textContent = 'Run Canary Now';
         }
       },
-    });
+    }), 'Runs the NHI As Code end-to-end synthetic canary verifying workflow parsing, OIDC detection, Ed25519 signing, and audit-chain integrity.', 'Run NHI Canary');
 
     viewport.appendChild(
       el('div', { className: 'app-hero' }, [
@@ -2481,7 +2849,7 @@
       }
       syncSlugRow();
 
-      const toggleBtn = el('button', {
+      const toggleBtn = applyTip(el('button', {
         type: 'button',
         className: 'btn btn-sm',
         text: org.trust_badge_public === 1 ? 'Disable Public Trust' : 'Enable Public Trust',
@@ -2509,7 +2877,7 @@
             toggleBtn.disabled = false;
           }
         },
-      });
+      }), 'Immediately publishes or hides this organization’s public /trust/<slug> posture portal and embeddable badge in D1 without reloading the screen.', 'Toggle Public Trust');
       return [
         el('div', null, [
           el('strong', { text: org.name }),
@@ -2730,15 +3098,15 @@
         el('div', null, [
           el('div', { className: 'row-actions', style: { marginBottom: '0.35rem' } }, [
             el('h1', { text: `${title} · Detonation Command` }),
-            pill(`Prefix ${data.keyPrefix}`, accentTone, true),
-            pill('Brand Isolated', 'emerald'),
+            applyTip(pill(`Prefix ${data.keyPrefix}`, accentTone, true), `Every ${title} API key begins with "${data.keyPrefix}". The server rejects any key with another brand’s prefix (HTTP 403).`, 'Brand Key Prefix'),
+            applyTip(pill('Brand Isolated', 'emerald'), `Strict zero-cross-brand isolation enforced server-side on peripety-detonation-api: ${title} accounts, keys, sweeps, and probe feeds never leak across brands.`, 'Brand Isolation'),
           ]),
           el('div', { className: 'muted', text: subtitle }),
           el('div', { className: 'subtle mono', style: { marginTop: '0.3rem' }, text: `${data.publicUrl} · API: ${data.apiUrl} · Snapshot ${shortTime(data.generatedAt)}` }),
         ]),
         el('div', { className: 'app-hero-actions' }, [
           extLink(`Open ${title} ↗`, data.publicUrl, 'btn btn-sm'),
-          el('button', { type: 'button', className: 'btn btn-sm', text: 'Refresh', onClick: () => loadAndRenderActiveTab(true) }),
+          el('button', { type: 'button', className: 'btn btn-sm', text: 'Refresh', onClick: () => loadAndRenderActiveTab(true, { preserveScroll: true }) }),
         ]),
       ]),
     );
@@ -2792,7 +3160,11 @@
       tiers.map((t) => el('option', { value: t.id, text: t.label })),
     );
     const emailInput = el('input', { className: 'input', type: 'email', required: true, placeholder: 'customer@company.com' });
-    const mintBtn = el('button', { type: 'submit', className: isFp ? 'btn btn-amber' : 'btn btn-primary', text: `Mint ${data.keyPrefix} Key` });
+    const mintBtn = applyTip(
+      el('button', { type: 'submit', className: isFp ? 'btn btn-amber' : 'btn btn-primary', text: `Mint ${data.keyPrefix} Key` }),
+      `Issues a new brand-locked ${data.keyPrefix}* API key for this customer email & tier. Plaintext is shown once; only the SHA-256 hash is persisted in D1.`,
+      `Mint ${title} Key`,
+    );
     const mintBanner = el('div', { className: 'ops-banner hidden' });
 
     const mintForm = el(
@@ -2866,7 +3238,7 @@
                   buildProgressTrack(a.sweeps_limit ? Math.round((Number(a.sweeps_used || 0) / Number(a.sweeps_limit)) * 100) : 0),
                 ]);
 
-                const resetBtn = el('button', {
+                const resetBtn = applyTip(el('button', {
                   type: 'button',
                   className: 'btn btn-sm btn-cyan',
                   text: 'Reset Sweeps',
@@ -2895,8 +3267,8 @@
                       resetBtn.textContent = 'Reset Sweeps';
                     }
                   },
-                });
-                const statusBtn = el('button', {
+                }), 'Resets this subscriber’s monthly sweep usage counter back to 0 in D1 immediately.', 'Reset Sweeps');
+                const statusBtn = applyTip(el('button', {
                   type: 'button',
                   className: `btn btn-sm ${a.status === 'active' ? 'btn-danger' : 'btn-primary'}`,
                   text: a.status === 'active' ? 'Suspend' : 'Activate',
@@ -2927,7 +3299,7 @@
                       statusBtn.disabled = false;
                     }
                   },
-                });
+                }), 'Immediately toggles this account between active and canceled/suspended in D1, updating API sweep access and MRR.', 'Suspend / Activate');
                 return [
                   el('div', { className: 'wrap-anywhere' }, [el('strong', { text: a.email }), el('div', { className: 'mono subtle', text: `${a.id} · ${a.provider}` })]),
                   pill(a.tier, a.tier === 'team' ? 'amber' : 'cyan'),
@@ -2955,7 +3327,7 @@
                 const keyStatusPill = pill(key.revoked_at ? 'revoked' : 'active', key.revoked_at ? 'crimson' : 'emerald');
                 const actionCell = el('div', { className: 'row-actions' });
                 if (!key.revoked_at) {
-                  const revokeBtn = el('button', {
+                  const revokeBtn = applyTip(el('button', {
                     type: 'button',
                     className: 'btn btn-danger btn-sm',
                     text: 'Revoke',
@@ -2983,7 +3355,7 @@
                         revokeBtn.textContent = 'Revoke';
                       }
                     },
-                  });
+                  }), 'Permanently invalidates this API key hash in D1 immediately — cannot be reversed.', 'Revoke API Key');
                   actionCell.appendChild(revokeBtn);
                 } else {
                   actionCell.appendChild(el('span', { className: 'subtle', text: '—' }));
@@ -3286,6 +3658,9 @@
   }
 
   async function bootstrap() {
+    initTooltipEngine();
+    wireStaticShellTooltips();
+
     // Wire login form
     document.getElementById('login-form').addEventListener('submit', async function (ev) {
       ev.preventDefault();

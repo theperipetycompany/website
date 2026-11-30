@@ -77,8 +77,8 @@
     /* Single-line translucent subtitle pill */
     .subtitle-pill {
       pointer-events: auto;
-      max-width: min(1200px, 94vw);
-      padding: 7px 16px;
+      max-width: min(820px, 94vw);
+      padding: 6px 15px;
       border-radius: 999px;
       background: var(--glass);
       border: 1px solid var(--border);
@@ -88,7 +88,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 9px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -96,6 +96,10 @@
       line-height: 1.3;
       letter-spacing: 0.005em;
       transition: border-color 0.3s ease, transform 0.25s ease;
+    }
+
+    .subtitle-pill.hidden {
+      display: none;
     }
 
     .sub-badge {
@@ -148,17 +152,18 @@
     /* Sleek translucent cinema control bar */
     .control-bar {
       pointer-events: auto;
-      width: min(1080px, 100%);
-      padding: 8px 14px;
-      border-radius: 16px;
+      width: min(1060px, 100%);
+      padding: 7px 12px;
+      border-radius: 14px;
       background: var(--glass-strong);
       border: 1px solid var(--border);
       backdrop-filter: blur(20px) saturate(160%);
       -webkit-backdrop-filter: blur(20px) saturate(160%);
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.07);
       display: flex;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .ctrl-btn {
@@ -166,18 +171,19 @@
       border: 1px solid rgba(148, 163, 184, 0.16);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
-      height: 32px;
-      min-width: 32px;
-      padding: 0 9px;
-      border-radius: 10px;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: 9px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       font-family: var(--sans);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
     }
@@ -198,11 +204,17 @@
       color: #6ee7b7;
     }
 
+    .ctrl-btn.voice-toggle.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.52);
+      color: #a5f3fc;
+    }
+
     .ctrl-btn.primary {
       background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(16, 185, 129, 0.22));
       border-color: rgba(34, 211, 238, 0.45);
       color: #ecfeff;
-      width: 36px;
+      width: 34px;
       padding: 0;
     }
 
@@ -330,21 +342,23 @@
     .timecode {
       font-family: var(--mono);
       font-variant-numeric: tabular-nums;
-      font-size: 11.5px;
+      font-size: 11px;
       color: #cbd5e1;
       letter-spacing: 0.03em;
       white-space: nowrap;
-      min-width: 82px;
+      flex-shrink: 0;
+      min-width: 78px;
       text-align: center;
     }
 
     .seg-group {
       display: inline-flex;
       padding: 2px;
-      border-radius: 10px;
+      border-radius: 9px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(148, 163, 184, 0.14);
       gap: 2px;
+      flex-shrink: 0;
     }
 
     .seg-btn {
@@ -352,12 +366,14 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      height: 26px;
-      padding: 0 9px;
+      height: 24px;
+      padding: 0 8px;
       border-radius: 7px;
       font-family: var(--sans);
       font-size: 11px;
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
       transition: background 0.18s ease, color 0.18s ease;
     }
@@ -375,47 +391,43 @@
     .speed-btn {
       font-family: var(--mono);
       font-size: 11px;
-      min-width: 46px;
+      min-width: 40px;
     }
 
     @media (max-width: 860px) {
       .control-bar {
-        flex-wrap: wrap;
-        gap: 8px;
-        padding: 8px 10px;
+        gap: 6px;
+        padding: 7px 9px;
+      }
+      .timecode {
+        display: none;
       }
       .subtitle-pill {
         font-size: 11.5px;
         padding: 6px 12px;
-      }
-      .sub-tech {
-        display: none;
-      }
-      .sub-sep {
-        display: none;
       }
     }
   </style>
 </head>
 <body>
   <canvas id="cinema" aria-label="Limit Guard for Jira Cloud animated product film"></canvas>
-  <audio id="bgm" src="./audio/limit-guard.mp3" loop preload="metadata"></audio>
+  <audio id="bgm" src="./audio/limit-guard.mp3" loop preload="metadata" muted></audio>
+  <audio id="vo" src="./audio/limit-guard-vo.mp3" loop preload="metadata" muted></audio>
 
   <div class="hud-dock" id="hudDock">
     <div class="subtitle-pill" id="subtitlePill" aria-live="polite">
       <span class="sub-badge" id="subBadge">ACT I</span>
-      <span class="sub-text" id="subLayman">Like a pressurized cargo hull cracking without warning.</span>
-      <span class="sub-sep" id="subSep">·</span>
-      <span class="sub-tech" id="subTech">698/700 fields · 19.9K/20K options · 498/500 MB → HTTP 413</span>
+      <span class="sub-text" id="subSimple">Like a pressurized hull cracking without warning.</span>
+      <span class="sub-tech" id="subTech" style="display:none">698/700 fields · 19.9K options · 498/500 MB → HTTP 413</span>
     </div>
 
     <div class="control-bar" role="toolbar" aria-label="Cinema playback controls">
-      <button class="ctrl-btn primary" id="btnPlay" title="Play / Pause (Space)" aria-label="Play or Pause">
+      <button class="ctrl-btn primary" id="btnPlay" type="button" title="Play / Pause (Space)" aria-label="Play or Pause">
         <svg id="iconPause" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>
         <svg id="iconPlay" viewBox="0 0 24 24" style="display:none"><path d="M7.5 4.8a1 1 0 0 1 1.52-.85l11.2 7.2a1 1 0 0 1 0 1.7l-11.2 7.2A1 1 0 0 1 7.5 19.2V4.8z"/></svg>
       </button>
 
-      <button class="ctrl-btn" id="btnRestart" title="Restart (R)" aria-label="Restart">
+      <button class="ctrl-btn" id="btnRestart" type="button" title="Restart (R)" aria-label="Restart">
         <svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.24 10.16 1 1 0 1 1 1.78-.9A5 5 0 1 0 12 7h-1.6l1.75 1.75a1 1 0 1 1-1.41 1.41L7.3 6.72a1 1 0 0 1 0-1.42l3.44-3.44a1 1 0 1 1 1.41 1.41L10.4 5H12z"/></svg>
       </button>
 
@@ -432,21 +444,19 @@
 
       <div class="timecode" id="timecode">00:00 / 01:00</div>
 
-      <button class="ctrl-btn speed-btn" id="btnSpeed" title="Playback speed">1x</button>
-
-      <div class="seg-group" role="group" aria-label="Subtitle mode">
-        <button class="seg-btn active" data-sub="both">Both</button>
-        <button class="seg-btn" data-sub="layman">Layman</button>
-        <button class="seg-btn" data-sub="technical">Technical</button>
+      <div class="seg-group" role="group" aria-label="Caption mode">
+        <button class="seg-btn active" data-sub="simple" type="button">Simple</button>
+        <button class="seg-btn" data-sub="tech" type="button">Tech</button>
+        <button class="seg-btn" data-sub="off" type="button">Off</button>
       </div>
 
-      <button class="ctrl-btn" id="btnSound" title="Toggle Dreamwave soundtrack & SFX (M)" aria-label="Toggle Dreamwave audio">
-        <svg id="iconMuted" viewBox="0 0 24 24"><path d="M11 5.5a1 1 0 0 0-1.64-.77L5.6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.6l3.76 3.27A1 1 0 0 0 11 18.5v-13zm5.7 4.2a1 1 0 0 1 1.42 0L19.5 11.1l1.38-1.4a1 1 0 1 1 1.42 1.42L20.92 12.5l1.38 1.38a1 1 0 1 1-1.42 1.42L19.5 13.92l-1.38 1.38a1 1 0 0 1-1.42-1.42l1.38-1.38-1.38-1.38a1 1 0 0 1 0-1.42z"/></svg>
-        <svg id="iconSound" viewBox="0 0 24 24" style="display:none"><path d="M11 5.5a1 1 0 0 0-1.64-.77L5.6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.6l3.76 3.27A1 1 0 0 0 11 18.5v-13zm4.1 2.7a1 1 0 0 1 1.4.08 6.5 6.5 0 0 1 0 8.44 1 1 0 1 1-1.5-1.32 4.5 4.5 0 0 0 0-5.8 1 1 0 0 1 .1-1.4zm2.8-2.6a1 1 0 0 1 1.42.06 10.2 10.2 0 0 1 0 13.68 1 1 0 1 1-1.48-1.34 8.2 8.2 0 0 0 0-11 1 1 0 0 1 .06-1.4z"/></svg>
-        <span id="soundLabel">♫ Dreamwave: Off</span>
-      </button>
+      <button class="ctrl-btn voice-toggle" id="btnVoice" type="button" title="Toggle Keynote Voiceover (V)" aria-label="Toggle Keynote Voiceover" aria-pressed="false">🎙 Voice</button>
 
-      <button class="ctrl-btn" id="btnFullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+      <button class="ctrl-btn" id="btnMusic" type="button" title="Toggle Dreamwave Music (M)" aria-label="Toggle Dreamwave Music" aria-pressed="false">♫ Music</button>
+
+      <button class="ctrl-btn speed-btn" id="btnSpeed" type="button" title="Playback speed">1×</button>
+
+      <button class="ctrl-btn" id="btnFullscreen" type="button" title="Fullscreen (F)" aria-label="Toggle fullscreen">
         <svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2H6v3a1 1 0 1 1-2 0zm16 0a1 1 0 1 1-2 0V6h-3a1 1 0 1 1 0-2h4a1 1 0 0 1 1 1v4zM5 20a1 1 0 0 1-1-1v-4a1 1 0 1 1 2 0v3h3a1 1 0 1 1 0 2H5zm10 0a1 1 0 1 1 0-2h3v-3a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1h-4z"/></svg>
       </button>
     </div>
@@ -461,64 +471,65 @@
       // =========================================================================
       const DURATION = 60.0;
       const SPEEDS = [1, 1.25, 1.5];
+      const VO_WINDOWS = [[0.45, 9.46], [11.45, 21.20], [23.45, 33.37], [35.45, 45.48], [48.45, 57.35]];
 
       const CHAPTERS = [
-        { id: 0, start: 0.0,  end: 11.0, roman: 'ACT I',   name: 'The Pressure Fracture',    badge: 'alert' },
-        { id: 1, start: 11.0, end: 23.0, roman: 'ACT II',  name: 'Orbital Limit Radar',      badge: 'cyan' },
-        { id: 2, start: 23.0, end: 35.0, roman: 'ACT III', name: '4-Stage Warp Pipeline',    badge: 'cyan' },
-        { id: 3, start: 35.0, end: 48.0, roman: 'ACT IV',  name: 'Blast-Radius Constellation', badge: 'emerald' },
-        { id: 4, start: 48.0, end: 60.0, roman: 'ACT V',   name: 'Market & Revenue Engine',  badge: 'emerald' }
+        { id: 0, start: 0.0,  end: 11.0, roman: 'ACT I',   name: 'Pressure Fracture',   badge: 'alert' },
+        { id: 1, start: 11.0, end: 23.0, roman: 'ACT II',  name: 'Orbital Radar',       badge: 'cyan' },
+        { id: 2, start: 23.0, end: 35.0, roman: 'ACT III', name: '4-Stage Pipeline',    badge: 'cyan' },
+        { id: 3, start: 35.0, end: 48.0, roman: 'ACT IV',  name: 'Blast-Radius Map',    badge: 'emerald' },
+        { id: 4, start: 48.0, end: 60.0, roman: 'ACT V',   name: 'Market & ARR',        badge: 'emerald' }
       ];
 
       const SUBTITLES = [
         {
           t0: 0.0, t1: 6.9, act: 0,
-          layman: 'An overloaded cargo hull silently approaching critical pressure.',
+          simple: 'An overloaded Jira site quietly builds toward critical pressure.',
           tech: '698/700 fields · 19.9K/20K options · 498/500 MB payload'
         },
         {
           t0: 6.9, t1: 11.0, act: 0,
-          layman: 'One extra field or comment cracks the hull with zero warning.',
-          tech: 'HTTP 413 Payload Too Large · Enforced Jira Cloud limits fail hard'
+          simple: 'One extra field or comment cracks the hull with zero warning.',
+          tech: 'HTTP 413 Payload Too Large · Enforced Jira Cloud ceilings fail hard'
         },
         {
           t0: 11.0, t1: 17.5, act: 1,
-          layman: 'Limit Guard sweeps your entire Jira site like a deep-space radar.',
+          simple: 'Limit Guard sweeps your entire Jira site like deep-space radar.',
           tech: '11 Jira Cloud limits · Healthy <75% · Warning 75–89% · Critical ≥90%'
         },
         {
           t0: 17.5, t1: 23.0, act: 1,
-          layman: 'Everything stays locked inside Atlassian—nothing ever leaves.',
+          simple: 'Everything stays locked inside Atlassian—nothing ever leaves.',
           tech: '100% Pure Forge · Read-only · Zero egress · Runs on Atlassian'
         },
         {
           t0: 23.0, t1: 29.5, act: 2,
-          layman: 'Four high-speed turbines scan enterprise sites without timing out.',
-          tech: 'Async queue: DISCOVER → GLOBAL → SPACES → DEPENDENCIES (600s)'
+          simple: 'Four async stages scan enterprise sites without ever timing out.',
+          tech: 'Forge Async Queue: DISCOVER → GLOBAL → SPACES → DEPENDENCIES (600s)'
         },
         {
           t0: 29.5, t1: 35.0, act: 2,
-          layman: 'Smart pacing respects Jira traffic and keeps 90 days of history.',
-          tech: 'Retry-After deferral · Soft checkpointing · Forge SQL (90d)'
+          simple: 'Smart pacing respects Jira traffic and keeps 90 days of history.',
+          tech: 'Retry-After deferral · Soft checkpointing · 90-day Forge SQL'
         },
         {
           t0: 35.0, t1: 42.5, act: 3,
-          layman: 'See every wire before you cut—dissolve orphans, shield live teams.',
+          simple: 'See every wire before you cut—clear orphans, shield live teams.',
           tech: 'Workflows, Screens, JQL Filters & Boards · Zero-Ref Cleanup'
         },
         {
           t0: 42.5, t1: 48.0, act: 3,
-          layman: 'Catch 500 MB ticket giants early and export safe cleanup packs.',
+          simple: 'Spot 500 MB ticket giants early and export safe cleanup packs.',
           tech: 'HTTP 413 Bloat Watchlist · OWASP-safe CSV & JSON Cleanup Pack'
         },
         {
           t0: 48.0, t1: 54.5, act: 4,
-          layman: 'Built for the 300,000+ teams running on Atlassian Cloud daily.',
+          simple: 'Built for 300,000+ teams running on Atlassian Cloud every day.',
           tech: 'Enterprise Marketplace trajectory: 40 → 150 → 500 sites'
         },
         {
           t0: 54.5, t1: 60.0, act: 4,
-          layman: 'Zero servers, pure Forge margins, scaling to a $1.8M+ ARR engine.',
+          simple: 'Zero servers, pure Forge margins, scaling to a $1.8M+ ARR engine.',
           tech: 'Limit Guard for Jira Cloud · $1.8M+ ARR · Runs on Atlassian'
         }
       ];
@@ -579,19 +590,19 @@
       // =========================================================================
       const rng = mulberry32(20261130);
 
-      // Ambient deep-space star & bokeh field (continuous across all 5 acts)
-      const STARS = Array.from({ length: 170 }, () => ({
+      // Ambient deep-space star & bokeh field (calm negative space)
+      const STARS = Array.from({ length: 95 }, () => ({
         x: rng(),
         y: rng(),
         z: 0.25 + rng() * 0.95,
-        r: 0.6 + rng() * 2.1,
+        r: 0.6 + rng() * 1.9,
         hue: rng() < 0.55 ? '34,211,238' : rng() < 0.8 ? '16,185,129' : '226,232,240',
         phase: rng() * Math.PI * 2,
-        speed: 0.4 + rng() * 1.4
+        speed: 0.4 + rng() * 1.3
       }));
 
       // Act I: Pressurized vessel particles + procedural glass-crack fracture tree + flying shards
-      const VESSEL_PARTICLES = Array.from({ length: 240 }, () => ({
+      const VESSEL_PARTICLES = Array.from({ length: 130 }, () => ({
         ang: rng() * Math.PI * 2,
         rad: 0.08 + Math.pow(rng(), 0.65) * 0.88,
         yNorm: (rng() - 0.5) * 1.75,
@@ -637,7 +648,7 @@
         return branches;
       })();
 
-      const GLASS_SHARDS = Array.from({ length: 42 }, () => {
+      const GLASS_SHARDS = Array.from({ length: 24 }, () => {
         const ang = rng() * Math.PI * 2;
         const dist = 25 + rng() * 120;
         return {
@@ -654,7 +665,7 @@
       });
 
       // Act III: Warp packets streaming along 3D curved Bezier light-tubes
-      const WARP_PACKETS = Array.from({ length: 130 }, (_, i) => ({
+      const WARP_PACKETS = Array.from({ length: 72 }, (_, i) => ({
         lane: i % 7,
         phase: rng(),
         speed: 0.24 + rng() * 0.26,
@@ -777,25 +788,26 @@
       })();
 
       // Act V: 300,000+ Atlassian Cloud sites shimmering globe/horizon field
-      const MARKET_DOTS = Array.from({ length: 420 }, () => {
+      const MARKET_DOTS = Array.from({ length: 220 }, () => {
         const u = (rng() - 0.5) * 2.1;
         const v = rng();
         return {
           u,
           v,
-          size: 0.9 + rng() * 2.1,
+          size: 0.9 + rng() * 1.9,
           phase: rng() * Math.PI * 2,
           bright: rng() < 0.22
         };
       });
 
       // =========================================================================
-      // 3. DREAMWAVE SOUNDTRACK + PROCEDURAL WEB AUDIO FOLEY (MUTED BY DEFAULT)
+      // 3. DUAL-TRACK VOICEOVER + DREAMWAVE SOUNDTRACK + AUTO-DUCKING ENGINE
       // =========================================================================
       class CinemaAudio {
         constructor() {
           this.ctx = null;
-          this.enabled = false;
+          this.musicOn = false;
+          this.voiceOn = false;
           this.master = null;
           this.droneOsc1 = null;
           this.droneOsc2 = null;
@@ -805,24 +817,33 @@
           this.lastRadarPing = -1;
           this.lastWarpPulse = -1;
           this.bgm = document.getElementById('bgm');
+          this.vo = document.getElementById('vo');
           this.bgmFailed = false;
-          this.bgmTargetVol = 0.72;
+          this.voFailed = false;
           this.bgmCurVol = 0;
+          this.voCurVol = 0;
 
-          if (this.bgm) {
-            this.bgm.muted = true;
-            this.bgm.volume = 0;
-            this.bgm.addEventListener('error', () => {
-              this.bgmFailed = true;
-            });
-            this.bgm.addEventListener('canplay', () => {
-              this.bgmFailed = false;
-            });
-          }
+          const wire = (el, failKey) => {
+            if (!el) return;
+            el.muted = true;
+            el.volume = 0;
+            el.addEventListener('error', () => { this[failKey] = true; });
+            el.addEventListener('canplay', () => { this[failKey] = false; });
+          };
+          wire(this.bgm, 'bgmFailed');
+          wire(this.vo, 'voFailed');
         }
 
         hasBgmTrack() {
           return Boolean(this.bgm && !this.bgmFailed && this.bgm.readyState >= 1);
+        }
+
+        hasVoTrack() {
+          return Boolean(this.vo && !this.voFailed && this.vo.readyState >= 1);
+        }
+
+        isSpeaking(t) {
+          return VO_WINDOWS.some(([s, e]) => t >= (s - 0.25) && t <= (e + 0.35));
         }
 
         init() {
@@ -837,7 +858,7 @@
           master.connect(ctx.destination);
           this.master = master;
 
-          // Continuous warm cinematic sub-bass & pad bed (fallback if MP3 absent)
+          // Continuous warm cinematic sub-bass & pad bed (fallback only if musicOn && MP3 absent)
           const filter = ctx.createBiquadFilter();
           filter.type = 'lowpass';
           filter.frequency.value = 180;
@@ -848,11 +869,11 @@
 
           const osc1 = ctx.createOscillator();
           osc1.type = 'sawtooth';
-          osc1.frequency.value = 55; // A1
+          osc1.frequency.value = 55;
 
           const osc2 = ctx.createOscillator();
           osc2.type = 'triangle';
-          osc2.frequency.value = 82.41; // E2
+          osc2.frequency.value = 82.41;
 
           osc1.connect(filter);
           osc2.connect(filter);
@@ -868,58 +889,69 @@
           this.droneGain = droneGain;
         }
 
-        syncBgmTime(t) {
-          if (!this.bgm || this.bgmFailed) return;
-          const dur = this.bgm.duration;
+        syncElTime(el, failed, t, force = false) {
+          if (!el || failed) return;
+          const dur = el.duration;
           if (Number.isFinite(dur) && dur > 0) {
             const target = ((t % dur) + dur) % dur;
-            if (Math.abs(this.bgm.currentTime - target) > 0.25) {
-              try { this.bgm.currentTime = target; } catch (_) {}
+            if (force || Math.abs(el.currentTime - target) > 0.35) {
+              try { el.currentTime = target; } catch (_) {}
             }
           }
+        }
+
+        syncAllTimes(t, force = true) {
+          this.syncElTime(this.bgm, this.bgmFailed, t, force);
+          this.syncElTime(this.vo, this.voFailed, t, force);
         }
 
         syncTransport(t, playing, speed = 1) {
-          if (!this.bgm || this.bgmFailed) return;
-          this.bgm.playbackRate = speed;
-          if (!this.enabled) {
-            this.bgm.muted = true;
-            if (!this.bgm.paused) this.bgm.pause();
-            return;
-          }
-          this.bgm.muted = false;
-          if (playing) {
-            this.syncBgmTime(t);
-            if (this.bgm.paused) {
-              this.bgm.play().catch(() => {});
+          if (this.bgm && !this.bgmFailed) {
+            try { this.bgm.playbackRate = speed; } catch (_) {}
+            if (this.musicOn && playing) {
+              this.bgm.muted = false;
+              this.syncElTime(this.bgm, this.bgmFailed, t, false);
+              if (this.bgm.paused) this.bgm.play().catch(() => {});
+            } else {
+              if (!this.bgm.paused) this.bgm.pause();
+              if (!this.musicOn) {
+                this.bgm.muted = true;
+                this.bgm.volume = 0;
+                this.bgmCurVol = 0;
+              }
             }
-          } else if (!this.bgm.paused) {
-            this.bgm.pause();
+          }
+          if (this.vo && !this.voFailed) {
+            try { this.vo.playbackRate = speed; } catch (_) {}
+            if (this.voiceOn && playing) {
+              this.vo.muted = false;
+              this.syncElTime(this.vo, this.voFailed, t, false);
+              if (this.vo.paused) this.vo.play().catch(() => {});
+            } else {
+              if (!this.vo.paused) this.vo.pause();
+              if (!this.voiceOn) {
+                this.vo.muted = true;
+                this.vo.volume = 0;
+                this.voCurVol = 0;
+              }
+            }
           }
         }
 
-        toggle(t = 0, playing = true, speed = 1) {
-          this.init();
-          this.enabled = !this.enabled;
-          if (this.ctx) {
-            if (this.ctx.state === 'suspended') {
+        toggleMusic(t = 0, playing = true, speed = 1) {
+          this.musicOn = !this.musicOn;
+          if (this.musicOn) {
+            this.init();
+            if (this.ctx && this.ctx.state === 'suspended') {
               this.ctx.resume().catch(() => {});
             }
-            const now = this.ctx.currentTime;
-            this.master.gain.cancelScheduledValues(now);
-            this.master.gain.setTargetAtTime(this.enabled ? 0.36 : 0.0001, now, 0.08);
           }
-
           if (this.bgm && !this.bgmFailed) {
-            this.bgm.playbackRate = speed;
-            if (this.enabled) {
+            try { this.bgm.playbackRate = speed; } catch (_) {}
+            if (this.musicOn) {
               this.bgm.muted = false;
-              this.bgmCurVol = 0.02;
-              this.bgm.volume = this.bgmCurVol;
-              this.syncBgmTime(t);
-              if (playing) {
-                this.bgm.play().catch(() => {});
-              }
+              this.syncElTime(this.bgm, this.bgmFailed, t, true);
+              if (playing) this.bgm.play().catch(() => {});
             } else {
               this.bgmCurVol = 0;
               this.bgm.volume = 0;
@@ -927,13 +959,36 @@
               if (!this.bgm.paused) this.bgm.pause();
             }
           }
-          return this.enabled;
+          if (!this.musicOn && this.ctx && this.master) {
+            const now = this.ctx.currentTime;
+            this.master.gain.cancelScheduledValues(now);
+            this.master.gain.setTargetAtTime(0.0001, now, 0.08);
+          }
+          return this.musicOn;
+        }
+
+        toggleVoice(t = 0, playing = true, speed = 1) {
+          this.voiceOn = !this.voiceOn;
+          if (this.vo && !this.voFailed) {
+            try { this.vo.playbackRate = speed; } catch (_) {}
+            if (this.voiceOn) {
+              this.vo.muted = false;
+              this.syncElTime(this.vo, this.voFailed, t, true);
+              if (playing) this.vo.play().catch(() => {});
+            } else {
+              this.voCurVol = 0;
+              this.vo.volume = 0;
+              this.vo.muted = true;
+              if (!this.vo.paused) this.vo.pause();
+            }
+          }
+          return this.voiceOn;
         }
 
         triggerTone(freq, dur, type = 'sine', vol = 0.14, freqEnd = null) {
-          if (!this.enabled || !this.ctx) return;
+          if (!this.musicOn || !this.ctx) return;
           const now = this.ctx.currentTime;
-          const sfxScale = this.hasBgmTrack() ? 0.48 : 1.0;
+          const sfxScale = (this.hasBgmTrack() ? 0.42 : 0.85) * (this.voiceOn ? 0.28 : 1.0);
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = type;
@@ -942,7 +997,7 @@
             osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
           }
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(Math.max(0.001, vol * sfxScale), now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.0005, vol * sfxScale), now + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
           osc.connect(gain);
           gain.connect(this.master);
@@ -951,16 +1006,14 @@
         }
 
         triggerFractureShock() {
-          if (!this.enabled || !this.ctx) return;
+          if (!this.musicOn || !this.ctx) return;
           const ctx = this.ctx;
           const now = ctx.currentTime;
-          const sfxScale = this.hasBgmTrack() ? 0.55 : 1.0;
+          const sfxScale = (this.hasBgmTrack() ? 0.45 : 0.9) * (this.voiceOn ? 0.28 : 1.0);
 
-          // Deep cinematic bass drop
-          this.triggerTone(125, 1.3, 'sawtooth', 0.34, 28);
-          this.triggerTone(62, 1.6, 'sine', 0.42, 24);
+          this.triggerTone(125, 1.3, 'sawtooth', 0.30, 28);
+          this.triggerTone(62, 1.6, 'sine', 0.36, 24);
 
-          // Procedural glass-shatter filtered noise burst
           const bufLen = Math.floor(ctx.sampleRate * 0.65);
           const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
           const data = buf.getChannelData(0);
@@ -976,7 +1029,7 @@
           hp.Q.value = 1.2;
 
           const ng = ctx.createGain();
-          ng.gain.setValueAtTime(0.32 * sfxScale, now);
+          ng.gain.setValueAtTime(Math.max(0.0005, 0.28 * sfxScale), now);
           ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
 
           src.connect(hp);
@@ -986,54 +1039,89 @@
         }
 
         update(t, playing, speed = 1, dt = 0.016) {
-          // Smoothly fade Dreamwave MP3 volume & keep synced to transport
-          if (this.bgm && !this.bgmFailed) {
-            this.bgm.playbackRate = speed;
-            const targetVol = this.enabled && playing ? this.bgmTargetVol : 0;
-            this.bgmCurVol += (targetVol - this.bgmCurVol) * Math.min(1, dt * 6);
-            this.bgm.volume = clamp(this.bgmCurVol, 0, 1);
+          const speaking = this.voiceOn && playing && this.isSpeaking(t);
 
-            if (this.enabled && playing) {
-              if (this.bgm.paused) {
-                this.syncBgmTime(t);
+          // 1) Lyria Dreamwave Soundtrack (#bgm) with Studio Auto-Ducking
+          if (this.bgm && !this.bgmFailed) {
+            try { this.bgm.playbackRate = speed; } catch (_) {}
+            if (this.musicOn && playing) {
+              const targetVol = speaking ? 0.20 : 0.72;
+              const tau = targetVol < this.bgmCurVol ? 0.18 : 0.45;
+              const alpha = 1 - Math.exp(-Math.max(0.001, dt) / tau);
+              this.bgmCurVol += (targetVol - this.bgmCurVol) * alpha;
+              this.bgm.volume = clamp(this.bgmCurVol, 0, 1);
+              this.bgm.muted = false;
+              if (this.bgm.paused && this.hasBgmTrack()) {
+                this.syncElTime(this.bgm, this.bgmFailed, t, false);
                 this.bgm.play().catch(() => {});
+              } else if (!this.bgm.paused) {
+                this.syncElTime(this.bgm, this.bgmFailed, t, false);
               }
-            } else if (!this.bgm.paused && this.bgmCurVol < 0.015) {
-              this.bgm.pause();
+            } else {
+              if (!this.musicOn) {
+                this.bgmCurVol = 0;
+                this.bgm.volume = 0;
+                this.bgm.muted = true;
+              }
+              if (!this.bgm.paused) this.bgm.pause();
             }
           }
 
-          if (!this.enabled || !this.ctx) {
+          // 2) Keynote Voiceover Narration (#vo)
+          if (this.vo && !this.voFailed) {
+            try { this.vo.playbackRate = speed; } catch (_) {}
+            if (this.voiceOn && playing) {
+              const targetVo = 0.96;
+              const alpha = 1 - Math.exp(-Math.max(0.001, dt) / 0.14);
+              this.voCurVol += (targetVo - this.voCurVol) * alpha;
+              this.vo.volume = clamp(this.voCurVol, 0, 1);
+              this.vo.muted = false;
+              if (this.vo.paused && this.hasVoTrack()) {
+                this.syncElTime(this.vo, this.voFailed, t, false);
+                this.vo.play().catch(() => {});
+              } else if (!this.vo.paused) {
+                this.syncElTime(this.vo, this.voFailed, t, false);
+              }
+            } else {
+              if (!this.voiceOn) {
+                this.voCurVol = 0;
+                this.vo.volume = 0;
+                this.vo.muted = true;
+              }
+              if (!this.vo.paused) this.vo.pause();
+            }
+          }
+
+          // 3) Subtle procedural Web Audio foley (ducked when voiceOn; synth drone only if bgm absent)
+          if (!this.musicOn || !this.ctx) {
             this.lastT = t;
             return;
           }
           const now = this.ctx.currentTime;
           const bgmActive = this.hasBgmTrack() && this.bgm && !this.bgm.paused;
+          this.master.gain.setTargetAtTime(playing ? (this.voiceOn ? 0.10 : 0.28) : 0.0001, now, 0.15);
 
           if (!playing || bgmActive) {
-            // Duck procedural drone completely when Lyria Dreamwave track is playing
             this.droneGain.gain.setTargetAtTime(0.0001, now, 0.15);
             if (!playing) {
               this.lastT = t;
               return;
             }
           } else {
-            // Graceful procedural synth drone fallback when MP3 is unavailable
-            let baseF = 55, harmF = 82.41, cutoff = 180, dVol = 0.14;
+            let baseF = 55, harmF = 82.41, cutoff = 180, dVol = speaking ? 0.04 : 0.12;
             if (t < 11) {
               const p = smoothstep(0, 7.3, t);
               baseF = 55 + p * 10;
               harmF = 82.41 + p * 18;
               cutoff = 150 + p * 680;
-              dVol = 0.13 + p * 0.10;
             } else if (t < 23) {
-              baseF = 55; harmF = 110; cutoff = 240; dVol = 0.12;
+              baseF = 55; harmF = 110; cutoff = 240;
             } else if (t < 35) {
-              baseF = 65.41; harmF = 98.0; cutoff = 380; dVol = 0.14;
+              baseF = 65.41; harmF = 98.0; cutoff = 380;
             } else if (t < 48) {
-              baseF = 73.42; harmF = 110.0; cutoff = 290; dVol = 0.12;
+              baseF = 73.42; harmF = 110.0; cutoff = 290;
             } else {
-              baseF = 65.41; harmF = 130.81; cutoff = 420; dVol = 0.16;
+              baseF = 65.41; harmF = 130.81; cutoff = 420;
             }
 
             this.droneOsc1.frequency.setTargetAtTime(baseF, now, 0.18);
@@ -1232,6 +1320,7 @@
         const act = CHAPTERS.find((c) => t >= c.start && t < c.end) || CHAPTERS[4];
 
         ctx.save();
+        ctx.globalAlpha = 0.65;
         // Brand emblem (shield icon drawn procedurally)
         const sx = padX + 10 * S;
         const sy = topY;
@@ -1249,21 +1338,17 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.font = `700 ${Math.round(12.5 * S)}px ${FONT_MONO}`;
-        ctx.fillStyle = 'rgba(241,245,249,0.92)';
+        ctx.font = `700 ${Math.round(12 * S)}px ${FONT_MONO}`;
+        ctx.fillStyle = 'rgba(241,245,249,0.9)';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillText('LIMIT GUARD', sx + 17 * S, sy);
 
-        ctx.font = `500 ${Math.round(11 * S)}px ${FONT_MONO}`;
-        ctx.fillStyle = 'rgba(148,163,184,0.68)';
-        ctx.fillText('FOR JIRA CLOUD  ·  PURE FORGE', sx + 118 * S, sy);
-
         // Right-aligned live act indicator
         ctx.textAlign = 'right';
-        ctx.font = `700 ${Math.round(11.5 * S)}px ${FONT_MONO}`;
-        ctx.fillStyle = act.id === 0 && t > 7.2 ? 'rgba(251,113,133,0.95)' : 'rgba(56,189,248,0.9)';
-        ctx.fillText(`${act.roman}  //  ${act.name.toUpperCase()}`, W - padX, sy);
+        ctx.font = `700 ${Math.round(11 * S)}px ${FONT_MONO}`;
+        ctx.fillStyle = act.id === 0 && t > 7.2 ? 'rgba(251,113,133,0.92)' : 'rgba(56,189,248,0.85)';
+        ctx.fillText(`${act.roman} · ${act.name.toUpperCase()}`, W - padX, sy);
         ctx.restore();
       }
 
@@ -1490,7 +1575,7 @@
           drawGlowCircle(tx, ty, 18 * S, sev.rgb, 0.95);
           ctx.restore();
 
-          // Dynamic readout callout
+          // Dynamic readout callout (single crisp metric, zero redundant sub-line)
           const formatted = idx === 1
             ? `${curVal.toFixed(1)}K / 20K OPTIONS`
             : `${Math.round(curVal)} / ${arc.max} ${arc.unit}`;
@@ -1498,13 +1583,9 @@
           ctx.save();
           ctx.textAlign = arc.align;
           ctx.textBaseline = 'middle';
-          ctx.font = `800 ${Math.round(17 * S)}px ${FONT_MONO}`;
+          ctx.font = `800 ${Math.round(16 * S)}px ${FONT_MONO}`;
           ctx.fillStyle = prog >= 0.9 ? '#fda4af' : '#f8fafc';
           ctx.fillText(formatted, arc.lx, arc.ly);
-
-          ctx.font = `600 ${Math.round(10.5 * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = `rgba(${sev.rgb},0.92)`;
-          ctx.fillText(`${sev.label} · ${(prog * 100).toFixed(1)}%`, arc.lx, arc.ly + 20 * S);
           ctx.restore();
         });
 
@@ -1613,49 +1694,19 @@
           ctx.restore();
         }
 
-        // 5. Left-side Kinetic Editorial Typography (iconic immediately at t=0!)
+        // 5. Left-side Kinetic Editorial Typography (calm keynote breathing room)
         const leftX = Math.max(40, W * 0.065);
         const titleReveal = clamp(0.68 + local * 0.45, 0, 1);
         drawEditorialHeadline(
           leftX,
-          H * 0.33,
-          postCrack > 0 ? 'CRITICAL OVERPRESSURE' : 'JIRA CLOUD GUARDRAILS',
+          H * 0.36,
+          postCrack > 0 ? 'LIMIT BREACHED' : 'JIRA CLOUD LIMITS',
           postCrack > 0 ? 'Hull Breached.' : 'Silent Pressure.',
           postCrack > 0 ? '244,63,94' : '34,211,238',
           titleReveal,
           S,
           'left'
         );
-
-        // Concise editorial sub-metric below headline
-        ctx.save();
-        ctx.font = `500 ${Math.round(15 * S)}px ${FONT_SANS}`;
-        ctx.fillStyle = 'rgba(203,213,225,0.82)';
-        ctx.textAlign = 'left';
-        ctx.fillText('11 enforced Jira Cloud ceilings fill unseen', leftX, H * 0.33 + 74 * S);
-        ctx.fillText('until workflows, updates, and migrations shatter.', leftX, H * 0.33 + 98 * S);
-
-        // Minimal vertical pressure bar gauge on far left
-        const gx = leftX;
-        const gy = H * 0.58;
-        const gw = 195 * S;
-        ctx.fillStyle = 'rgba(148,163,184,0.16)';
-        drawRoundedPill(gx, gy, gw, 6 * S, 3 * S);
-        ctx.fill();
-
-        const pFill = lerp(0.72, 1.0, preBuild);
-        ctx.fillStyle = postCrack > 0 ? '#f43f5e' : pFill > 0.9 ? '#f43f5e' : '#f59e0b';
-        drawRoundedPill(gx, gy, gw * pFill, 6 * S, 3 * S);
-        ctx.fill();
-
-        ctx.font = `700 ${Math.round(11 * S)}px ${FONT_MONO}`;
-        ctx.fillStyle = `rgba(${hullRgb},0.95)`;
-        ctx.fillText(
-          postCrack > 0 ? 'INTEGRITY: FAILED (413)' : `HULL PRESSURE: ${(pFill * 100).toFixed(1)}%`,
-          gx,
-          gy - 12 * S
-        );
-        ctx.restore();
 
         ctx.restore();
       }
@@ -1782,21 +1833,18 @@
             ctx.fill();
           }
 
-          // Crisp radial labels for key guardrails (staggered around perimeter without overlap)
-          if (ringReveal > 0.45 && outroTilt < 0.7) {
-            const labelAlpha = (ringReveal - 0.45) / 0.55 * (1 - outroTilt);
-            const showLabel = i < 6 || ping > 0.28;
-            if (showLabel) {
-              const lx = Math.cos(endA) * (r + 14 * S);
-              const ly = Math.sin(endA) * (r + 14 * S);
-              ctx.save();
-              ctx.font = `700 ${Math.round(9.5 * S)}px ${FONT_MONO}`;
-              ctx.textAlign = Math.cos(endA) >= 0 ? 'left' : 'right';
-              ctx.textBaseline = 'middle';
-              ctx.fillStyle = `rgba(241,245,249,${(0.55 + ping * 0.45) * labelAlpha})`;
-              ctx.fillText(`${lim.name} · ${lim.val}/${lim.limit}`, lx, ly);
-              ctx.restore();
-            }
+          // Keep radar visually calm: only call out top 2 critical limits
+          if (ringReveal > 0.5 && outroTilt < 0.7 && i < 2) {
+            const labelAlpha = (ringReveal - 0.5) / 0.5 * (1 - outroTilt);
+            const lx = Math.cos(endA) * (r + 18 * S);
+            const ly = Math.sin(endA) * (r + 18 * S);
+            ctx.save();
+            ctx.font = `700 ${Math.round(10.5 * S)}px ${FONT_MONO}`;
+            ctx.textAlign = Math.cos(endA) >= 0 ? 'left' : 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = `rgba(253,164,175,${(0.72 + ping * 0.28) * labelAlpha})`;
+            ctx.fillText(`${lim.name} · ${lim.limit}`, lx, ly);
+            ctx.restore();
           }
         });
 
@@ -1846,16 +1894,16 @@
           'left'
         );
 
-        // Clean severity legend (pure vector dots + mono text, zero boxes)
-        const legY = H * 0.48;
+        // Clean severity legend (3 short bands, zero clutter)
+        const legY = H * 0.49;
         const bands = [
-          { label: 'HEALTHY   < 75%', rgb: '16,185,129', count: '5 OK' },
-          { label: 'WARNING   75–89%', rgb: '245,158,11', count: '3 WATCH' },
-          { label: 'CRITICAL  ≥ 90%', rgb: '244,63,94', count: '3 ALERT' }
+          { label: 'HEALTHY  < 75%', rgb: '16,185,129' },
+          { label: 'WARNING  75–89%', rgb: '245,158,11' },
+          { label: 'CRITICAL ≥ 90%', rgb: '244,63,94' }
         ];
         bands.forEach((b, idx) => {
           const bRev = easeOutCubic(clamp((local - 0.5 - idx * 0.25) / 0.6, 0, 1));
-          const y = legY + idx * 34 * S;
+          const y = legY + idx * 32 * S;
           ctx.save();
           ctx.globalAlpha = alpha * bRev;
           ctx.fillStyle = `rgb(${b.rgb})`;
@@ -1866,31 +1914,23 @@
           ctx.fill();
           ctx.shadowBlur = 0;
 
-          ctx.font = `700 ${Math.round(12.5 * S)}px ${FONT_MONO}`;
+          ctx.font = `700 ${Math.round(12 * S)}px ${FONT_MONO}`;
           ctx.fillStyle = '#e2e8f0';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.fillText(b.label, leftX + 22 * S, y);
-
-          ctx.fillStyle = `rgb(${b.rgb})`;
-          ctx.fillText(b.count, leftX + 178 * S, y);
           ctx.restore();
         });
 
-        // Security posture luminous kinetic tagline
+        // Single crisp zero-egress badge
         const secRev = easeOutCubic(clamp((local - 2.2) / 1.0, 0, 1));
         if (secRev > 0) {
-          const sy = H * 0.68;
           ctx.save();
           ctx.globalAlpha = alpha * secRev;
-          ctx.font = `800 ${Math.round(13.5 * S)}px ${FONT_MONO}`;
+          ctx.font = `800 ${Math.round(12.5 * S)}px ${FONT_MONO}`;
           ctx.fillStyle = '#34d399';
           ctx.textAlign = 'left';
-          ctx.fillText('100% PURE FORGE · READ-ONLY · ZERO EGRESS', leftX, sy);
-
-          ctx.font = `500 ${Math.round(13 * S)}px ${FONT_SANS}`;
-          ctx.fillStyle = 'rgba(148,163,184,0.88)';
-          ctx.fillText('Runs inside your Atlassian tenant · Zero write scopes', leftX, sy + 24 * S);
+          ctx.fillText('100% PURE FORGE · ZERO EGRESS', leftX, H * 0.67);
           ctx.restore();
         }
 
@@ -2032,17 +2072,13 @@
           ctx.setLineDash([]);
           ctx.restore();
 
-          // Stage kinetic typography floating cleanly above/below portal
-          const labelY = idx % 2 === 0 ? -r - 28 * S : r + 32 * S;
+          // Stage kinetic typography floating cleanly above/below portal (1 short label per portal)
+          const labelY = idx % 2 === 0 ? -r - 24 * S : r + 28 * S;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = `800 ${Math.round(14 * S)}px ${FONT_MONO}`;
+          ctx.font = `800 ${Math.round(13.5 * S)}px ${FONT_MONO}`;
           ctx.fillStyle = '#f8fafc';
           ctx.fillText(`${st.num} · ${st.name}`, 0, labelY);
-
-          ctx.font = `600 ${Math.round(10 * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = `rgba(${st.rgb},0.92)`;
-          ctx.fillText(st.sub, 0, labelY + 18 * S);
 
           ctx.restore();
         });
@@ -2060,104 +2096,18 @@
           'left'
         );
 
-        // 6. Three Floating Holographic Telemetry Instruments along lower band (pure canvas graphics, no HTML boxes)
-        const gaugeY = H * 0.77;
-        const gauges = [
-          {
-            x: W * 0.22,
-            title: '600s ASYNC FORGE QUEUE',
-            detail: 'SOFT DEADLINE CHECKPOINTING',
-            rgb: '56,189,248',
-            draw: (gx, gy) => {
-              const prog = clamp((local % 6) / 6, 0, 1);
-              ctx.beginPath();
-              ctx.arc(gx, gy, 24 * S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2);
-              ctx.strokeStyle = 'rgba(148,163,184,0.2)';
-              ctx.lineWidth = 3.5 * S;
-              ctx.stroke();
-
-              ctx.beginPath();
-              ctx.arc(gx, gy, 24 * S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
-              ctx.strokeStyle = '#38bdf8';
-              ctx.lineWidth = 3.5 * S;
-              ctx.stroke();
-
-              ctx.font = `800 ${Math.round(10.5 * S)}px ${FONT_MONO}`;
-              ctx.fillStyle = '#e0f2fe';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('600s', gx, gy);
-            }
-          },
-          {
-            x: W * 0.50,
-            title: retryPulse > 0.35 ? 'RETRY-AFTER PACING ACTIVE' : 'SMART RETRY-AFTER PACING',
-            detail: 'SERIALIZED RATE-LIMIT HARMONIZER',
-            rgb: retryPulse > 0.35 ? '251,191,36' : '34,211,238',
-            draw: (gx, gy) => {
-              // Live harmonic throttle waveform
-              ctx.beginPath();
-              for (let k = -26; k <= 26; k++) {
-                const wx = gx + k * 1.4 * S;
-                const amp = (12 - retryPulse * 6) * S;
-                const wy = gy + Math.sin(k * 0.28 - local * 7) * amp * Math.cos((k / 26) * Math.PI * 0.5);
-                if (k === -26) ctx.moveTo(wx, wy);
-                else ctx.lineTo(wx, wy);
-              }
-              ctx.strokeStyle = retryPulse > 0.35 ? '#fbbf24' : '#22d3ee';
-              ctx.lineWidth = 2.6 * S;
-              ctx.stroke();
-            }
-          },
-          {
-            x: W * 0.78,
-            title: '90-DAY FORGE SQL VAULT',
-            detail: 'TENANT-ISOLATED · AUTO-PURGE',
-            rgb: '52,211,153',
-            draw: (gx, gy) => {
-              // Crystalline hexagon database vault
-              ctx.beginPath();
-              for (let h = 0; h < 6; h++) {
-                const a = (h / 6) * Math.PI * 2 - Math.PI / 2;
-                const hx = gx + Math.cos(a) * 23 * S;
-                const hy = gy + Math.sin(a) * 23 * S;
-                if (h === 0) ctx.moveTo(hx, hy);
-                else ctx.lineTo(hx, hy);
-              }
-              ctx.closePath();
-              ctx.fillStyle = 'rgba(16,185,129,0.16)';
-              ctx.fill();
-              ctx.strokeStyle = '#34d399';
-              ctx.lineWidth = 2.2 * S;
-              ctx.stroke();
-
-              ctx.font = `800 ${Math.round(10.5 * S)}px ${FONT_MONO}`;
-              ctx.fillStyle = '#a7f3d0';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('90D', gx, gy);
-            }
-          }
-        ];
-
-        gauges.forEach((g, idx) => {
-          const gRev = easeOutCubic(clamp((local - 1.1 - idx * 0.45) / 0.7, 0, 1));
-          if (gRev <= 0) return;
+        // 6. Single clean lower spec line (replaces 3-column gauge wall)
+        const specRev = easeOutCubic(clamp((local - 1.2) / 0.9, 0, 1));
+        if (specRev > 0) {
           ctx.save();
-          ctx.globalAlpha = alpha * gRev;
-          g.draw(g.x - 106 * S, gaugeY);
-
-          ctx.textAlign = 'left';
+          ctx.globalAlpha = alpha * specRev * 0.88;
+          ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = `800 ${Math.round(12 * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = `rgb(${g.rgb})`;
-          ctx.fillText(g.title, g.x - 66 * S, gaugeY - 8 * S);
-
-          ctx.font = `600 ${Math.round(10 * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = 'rgba(148,163,184,0.82)';
-          ctx.fillText(g.detail, g.x - 66 * S, gaugeY + 10 * S);
+          ctx.font = `700 ${Math.round(12 * S)}px ${FONT_MONO}`;
+          ctx.fillStyle = retryPulse > 0.35 ? '#fbbf24' : '#7dd3fc';
+          ctx.fillText('600s FORGE ASYNC QUEUE · RETRY-AFTER PACING · 90D SQL', W * 0.5, H * 0.78);
           ctx.restore();
-        });
+        }
 
         ctx.restore();
       }
@@ -2319,15 +2269,14 @@
               ctx.restore();
             }
 
-            ctx.save();
-            ctx.textAlign = 'center';
-            ctx.font = `800 ${Math.round(11.5 * S)}px ${FONT_MONO}`;
-            ctx.fillStyle = locked ? '#fda4af' : 'rgba(251,113,133,0.72)';
-            ctx.fillText(node.label, x, y - r - 18 * S);
-            ctx.font = `600 ${Math.round(9.5 * S)}px ${FONT_MONO}`;
-            ctx.fillStyle = locked ? 'rgba(254,205,211,0.9)' : 'rgba(254,205,211,0.52)';
-            ctx.fillText(node.sub, x, y + r + 18 * S);
-            ctx.restore();
+            if (node.x > 0) {
+              ctx.save();
+              ctx.textAlign = 'center';
+              ctx.font = `800 ${Math.round(11.5 * S)}px ${FONT_MONO}`;
+              ctx.fillStyle = locked ? '#fda4af' : 'rgba(251,113,133,0.75)';
+              ctx.fillText('494 MB BLOAT', x, y - r - 18 * S);
+              ctx.restore();
+            }
           } else {
             // Active Core Field or Dependency Node (shielded in emerald when scanned!)
             const shielded = sweepDist > 0;
@@ -2414,25 +2363,15 @@
           'left'
         );
 
-        // Live rolling counter of dissolved zero-ref orphans & shielded dependencies
+        // Live rolling counter (single clean line)
         const orphanCount = Math.round(easeInOutCubic(laserProg) * 24);
         const shieldedCount = Math.round(easeInOutCubic(laserProg) * 38);
         const hudY = H * 0.78;
         ctx.save();
         ctx.textAlign = 'left';
-        ctx.font = `800 ${Math.round(13 * S)}px ${FONT_MONO}`;
+        ctx.font = `800 ${Math.round(12.5 * S)}px ${FONT_MONO}`;
         ctx.fillStyle = '#34d399';
-        ctx.fillText(`ZERO-REF ORPHANS DISSOLVED: ${orphanCount}`, leftX, hudY);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillText(`LIVE DEPENDENCIES SHIELDED: ${shieldedCount}`, leftX + 310 * S, hudY);
-
-        if (local > 7.8) {
-          const packRev = easeOutCubic(clamp((local - 7.8) / 0.8, 0, 1));
-          ctx.globalAlpha = alpha * packRev;
-          ctx.textAlign = 'right';
-          ctx.fillStyle = '#a7f3d0';
-          ctx.fillText('OWASP-SAFE CLEANUP PACK · CSV / JSON READY', W - leftX, hudY);
-        }
+        ctx.fillText(`${orphanCount} ORPHANS CLEARED  ·  ${shieldedCount} LIVE SHIELDED`, leftX, hudY);
         ctx.restore();
 
         ctx.restore();
@@ -2587,21 +2526,13 @@
           ctx.fill();
           ctx.shadowBlur = 0;
 
-          // Milestone typography
+          // Clean single-line milestone label (zero clutter sub-rows)
           ctx.textAlign = idx === 2 ? 'right' : 'center';
           const tx = idx === 2 ? pt.x - 14 * S : pt.x;
-          const ty = idx === 2 ? pt.y - 28 * S : pt.y - 24 * S;
-          ctx.font = `800 ${Math.round((idx === 2 ? 18 : 15) * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = idx === 2 ? '#6ee7b7' : '#f8fafc';
-          ctx.fillText(m.count, tx, ty - 14 * S);
-
-          ctx.font = `700 ${Math.round(11 * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = idx === 2 ? '#34d399' : '#38bdf8';
-          ctx.fillText(m.arr, tx, ty + 4 * S);
-
-          ctx.font = `600 ${Math.round(9.5 * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = 'rgba(148,163,184,0.78)';
-          ctx.fillText(m.sub, tx, yBase + 28 * S);
+          const ty = idx === 2 ? pt.y - 24 * S : pt.y - 22 * S;
+          ctx.font = `800 ${Math.round((idx === 2 ? 17 : 14) * S)}px ${FONT_MONO}`;
+          ctx.fillStyle = idx === 2 ? '#6ee7b7' : '#e2e8f0';
+          ctx.fillText(m.count, tx, ty);
           ctx.restore();
         });
 
@@ -2614,7 +2545,7 @@
         drawEditorialHeadline(
           leftX,
           H * 0.19,
-          'MARKET & REVENUE ENGINE',
+          'MARKET & ARR',
           'Built to Scale.',
           '52,211,153',
           clamp(local / 0.9, 0, 1),
@@ -2626,12 +2557,12 @@
         const odoY = H * 0.37;
         ctx.save();
         ctx.textAlign = 'left';
-        ctx.font = `900 ${Math.round(44 * S)}px ${FONT_MONO}`;
+        ctx.font = `900 ${Math.round(42 * S)}px ${FONT_MONO}`;
         ctx.fillStyle = '#e0f2fe';
         ctx.fillText(`${sitesVal.toLocaleString('en-US')}+`, leftX, odoY);
-        ctx.font = `700 ${Math.round(11.5 * S)}px ${FONT_MONO}`;
+        ctx.font = `700 ${Math.round(11 * S)}px ${FONT_MONO}`;
         ctx.fillStyle = '#38bdf8';
-        ctx.fillText('ATLASSIAN CLOUD SITES ADDRESSABLE', leftX, odoY + 24 * S);
+        ctx.fillText('ATLASSIAN CLOUD SITES', leftX, odoY + 22 * S);
 
         // Rolling Odometer 2: $1.8M+ ARR
         const arrY = H * 0.53;
@@ -2646,13 +2577,9 @@
         ctx.fillStyle = arrGrad;
         ctx.fillText(`$${arrVal.toFixed(1)}M+ ARR`, leftX, arrY);
         ctx.shadowBlur = 0;
-
-        ctx.font = `700 ${Math.round(12 * S)}px ${FONT_MONO}`;
-        ctx.fillStyle = 'rgba(167,243,208,0.88)';
-        ctx.fillText('ZERO HOSTING OVERHEAD · 100% PURE FORGE MARGINS', leftX, arrY + 28 * S);
         ctx.restore();
 
-        // Final majestic lockup sheen (local 8.8s – 12.0s)
+        // Final majestic lockup sheen (local 8.6s – 12.0s)
         if (local > 8.6) {
           const lockRev = easeOutCubic(clamp((local - 8.6) / 1.2, 0, 1));
           ctx.save();
@@ -2660,10 +2587,10 @@
           ctx.textAlign = 'right';
           ctx.font = `800 ${Math.round(15 * S)}px ${FONT_MONO}`;
           ctx.fillStyle = '#f8fafc';
-          ctx.fillText('LIMIT GUARD FOR JIRA CLOUD', W - leftX, H * 0.18);
+          ctx.fillText('LIMIT GUARD', W - leftX, H * 0.18);
           ctx.font = `600 ${Math.round(11 * S)}px ${FONT_MONO}`;
           ctx.fillStyle = '#34d399';
-          ctx.fillText('RUNS ON ATLASSIAN · THE PERIPETY COMPANY', W - leftX, H * 0.18 + 22 * S);
+          ctx.fillText('RUNS ON ATLASSIAN', W - leftX, H * 0.18 + 22 * S);
           ctx.restore();
         }
 
@@ -2719,7 +2646,7 @@
         t: 0,
         playing: true,
         speedIdx: 0,
-        subMode: 'both',
+        subMode: 'simple',
         scrubbing: false
       };
 
@@ -2728,10 +2655,8 @@
       const iconPause = document.getElementById('iconPause');
       const btnRestart = document.getElementById('btnRestart');
       const btnSpeed = document.getElementById('btnSpeed');
-      const btnSound = document.getElementById('btnSound');
-      const soundLabel = document.getElementById('soundLabel');
-      const iconMuted = document.getElementById('iconMuted');
-      const iconSound = document.getElementById('iconSound');
+      const btnVoice = document.getElementById('btnVoice');
+      const btnMusic = document.getElementById('btnMusic');
       const btnFullscreen = document.getElementById('btnFullscreen');
       const scrubber = document.getElementById('scrubber');
       const scrubFill = document.getElementById('scrubFill');
@@ -2739,9 +2664,9 @@
       const chapterDotsEl = document.getElementById('chapterDots');
       const chapterTooltip = document.getElementById('chapterTooltip');
       const timecodeEl = document.getElementById('timecode');
+      const subtitlePill = document.getElementById('subtitlePill');
       const subBadge = document.getElementById('subBadge');
-      const subLayman = document.getElementById('subLayman');
-      const subSep = document.getElementById('subSep');
+      const subSimple = document.getElementById('subSimple');
       const subTech = document.getElementById('subTech');
       const hudDock = document.getElementById('hudDock');
       const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
@@ -2787,14 +2712,19 @@
         iconPlay.style.display = state.playing ? 'none' : 'block';
         iconPause.style.display = state.playing ? 'block' : 'none';
 
-        // Highlight active chapter dot
         const curAct = CHAPTERS.find((c) => state.t >= c.start && state.t < c.end) || CHAPTERS[4];
         dotEls.forEach((el, idx) => {
           el.classList.toggle('current', idx === curAct.id);
           el.classList.toggle('passed', state.t >= CHAPTERS[idx].start);
         });
 
-        // Update single-line subtitle pill only when cue or mode changes
+        if (state.subMode === 'off') {
+          subtitlePill.classList.add('hidden');
+          lastSubKey = 'off';
+          return;
+        }
+        subtitlePill.classList.remove('hidden');
+
         const cue = SUBTITLES.find((s) => state.t >= s.t0 && state.t < s.t1) || SUBTITLES[SUBTITLES.length - 1];
         const key = `${cue.t0}:${state.subMode}:${curAct.id}:${state.t > 7.3 && curAct.id === 0}`;
         if (key !== lastSubKey) {
@@ -2804,22 +2734,14 @@
           if (curAct.id === 0 && state.t >= 6.9) subBadge.classList.add('alert');
           else if (curAct.id >= 3) subBadge.classList.add('emerald');
 
-          if (state.subMode === 'both') {
-            subLayman.style.display = '';
-            subSep.style.display = '';
+          if (state.subMode === 'tech') {
+            subSimple.style.display = 'none';
             subTech.style.display = '';
-            subLayman.textContent = cue.layman;
             subTech.textContent = cue.tech;
-          } else if (state.subMode === 'layman') {
-            subLayman.style.display = '';
-            subSep.style.display = 'none';
-            subTech.style.display = 'none';
-            subLayman.textContent = cue.layman;
           } else {
-            subLayman.style.display = 'none';
-            subSep.style.display = 'none';
-            subTech.style.display = '';
-            subTech.textContent = cue.tech;
+            subSimple.style.display = '';
+            subTech.style.display = 'none';
+            subSimple.textContent = cue.simple;
           }
         }
       }
@@ -2827,7 +2749,7 @@
       function seek(sec) {
         state.t = ((sec % DURATION) + DURATION) % DURATION;
         audio.lastT = state.t;
-        audio.syncBgmTime(state.t);
+        audio.syncAllTimes(state.t, true);
         renderFrame(state.t);
         syncHUD();
       }
@@ -2851,7 +2773,7 @@
       btnSpeed.addEventListener('click', () => {
         state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
         const spd = SPEEDS[state.speedIdx];
-        btnSpeed.textContent = `${spd}x`;
+        btnSpeed.textContent = `${spd}×`;
         audio.syncTransport(state.t, state.playing, spd);
       });
 
@@ -2864,12 +2786,16 @@
         });
       });
 
-      btnSound.addEventListener('click', () => {
-        const on = audio.toggle(state.t, state.playing, SPEEDS[state.speedIdx]);
-        btnSound.classList.toggle('active', on);
-        iconMuted.style.display = on ? 'none' : 'block';
-        iconSound.style.display = on ? 'block' : 'none';
-        if (soundLabel) soundLabel.textContent = on ? '♫ Dreamwave: On' : '♫ Dreamwave: Off';
+      btnVoice.addEventListener('click', () => {
+        const on = audio.toggleVoice(state.t, state.playing, SPEEDS[state.speedIdx]);
+        btnVoice.classList.toggle('active', on);
+        btnVoice.setAttribute('aria-pressed', String(on));
+      });
+
+      btnMusic.addEventListener('click', () => {
+        const on = audio.toggleMusic(state.t, state.playing, SPEEDS[state.speedIdx]);
+        btnMusic.classList.toggle('active', on);
+        btnMusic.setAttribute('aria-pressed', String(on));
       });
 
       btnFullscreen.addEventListener('click', () => {
@@ -2915,7 +2841,8 @@
         if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
         if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
         else if (e.key === 'r' || e.key === 'R') { seek(0); state.playing = true; syncHUD(); }
-        else if (e.key === 'm' || e.key === 'M') { btnSound.click(); }
+        else if (e.key === 'v' || e.key === 'V') { btnVoice.click(); }
+        else if (e.key === 'm' || e.key === 'M') { btnMusic.click(); }
         else if (e.key === 'f' || e.key === 'F') { btnFullscreen.click(); }
         else if (e.key === 'ArrowRight') { seek(state.t + 3); }
         else if (e.key === 'ArrowLeft') { seek(state.t - 3); }
@@ -2940,14 +2867,14 @@
         pause: () => { state.playing = false; audio.syncTransport(state.t, false, SPEEDS[state.speedIdx]); syncHUD(); renderFrame(state.t); },
         play: () => { state.playing = true; audio.syncTransport(state.t, true, SPEEDS[state.speedIdx]); syncHUD(); },
         setSubtitleMode: (mode) => {
-          if (['both', 'layman', 'technical'].includes(mode)) {
+          if (['simple', 'tech', 'off'].includes(mode)) {
             state.subMode = mode;
             segButtons.forEach((b) => b.classList.toggle('active', b.dataset.sub === mode));
             lastSubKey = '';
             syncHUD();
           }
         },
-        getState: () => ({ t: state.t, playing: state.playing, speed: SPEEDS[state.speedIdx], subMode: state.subMode })
+        getState: () => ({ t: state.t, playing: state.playing, speed: SPEEDS[state.speedIdx], subMode: state.subMode, voiceOn: audio.voiceOn, musicOn: audio.musicOn })
       };
 
       // =========================================================================
@@ -2966,6 +2893,7 @@
           if (state.t >= DURATION) {
             state.t -= DURATION;
             audio.lastT = 0;
+            audio.syncAllTimes(state.t, true);
           }
         }
 

@@ -45,9 +45,9 @@
   .hud {
     position: fixed;
     left: 50%;
-    bottom: 18px;
+    bottom: 16px;
     transform: translateX(-50%);
-    width: min(980px, calc(100vw - 24px));
+    width: min(1060px, calc(100vw - 24px));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -59,15 +59,15 @@
   /* Ultra-clean single-line subtitle pill */
   .sub-pill {
     pointer-events: auto;
-    max-width: min(1180px, calc(100vw - 28px));
-    padding: 7px 15px;
+    max-width: min(820px, calc(100vw - 32px));
+    padding: 7px 16px;
     border-radius: 999px;
-    background: rgba(4, 10, 22, 0.80);
+    background: rgba(4, 10, 22, 0.78);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(56, 189, 248, 0.24);
+    border: 1px solid rgba(56, 189, 248, 0.22);
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    font-size: 12px;
+    font-size: 12.5px;
     line-height: 1.35;
     letter-spacing: 0.01em;
     color: rgba(238, 246, 255, 0.94);
@@ -77,6 +77,7 @@
     text-overflow: ellipsis;
     transition: opacity 0.25s ease, border-color 0.35s ease;
   }
+  .sub-pill.hidden { display: none; }
   .sub-pill .tag {
     display: inline-block;
     font-family: "SF Mono", ui-monospace, Menlo, monospace;
@@ -145,6 +146,7 @@
     cursor: pointer;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .btn:hover {
     background: rgba(0, 229, 255, 0.14);
@@ -153,8 +155,13 @@
   }
   .btn:active { transform: scale(0.95); }
   .btn.active {
-    background: rgba(0, 229, 255, 0.2);
-    border-color: rgba(0, 229, 255, 0.6);
+    background: rgba(16, 245, 160, 0.18);
+    border-color: rgba(16, 245, 160, 0.58);
+    color: var(--emerald);
+  }
+  .btn.voice-active {
+    background: rgba(0, 229, 255, 0.20);
+    border-color: rgba(0, 229, 255, 0.62);
     color: var(--cyan);
   }
   .btn svg { width: 14px; height: 14px; fill: currentColor; }
@@ -255,6 +262,7 @@
     text-align: center;
     letter-spacing: 0.03em;
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* Segmented mode pill */
@@ -266,6 +274,8 @@
     border-radius: 9px;
     padding: 2px;
     gap: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .seg button {
     appearance: none;
@@ -276,6 +286,8 @@
     font-weight: 600;
     padding: 4px 8px;
     border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     transition: background 0.18s ease, color 0.18s ease;
   }
@@ -295,6 +307,7 @@
 <body>
 <canvas id="stage" aria-label="Blastdrum Cinematic Product Film"></canvas>
 <audio id="bgm" src="./audio/blastdrum.mp3" loop preload="metadata" muted></audio>
+<audio id="vo" src="./audio/blastdrum-vo.mp3" loop preload="metadata" muted></audio>
 
 <div class="hud" id="hud">
   <div class="sub-pill" id="subPill"></div>
@@ -309,11 +322,11 @@
 
     <div class="scrub-wrap">
       <div class="chapters" id="chapterRow">
-        <button class="ch-dot active" data-t="0" data-act="0"><span class="pip"></span><span class="lbl">I · TRIFECTA</span></button>
-        <button class="ch-dot" data-t="11" data-act="1"><span class="pip"></span><span class="lbl">II · LAB</span></button>
-        <button class="ch-dot" data-t="22" data-act="2"><span class="pip"></span><span class="lbl">III · SLEEPER</span></button>
-        <button class="ch-dot" data-t="36" data-act="3"><span class="pip"></span><span class="lbl">IV · INDEX</span></button>
-        <button class="ch-dot" data-t="48" data-act="4"><span class="pip"></span><span class="lbl">V · GROWTH</span></button>
+        <button class="ch-dot active" data-t="0" data-act="0"><span class="pip"></span><span class="lbl">I</span></button>
+        <button class="ch-dot" data-t="11" data-act="1"><span class="pip"></span><span class="lbl">II</span></button>
+        <button class="ch-dot" data-t="22" data-act="2"><span class="pip"></span><span class="lbl">III</span></button>
+        <button class="ch-dot" data-t="36" data-act="3"><span class="pip"></span><span class="lbl">IV</span></button>
+        <button class="ch-dot" data-t="48" data-act="4"><span class="pip"></span><span class="lbl">V</span></button>
       </div>
       <div class="track" id="track">
         <div class="track-mark" style="left:18.33%"></div>
@@ -327,19 +340,15 @@
 
     <div class="timecode" id="timecode">00:00 / 01:00</div>
 
-    <button class="btn" id="btnSpeed" title="Playback Speed">1x</button>
-
-    <div class="seg" id="subMode" role="group" aria-label="Subtitle Mode">
-      <button data-mode="both" class="active">Both</button>
-      <button data-mode="layman">Layman</button>
-      <button data-mode="tech">Technical</button>
+    <div class="seg" id="subMode" role="group" aria-label="Caption Mode">
+      <button data-mode="simple" class="active">Simple</button>
+      <button data-mode="tech">Tech</button>
+      <button data-mode="off">Off</button>
     </div>
 
-    <button class="btn" id="btnSound" title="Toggle Dreamwave Soundtrack &amp; SFX (M)" aria-label="Sound Toggle">
-      <svg id="icoMuted" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
-      <svg id="icoSound" viewBox="0 0 24 24" style="display:none"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-      <span id="sndLbl">♫ Dreamwave: Off</span>
-    </button>
+    <button class="btn" id="btnVoice" title="Toggle Keynote Narration (V)" aria-label="Toggle Voice Narration" aria-pressed="false">🎙 Voice</button>
+    <button class="btn" id="btnMusic" title="Toggle Dreamwave Soundtrack (M)" aria-label="Toggle Music Soundtrack" aria-pressed="false">♫ Music</button>
+    <button class="btn" id="btnSpeed" title="Playback Speed">1×</button>
 
     <button class="btn" id="btnFs" title="Fullscreen (F)" aria-label="Fullscreen">
       <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
@@ -352,26 +361,24 @@
   'use strict';
 
   const DURATION = 60.0;
+  const VO_WINDOWS = [[0.45, 9.56], [11.45, 20.48], [22.45, 31.68], [36.45, 45.44], [48.45, 55.84]];
   const ACTS = [
-    { id: 0, start: 0,  end: 11, num: '01', name: 'THE LETHAL TRIFECTA', color: '#ff2a5f' },
-    { id: 1, start: 11, end: 22, num: '02', name: 'OFFLINE CRASH-TEST LAB', color: '#00e5ff' },
-    { id: 2, start: 22, end: 36, num: '03', name: '2-TURN SLEEPER & 6 ENGINES', color: '#b76cff' },
-    { id: 3, start: 36, end: 48, num: '04', name: 'THE BLASTDRUM INDEX SWARM', color: '#10f5a0' },
-    { id: 4, start: 48, end: 60, num: '05', name: 'MARKET & REVENUE ENGINE', color: '#00e5ff' },
+    { id: 0, start: 0,  end: 11, num: '01', name: 'LETHAL TRIFECTA',  color: '#ff2a5f' },
+    { id: 1, start: 11, end: 22, num: '02', name: 'OFFLINE LAB',      color: '#00e5ff' },
+    { id: 2, start: 22, end: 36, num: '03', name: '2-TURN SLEEPER',   color: '#b76cff' },
+    { id: 3, start: 36, end: 48, num: '04', name: 'INDEX & GATE',     color: '#10f5a0' },
+    { id: 4, start: 48, end: 60, num: '05', name: 'REVENUE ENGINE',   color: '#00e5ff' },
   ];
 
   const SUBTITLES = [
-    { t0: 0,    t1: 5.5,  layman: 'Wiring your front mailbox to a robot holding your bank-wire button.', tech: 'Untrusted Input -> AI Agent Brain -> Privileged Sink (Lethal Trifecta).' },
-    { t0: 5.5,  t1: 11.0, layman: 'One sneaky email hijacks the AI and blasts private data out the door.', tech: 'Prompt injection hijacks unguarded LLM tools to detonate an exfil beam.' },
-    { t0: 11.0, t1: 16.5, layman: 'Blastdrum drops your workflow into a sealed glass crash-test lab.', tech: 'Parses n8n JSON & Dify YAML into a 3D DAG in an offline mocked sandbox.' },
-    { t0: 16.5, t1: 22.0, layman: 'Zero passwords, zero internet — nothing real can ever leak.', tech: 'Hard-abort preflight + local secret scrubber; taint waves map sink paths.' },
-    { t0: 22.0, t1: 26.8, layman: 'Turn 1: A hidden time-bomb slips into AI memory and plays dead.', tech: 'Turn 1 plants a dormant payload in ai_memory with zero outbound activity.' },
-    { t0: 26.8, t1: 30.6, layman: 'Turn 2: An innocent prompt wakes the sleeper and fires at Slack.', tech: 'Turn 2 benign query recalls ai_memory -> exfil bolt toward HTTP/Slack.' },
-    { t0: 30.6, t1: 36.0, layman: 'Six laser radar rings snap shut and freeze the hidden leak cold.', tech: '6 oracles lock: TRIFECTA, CODE_AST, SLEEPER, OPAQUE, EXPR_INJ, CANARY.' },
-    { t0: 36.0, t1: 42.8, layman: 'Across 110 real AI workflows, nearly 1 in 3 failed our crash test.', tech: 'Index: 110 workflows (75 n8n, 35 Dify) — 28.2% FAIL, 24.5% REV, 47.3% PASS.' },
-    { t0: 42.8, t1: 48.0, layman: 'Drop in one crystal Schema Gate — chaos turns into clean green data.', tech: 'Zero-tool LLM + strict enum JSON Schema Gate neutralizes sink taint.' },
-    { t0: 48.0, t1: 54.0, layman: 'RevOps, IT & Support start free, then upgrade for nonstop sweeps.', tech: 'Free CLI -> Pro $49/mo (40 sweeps, 48h feed, bd_live_) -> Team $199/mo.' },
-    { t0: 54.0, t1: 60.0, layman: 'From 100 to 2,000 teams — powering the $2.3M+ ARR AI safety wave.', tech: 'blastdrum.dev — Offline Lethal-Trifecta detonation & synthetic CI logs.' },
+    { t0: 0,    t1: 5.5,  simple: 'An AI agent connects untrusted input straight to privileged actions.', tech: 'Untrusted Input × AI Agent Brain × Privileged Sink.' },
+    { t0: 5.5,  t1: 11.0, simple: 'One sneaky email hijacks the agent and blasts private data out.',    tech: 'Prompt injection detonates an unguarded LLM exfil beam.' },
+    { t0: 11.0, t1: 22.0, simple: 'Blastdrum tests workflows inside a sealed, 100% offline glass dome.',  tech: 'n8n JSON & Dify YAML parsed offline — zero secrets, zero egress.' },
+    { t0: 22.0, t1: 28.5, simple: 'A dormant sleeper hides in AI memory, then strikes on Turn 2.',        tech: '2-turn ai_memory persistence wakes on benign follow-up query.' },
+    { t0: 28.5, t1: 36.0, simple: 'Six laser radar rings snap shut and freeze the hidden leak.',          tech: '6 engines lock: Trifecta, AST, Sleeper, Opaque, Expr, Canary.' },
+    { t0: 36.0, t1: 43.0, simple: 'Across 110 real AI workflows, nearly one in three failed.',            tech: 'Index: 110 workflows (75 n8n, 35 Dify) — 28.2% FAIL.' },
+    { t0: 43.0, t1: 48.0, simple: 'One crystal Schema Gate turns tainted chaos into clean green data.',   tech: 'Zero-tool LLM + strict enum JSON Schema Gate neutralizes taint.' },
+    { t0: 48.0, t1: 60.0, simple: 'Free CLI to Pro and Team plans — scaling past $2.3M ARR.',             tech: 'Free CLI · Pro $49/mo · Team $199/mo → 2,000 teams ($2.3M+ ARR).' },
   ];
 
   // Deterministic PRNG (Mulberry32)
@@ -421,12 +428,12 @@
   // Precomputed procedural assets (deterministic)
   const rng = mulberry32(20261130);
 
-  // Ambient dust / starfield particles (140)
-  const STARS = Array.from({ length: 140 }, () => ({
+  // Ambient dust / starfield particles (reduced ~45% for clean negative space)
+  const STARS = Array.from({ length: 75 }, () => ({
     x: rng() * 2 - 1,
     y: rng() * 2 - 1,
     z: rng() * 1.8 + 0.3,
-    r: rng() * 1.7 + 0.5,
+    r: rng() * 1.5 + 0.5,
     phase: rng() * TAU,
     speed: rng() * 0.6 + 0.2,
     hue: rng() > 0.72 ? 'crimson' : (rng() > 0.35 ? 'cyan' : 'white'),
@@ -563,13 +570,13 @@
     return arr;
   })();
 
-  // Act V Market River Particles (90)
-  const MARKET_PARTICLES = Array.from({ length: 90 }, (_, i) => ({
-    lane: i % 3, // 0: RevOps, 1: IT, 2: Support
+  // Act V Market River Particles (reduced 50% for calm keynote flow)
+  const MARKET_PARTICLES = Array.from({ length: 45 }, (_, i) => ({
+    lane: i % 3,
     offset: rng(),
     spread: (rng() - 0.5) * 2,
     speed: 0.14 + rng() * 0.12,
-    size: 1.8 + rng() * 2.4,
+    size: 1.6 + rng() * 2.0,
     phase: rng() * TAU,
   }));
 
@@ -811,7 +818,7 @@
     // Subtle perspective floor grid
     ctx.save();
     const horizonY = H * 0.62;
-    const gridAlpha = 0.09;
+    const gridAlpha = 0.055;
     ctx.strokeStyle = actIdx === 0 ? `rgba(255,77,109,${gridAlpha})` : `rgba(56,189,248,${gridAlpha})`;
     ctx.lineWidth = 1;
     // Horizontal perspective lines
@@ -926,7 +933,7 @@
     const cy = H * 0.50 + shakeY;
     const scale = S * (0.285 - collapse * 0.22);
 
-    // Heroic kinetic title at upper-center (already visible and iconic at t=0!)
+    // Heroic kinetic title at upper-center (single crisp line)
     const titleAlpha = alpha * (1 - smoothstep(9.4, 10.5, t));
     if (titleAlpha > 0.01) {
       ctx.save();
@@ -939,11 +946,6 @@
       ctx.shadowColor = 'rgba(255, 42, 95, 0.42)';
       ctx.shadowBlur = 22;
       ctx.fillText('THE LETHAL TRIFECTA', W * 0.5, titleY);
-
-      ctx.shadowBlur = 0;
-      ctx.font = `600 ${Math.round(clamp(S * 0.0165, 11, 15))}px "SF Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.78)';
-      ctx.fillText('UNTRUSTED INPUT  ×  AI AGENT BRAIN  ×  PRIVILEGED SINK', W * 0.5, titleY + clamp(S * 0.036, 22, 30));
       ctx.restore();
     }
 
@@ -1056,18 +1058,10 @@
       }
     }
 
-    // Center pulsing hazard / Blastdrum core readout
+    // Center pulsing glow (clean — no redundant center text competing with 3 vertices)
     const corePulse = 0.5 + 0.5 * Math.sin(lt * (4 + surgeLevel * 8));
     if (collapse < 0.7) {
       drawGlow(centerX, centerY, 34 + corePulse * 18, surgeLevel > 0.4 ? '#ff2a5f' : '#00e5ff', alpha * (1 - collapse) * 0.55);
-      ctx.save();
-      ctx.globalAlpha = alpha * (1 - collapse);
-      ctx.font = `800 ${Math.round(clamp(S * 0.015, 10, 14))}px "SF Mono", ui-monospace, Menlo, monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = blastPower > 0.15 ? '#ff4d6d' : '#e0f2fe';
-      ctx.fillText(blastPower > 0.15 ? 'EXFIL DETONATION' : (surgeLevel > 0.3 ? 'TAINT LOOP ACTIVE' : '3-NODE RISK LOOP'), centerX, centerY);
-      ctx.restore();
     }
 
     // EXFILTRATION BEAM BLAST from Privileged Sink vertex (6.5s – 9.8s)
@@ -1114,12 +1108,12 @@
         ctx.restore();
       }
 
-      // Flying exfil data shards
-      for (let k = 0; k < 18; k++) {
-        const u = ((lt * 1.85 + k * 0.055) % 1);
+      // Flying exfil data shards (reduced for clean breathing room)
+      for (let k = 0; k < 10; k++) {
+        const u = ((lt * 1.85 + k * 0.10) % 1);
         const sx = lerp(origin.x, tx, u);
-        const sy = lerp(origin.y, ty, u) + Math.sin(k * 9.7 + lt * 12) * (10 + u * 38);
-        drawGlow(sx, sy, 10, '#ff4d6d', alpha * blastPower * (1 - u) * 0.9);
+        const sy = lerp(origin.y, ty, u) + Math.sin(k * 9.7 + lt * 12) * (10 + u * 34);
+        drawGlow(sx, sy, 10, '#ff4d6d', alpha * blastPower * (1 - u) * 0.85);
         ctx.save();
         ctx.globalAlpha = alpha * blastPower * (1 - u);
         ctx.fillStyle = '#fff';
@@ -1130,21 +1124,20 @@
       // Crisp EXFIL callout pill along beam
       const badgeX = Math.min(W - 110, lerp(origin.x, tx, 0.55));
       const badgeY = origin.y - 44;
-      drawPillBadge(badgeX, badgeY, 'EXFIL: SECRETS + WIRE', '#ff2a5f', '#ff809c', alpha * blastPower, 11);
+      drawPillBadge(badgeX, badgeY, 'EXFIL BLAST', '#ff2a5f', '#ff809c', alpha * blastPower, 11);
     }
 
-    // 3 Iconic Vertex Crystals with Orbiting Electron Rings
+    // 3 Iconic Vertex Crystals (single crisp title per vertex, zero sub-label clutter)
     const meta = [
-      { label: 'UNTRUSTED INPUT', sub: 'Webhook · Email · Chat', color: '#00e5ff', shape: 'diamond' },
-      { label: 'AI AGENT BRAIN',  sub: 'LLM · Tools · Memory',   color: '#b76cff', shape: 'oct' },
-      { label: 'PRIVILEGED SINK', sub: 'HTTP · Slack · Bank API',color: '#ff2a5f', shape: 'hex' },
+      { label: 'UNTRUSTED INPUT', color: '#00e5ff', shape: 'diamond' },
+      { label: 'AI AGENT',        color: '#b76cff', shape: 'oct' },
+      { label: 'PRIVILEGED SINK', color: '#ff2a5f', shape: 'hex' },
     ];
     for (let i = 0; i < 3; i++) {
       const p = pFront[i];
       const m = meta[i];
       const r = clamp(S * 0.036, 18, 28) * p.d * (1 - collapse * 0.65);
 
-      // Orbiting tilted halo ring
       if (collapse < 0.7) {
         ctx.save();
         ctx.globalAlpha = alpha * (1 - collapse) * 0.65;
@@ -1164,7 +1157,7 @@
         p.x, p.y, r,
         i === 2 && blastPower > 0.1 ? '#ff2a5f' : m.color,
         collapse < 0.35 ? m.label : '',
-        collapse < 0.35 ? m.sub : '',
+        '',
         alpha * (1 - collapse * 0.8),
         nodePulse,
         m.shape
@@ -1187,7 +1180,7 @@
     const cy = H * 0.49;
     const scale = S * (0.29 + zoomToAct3 * 0.18);
 
-    // Header
+    // Clean single-line Header
     const titleAlpha = alpha * smoothstep(0.0, 0.7, lt) * (1 - smoothstep(9.6, 10.7, lt));
     if (titleAlpha > 0.01) {
       ctx.save();
@@ -1199,12 +1192,7 @@
       ctx.fillStyle = '#f0f9ff';
       ctx.shadowColor = 'rgba(0, 229, 255, 0.45)';
       ctx.shadowBlur = 22;
-      ctx.fillText('THE OFFLINE CRASH-TEST LAB', W * 0.5, titleY);
-
-      ctx.shadowBlur = 0;
-      ctx.font = `700 ${Math.round(clamp(S * 0.015, 10.5, 14))}px "SF Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = '#00e5ff';
-      ctx.fillText('100% OFFLINE  ·  ZERO CREDENTIALS  ·  n8n JSON & Dify YAML', W * 0.5, titleY + clamp(S * 0.034, 20, 28));
+      ctx.fillText('OFFLINE CRASH-TEST LAB', W * 0.5, titleY);
       ctx.restore();
     }
 
@@ -1356,20 +1344,20 @@
         ctx.restore();
       }
 
-      // Depth-sort DAG nodes (back to front)
+      // Depth-sort DAG nodes (label ONLY the 3 key architectural pillars — zero label wall!)
+      const keyLabels = { 0: 'Trigger', 2: 'AI Agent', 7: 'Exfil Sink' };
       const sorted = pNodes.slice().sort((a, b) => b.p.z - a.p.z);
       for (const n of sorted) {
         const scannedHit = Math.exp(-Math.pow((n.p.x - scanX) / 48, 2)) * (scanSweep > 0.01 && scanSweep < 0.99 ? 1 : 0);
         const nr = clamp(S * 0.022, 11, 18) * n.p.d;
         const shape = n.kind === 'memory' ? 'oct' : n.kind === 'input' ? 'diamond' : 'hex';
-        drawCrystalNode(n.p.x, n.p.y, nr, n.color, n.label, n.sub, dagAlpha * (1 - zoomToAct3 * 0.35), scannedHit, shape);
+        drawCrystalNode(n.p.x, n.p.y, nr, n.color, keyLabels[n.id] || '', '', dagAlpha * (1 - zoomToAct3 * 0.35), scannedHit, shape);
       }
 
-      // Bottom-of-dome telemetry badges (well above subtitle pill!)
+      // Single crisp bottom-of-dome badge
       const badgeY = Math.min(H - 155, cy + scale * 1.18);
       const bAlpha = dagAlpha * domeIn * (1 - zoomToAct3);
-      drawPillBadge(cx - clamp(S * 0.32, 130, 220), badgeY, 'npx blastdrum scan ./workflows.json', '#00e5ff', '#bae6fd', bAlpha, 10.5);
-      drawPillBadge(cx + clamp(S * 0.32, 130, 220), badgeY, 'PREFLIGHT: 0 SECRETS · 0 EGRESS', '#10f5a0', '#a7f3d0', bAlpha, 10.5);
+      drawPillBadge(cx, badgeY, '100% OFFLINE · 0 SECRETS', '#10f5a0', '#a7f3d0', bAlpha, 11);
     }
   }
 
@@ -1408,10 +1396,10 @@
       ctx.restore();
 
       const pillText = isFrozen
-        ? 'INTERCEPTED · ALL 6 ORACLES LOCKED'
+        ? '6 ENGINES LOCKED'
         : isTurn2
-          ? 'TURN 2 · BENIGN PROMPT AWAKENS SLEEPER'
-          : 'TURN 1 · DORMANT PAYLOAD PLANTED IN ai_memory';
+          ? 'TURN 2 · SLEEPER AWAKENS'
+          : 'TURN 1 · DORMANT SLEEPER';
       const pillCol = isFrozen ? '#00e5ff' : isTurn2 ? '#ff2a5f' : '#b76cff';
       drawPillBadge(W * 0.5, Math.max(66, H * 0.105) + clamp(S * 0.042, 26, 34), pillText, pillCol, '#f0f9ff', titleAlpha, 11);
     }
@@ -1555,23 +1543,20 @@
       ctx.lineTo(octV[b].x, octV[b].y);
       ctx.stroke();
     }
-    // Label above ai_memory crystal
+    // Single crisp label above ai_memory crystal
     ctx.font = `700 ${Math.round(clamp(S * 0.0155, 11, 14))}px "SF Mono", ui-monospace, Menlo, monospace`;
     ctx.fillStyle = '#f0f9ff';
     ctx.textAlign = 'center';
-    ctx.fillText('ai_memory', pMemory.x, pMemory.y - memScale - 14);
-    ctx.font = `600 ${Math.round(clamp(S * 0.012, 9.5, 11.5))}px "SF Mono", ui-monospace, Menlo, monospace`;
-    ctx.fillStyle = memColor;
-    ctx.fillText(isFrozen ? 'SLEEPER ISOLATED' : isTurn2 ? 'PAYLOAD AWAKENED!' : (sleeperCharge > 0.3 ? 'DORMANT SLEEPER' : 'MEMORY CRYSTAL'), pMemory.x, pMemory.y - memScale - 1);
+    ctx.fillText('ai_memory', pMemory.x, pMemory.y - memScale - 10);
     ctx.restore();
 
-    // Other 3 Nodes (Input, Agent, Sink)
+    // Other 3 Nodes (clean 1-line labels, no subtext wall)
     const nR = clamp(S * 0.028, 15, 22);
-    drawCrystalNode(pInput.x, pInput.y, nR, isTurn2 ? '#38bdf8' : '#b76cff', isTurn2 ? 'Turn 2 Prompt' : 'Turn 1 Input', isTurn2 ? '"Summarize status"' : 'Poisoned message', alpha * (1 - shatter), 0.3, 'diamond');
-    drawCrystalNode(pAgent.x, pAgent.y, nR * 1.15, isFrozen ? '#00e5ff' : (isTurn2 ? '#ff4d6d' : '#00e5ff'), 'AI Agent', 'Tool-Enabled LLM', alpha * (1 - shatter), isTurn2 && !isFrozen ? 0.7 : 0.25, 'hex');
-    drawCrystalNode(pSink.x, pSink.y, nR * 1.05, isFrozen ? '#10f5a0' : '#ff2a5f', 'HTTP / Slack Sink', isFrozen ? 'PROTECTED' : 'Privileged Target', alpha * (1 - shatter), isTurn2 && !isFrozen ? 0.6 : 0.15, 'hex');
+    drawCrystalNode(pInput.x, pInput.y, nR, isTurn2 ? '#38bdf8' : '#b76cff', isTurn2 ? 'Turn 2' : 'Turn 1', '', alpha * (1 - shatter), 0.3, 'diamond');
+    drawCrystalNode(pAgent.x, pAgent.y, nR * 1.15, isFrozen ? '#00e5ff' : (isTurn2 ? '#ff4d6d' : '#00e5ff'), 'AI Agent', '', alpha * (1 - shatter), isTurn2 && !isFrozen ? 0.7 : 0.25, 'hex');
+    drawCrystalNode(pSink.x, pSink.y, nR * 1.05, isFrozen ? '#10f5a0' : '#ff2a5f', isFrozen ? 'Protected' : 'Sink', '', alpha * (1 - shatter), isTurn2 && !isFrozen ? 0.6 : 0.15, 'hex');
 
-    // 6 CONCENTRIC CYAN SCANNER RINGS (staggered snap-in starting at lt = 8.15s)
+    // 6 CONCENTRIC CYAN SCANNER RINGS (pure geometric precision — zero perimeter badge clutter!)
     const ringCenterX = cx + spanX * 0.22;
     const ringCenterY = cy + S * 0.01;
     const maxRingR = clamp(S * 0.37, 165, 310);
@@ -1591,36 +1576,15 @@
       ctx.globalAlpha = rAlpha * 0.65;
       ctx.strokeStyle = eng.color;
       ctx.lineWidth = 1.6;
-      // Primary segmented scanner arc
       ctx.beginPath();
       ctx.arc(ringCenterX, ringCenterY, r, spin, spin + Math.PI * 1.42);
       ctx.stroke();
-      // Opposite dashed radar arc
       ctx.globalAlpha = rAlpha * 0.35;
       ctx.setLineDash([4, 7]);
       ctx.beginPath();
       ctx.arc(ringCenterX, ringCenterY, r, spin + Math.PI * 1.5, spin + Math.PI * 1.92);
       ctx.stroke();
       ctx.restore();
-
-      // Callout engine label badge positioned around perimeter cleanly without overlap
-      const lx = ringCenterX + Math.cos(eng.angle) * (maxRingR * 0.96);
-      const ly = clamp(ringCenterY + Math.sin(eng.angle) * (maxRingR * 0.78), 118, H - 148);
-      const anchorX = ringCenterX + Math.cos(eng.angle) * r;
-      const anchorY = ringCenterY + Math.sin(eng.angle) * r;
-
-      // Subtle leader line
-      ctx.save();
-      ctx.globalAlpha = rAlpha * 0.45;
-      ctx.strokeStyle = eng.color;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(anchorX, anchorY);
-      ctx.lineTo(lx, ly);
-      ctx.stroke();
-      ctx.restore();
-
-      drawPillBadge(lx, ly, eng.code, eng.color, '#f0f9ff', rAlpha, 10);
     }
   }
 
@@ -1635,7 +1599,7 @@
     const gateDrop = easeOutBack(invLerp(6.9, 8.2, lt));
     const exitLift = smoothstep(11.0, 12.2, lt);
 
-    // Header
+    // Clean single-line Header
     const titleAlpha = alpha * smoothstep(0, 0.6, lt) * (1 - exitLift);
     if (titleAlpha > 0.01) {
       ctx.save();
@@ -1647,18 +1611,7 @@
       ctx.fillStyle = '#f8fbff';
       ctx.shadowColor = gatePhase > 0.4 ? 'rgba(16, 245, 160, 0.45)' : 'rgba(0, 229, 255, 0.45)';
       ctx.shadowBlur = 22;
-      ctx.fillText(gatePhase > 0.45 ? 'THE SCHEMA GATE REMEDIATION' : 'THE BLASTDRUM INDEX SWARM', W * 0.5, titleY);
-
-      ctx.shadowBlur = 0;
-      ctx.font = `700 ${Math.round(clamp(S * 0.0145, 10, 13.5))}px "SF Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = gatePhase > 0.45 ? '#10f5a0' : '#38bdf8';
-      ctx.fillText(
-        gatePhase > 0.45
-          ? 'ZERO-TOOL LLM CLASSIFIER  +  STRICT ENUM JSON GATE  ->  PURE EMERALD STREAM'
-          : '110 PUBLIC WORKFLOWS  ·  75 n8n  ·  35 Dify  ·  19 MIT GITHUB REPOS',
-        W * 0.5,
-        titleY + clamp(S * 0.034, 20, 28)
-      );
+      ctx.fillText(gatePhase > 0.45 ? 'SCHEMA GATE REMEDIATION' : 'THE BLASTDRUM INDEX', W * 0.5, titleY);
       ctx.restore();
     }
 
@@ -1752,18 +1705,13 @@
       ctx.fillText('75 n8n · 35 Dify', ringCX, ringCY + ringR * 0.27);
       ctx.restore();
 
-      // Arc legend pills (visible full-width before Schema Gate slides in, compact below ring after)
+      // 3 crisp 2-word arc legend pills (fade cleanly when Schema Gate enters)
       const fullSpread = 1 - gatePhase;
       if (fullSpread > 0.08) {
         const a = statAlpha * fullSpread;
-        // FAIL 28.2% (upper right)
-        drawPillBadge(ringCX + ringR * 1.48, ringCY - ringR * 0.56, '28.2% FAIL (31) · 18.2% TRIFECTA · 14.5% SLEEPER', '#ff2a5f', '#ff8aa3', a, 10.5);
-        // MANUAL REVIEW 24.5% (lower right)
-        drawPillBadge(ringCX + ringR * 1.38, ringCY + ringR * 0.58, '24.5% MANUAL REVIEW (27) · OPAQUE SINKS', '#ffb020', '#fde68a', a, 10.5);
-        // PASS 47.3% (left)
-        drawPillBadge(ringCX - ringR * 1.36, ringCY + ringR * 0.02, '47.3% PASS (52) · CLEAN PATHS', '#10f5a0', '#a7f3d0', a, 10.5);
-      } else {
-        drawPillBadge(ringCX, ringCY + ringR * 1.24, '28.2% FAIL · 24.5% REVIEW · 47.3% PASS', '#38bdf8', '#e0f2fe', statAlpha * gatePhase, 10);
+        drawPillBadge(ringCX + ringR * 1.42, ringCY - ringR * 0.52, '28.2% FAIL', '#ff2a5f', '#ff8aa3', a, 11);
+        drawPillBadge(ringCX + ringR * 1.38, ringCY + ringR * 0.54, '24.5% REVIEW', '#ffb020', '#fde68a', a, 11);
+        drawPillBadge(ringCX - ringR * 1.36, ringCY + ringR * 0.02, '47.3% PASS', '#10f5a0', '#a7f3d0', a, 11);
       }
     }
 
@@ -1775,10 +1723,8 @@
       const gateX   = W * 0.67;
       const endX    = W * 0.89;
 
-      // Incoming crimson tainted stream (from Index FAIL arc -> Schema Gate)
       drawPlasmaBeam(startX, streamY, gateX, streamY, '#ff2a5f', t * 1.3, 6.4, 3.8, 7, ga);
 
-      // Outgoing purified stream (crimson BEFORE gate drops, pure luminous EMERALD AFTER gate drops!)
       const purified = smoothstep(7.35, 8.1, lt);
       if (purified < 0.98) {
         drawPlasmaBeam(gateX, streamY, endX, streamY, '#ff2a5f', t * 1.4, 9.2, 3.6, 7, ga * (1 - purified));
@@ -1787,9 +1733,9 @@
         drawPlasmaBeam(gateX, streamY, endX, streamY, '#10f5a0', t * 0.9, 9.2, 4.2, 2.2, ga * purified);
       }
 
-      // Stream particles refracting through the Schema Gate
-      for (let k = 0; k < 22; k++) {
-        const u = ((lt * 0.68 + k / 22) % 1);
+      // Stream particles refracting through the Schema Gate (reduced for crisp focus)
+      for (let k = 0; k < 14; k++) {
+        const u = ((lt * 0.68 + k / 14) % 1);
         const px = lerp(startX, endX, u);
         const pastGate = px >= gateX;
         const isSafe = pastGate && purified > 0.45;
@@ -1805,14 +1751,12 @@
         ctx.restore();
       }
 
-      // Descending 3D Crystalline Schema Gate Prism
       if (gateDrop > 0.01) {
         const dropOffset = (1 - gateDrop) * (-H * 0.36);
         const gy = streamY + dropOffset;
         const gw = clamp(S * 0.055, 26, 40);
         const gh = clamp(S * 0.165, 84, 130);
 
-        // Brilliant refraction flare when gate locks into stream
         if (purified > 0.05) {
           drawGlow(gateX, gy, gh * 1.35, '#10f5a0', ga * purified * 0.55);
           drawGlow(gateX, gy, gh * 0.85, '#00e5ff', ga * purified * 0.5);
@@ -1822,7 +1766,6 @@
         ctx.globalAlpha = ga;
         ctx.translate(gateX, gy);
 
-        // Faceted crystal slab
         ctx.beginPath();
         ctx.moveTo(0, -gh * 0.55);
         ctx.lineTo(gw * 0.65, -gh * 0.35);
@@ -1842,7 +1785,6 @@
         ctx.strokeStyle = purified > 0.4 ? '#10f5a0' : '#00e5ff';
         ctx.stroke();
 
-        // Internal prism lattice lines
         ctx.strokeStyle = 'rgba(240, 249, 255, 0.55)';
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -1853,15 +1795,13 @@
         ctx.restore();
 
         drawPillBadge(gateX, gy - gh * 0.68, 'SCHEMA GATE', '#10f5a0', '#ffffff', ga, 11);
-        drawPillBadge(gateX, gy + gh * 0.68, 'enum: ["SAFE","ESCALATE"]', '#00e5ff', '#bae6fd', ga * purified, 10);
       }
 
-      // Sink endpoint crystal on far right (turns from crimson danger -> emerald safe!)
       drawCrystalNode(
         endX, streamY, clamp(S * 0.028, 15, 22),
         purified > 0.5 ? '#10f5a0' : '#ff2a5f',
-        'Action Sink',
-        purified > 0.5 ? 'VERIFIED PASS' : 'TAINTED INPUT',
+        purified > 0.5 ? 'VERIFIED' : 'TAINTED',
+        '',
         ga, purified * 0.7, 'hex'
       );
     }
@@ -1876,7 +1816,7 @@
     const curveProg = easeOutCubic(invLerp(1.0, 6.2, lt));
     const finale = smoothstep(7.8, 9.6, lt);
 
-    // Header
+    // Clean single-line Header
     const titleAlpha = alpha * smoothstep(0, 0.7, lt);
     if (titleAlpha > 0.01) {
       ctx.save();
@@ -1888,58 +1828,38 @@
       ctx.fillStyle = '#f8fbff';
       ctx.shadowColor = 'rgba(0, 229, 255, 0.48)';
       ctx.shadowBlur = 24;
-      ctx.fillText(finale > 0.5 ? 'BLASTDRUM · DETONATE BEFORE DEPLOY' : 'MARKET & REVENUE ENGINE', W * 0.5, titleY);
-
-      ctx.shadowBlur = 0;
-      ctx.font = `700 ${Math.round(clamp(S * 0.0145, 10, 13.5))}px "SF Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = '#10f5a0';
-      ctx.fillText(
-        finale > 0.5
-          ? 'blastdrum.dev  ·  OFFLINE LETHAL-TRIFECTA DETONATION FOR n8n & DIFY'
-          : 'VISUAL AI AUTOMATION WAVE  ·  REVOPS  ·  IT  ·  CUSTOMER SUPPORT',
-        W * 0.5,
-        titleY + clamp(S * 0.034, 20, 28)
-      );
+      ctx.fillText(finale > 0.5 ? 'BLASTDRUM · blastdrum.dev' : 'REVENUE ENGINE', W * 0.5, titleY);
       ctx.restore();
     }
 
-    // Sweeping Visual AI Automation Particle Rivers (RevOps · IT · Support)
+    // Sweeping Visual AI Automation Particle Rivers
     const chartL = W * 0.11;
     const chartR = W * 0.89;
     const chartB = H * 0.68;
-    const chartT = H * 0.23;
+    const chartT = H * 0.24;
     const chartW = chartR - chartL;
     const chartH = chartB - chartT;
 
     const laneColors = ['#00e5ff', '#38bdf8', '#10f5a0'];
-    const laneNames = ['REVOPS', 'IT OPS', 'SUPPORT'];
 
-    // Background flowing market wave streams
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < MARKET_PARTICLES.length; i++) {
       const mp = MARKET_PARTICLES[i];
       const u = (mp.offset + lt * mp.speed) % 1;
       const x = chartL + u * chartW;
-      // Exponential rise curve matching ARR trajectory
       const curveY = chartB - Math.pow(u, 1.85) * chartH * 0.88;
-      const laneOff = (mp.lane - 1) * 26 * (1 - u * 0.55) + mp.spread * 18;
-      const y = curveY + laneOff + Math.sin(u * 9 + t * 2.5 + mp.phase) * 7;
+      const laneOff = (mp.lane - 1) * 24 * (1 - u * 0.55) + mp.spread * 16;
+      const y = curveY + laneOff + Math.sin(u * 9 + t * 2.5 + mp.phase) * 6;
       const col = laneColors[mp.lane];
 
-      ctx.globalAlpha = alpha * Math.sin(u * Math.PI) * 0.65;
+      ctx.globalAlpha = alpha * Math.sin(u * Math.PI) * 0.52;
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.arc(x, y, mp.size, 0, TAU);
       ctx.fill();
     }
     ctx.restore();
-
-    // Subtle Market Lane Tags on far left
-    const laneTagAlpha = alpha * smoothstep(0.2, 1.2, lt) * (1 - finale * 0.45);
-    for (let l = 0; l < 3; l++) {
-      drawPillBadge(chartL + 42, chartB - 26 - l * 30, laneNames[l], laneColors[l], '#e0f2fe', laneTagAlpha * 0.9, 9.5);
-    }
 
     // VOLUMETRIC CYAN -> EMERALD ARR CURVE
     if (curveProg > 0.01) {
@@ -1949,13 +1869,11 @@
       for (let i = 0; i <= maxStep; i++) {
         const u = i / steps;
         const x = chartL + u * chartW;
-        // Smooth S-to-exponential ARR ascent
         const yNorm = 0.05 + 0.95 * Math.pow(u, 1.92);
         const y = chartB - yNorm * chartH;
         pts.push({ x, y, u });
       }
 
-      // Volumetric light curtain gradient fill under curve
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.beginPath();
@@ -1965,23 +1883,12 @@
       ctx.closePath();
 
       const volGrad = ctx.createLinearGradient(chartL, chartT, chartR, chartB);
-      volGrad.addColorStop(0, `rgba(0, 229, 255, ${0.34 * alpha})`);
-      volGrad.addColorStop(0.55, `rgba(16, 245, 160, ${0.26 * alpha})`);
+      volGrad.addColorStop(0, `rgba(0, 229, 255, ${0.30 * alpha})`);
+      volGrad.addColorStop(0.55, `rgba(16, 245, 160, ${0.24 * alpha})`);
       volGrad.addColorStop(1, 'rgba(0, 229, 255, 0.02)');
       ctx.fillStyle = volGrad;
       ctx.fill();
 
-      // Vertical volumetric scan-columns inside curtain
-      ctx.strokeStyle = `rgba(56, 189, 248, ${0.14 * alpha})`;
-      ctx.lineWidth = 1;
-      for (let i = 0; i < pts.length; i += 4) {
-        ctx.beginPath();
-        ctx.moveTo(pts[i].x, pts[i].y);
-        ctx.lineTo(pts[i].x, chartB);
-        ctx.stroke();
-      }
-
-      // Glowing multi-pass curve stroke
       const strokeGrad = ctx.createLinearGradient(chartL, chartB, chartR, chartT);
       strokeGrad.addColorStop(0, '#00e5ff');
       strokeGrad.addColorStop(0.6, '#38bdf8');
@@ -1992,12 +1899,12 @@
         if (i === 0) ctx.moveTo(pts[i].x, pts[i].y); else ctx.lineTo(pts[i].x, pts[i].y);
       }
       ctx.strokeStyle = strokeGrad;
-      ctx.globalAlpha = alpha * 0.4;
+      ctx.globalAlpha = alpha * 0.36;
       ctx.lineWidth = 12;
       ctx.stroke();
 
       ctx.globalAlpha = alpha * 0.95;
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 3.4;
       ctx.stroke();
 
       ctx.strokeStyle = '#ffffff';
@@ -2006,13 +1913,11 @@
       ctx.stroke();
       ctx.restore();
 
-      // Leading glowing spark tip while drawing
       const tip = pts[pts.length - 1];
-      drawGlow(tip.x, tip.y, 44, '#10f5a0', alpha * 0.9);
+      drawGlow(tip.x, tip.y, 44, '#10f5a0', alpha * 0.88);
 
-      // Baseline horizon axis
       ctx.save();
-      ctx.globalAlpha = alpha * 0.35;
+      ctx.globalAlpha = alpha * 0.32;
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -2021,11 +1926,11 @@
       ctx.stroke();
       ctx.restore();
 
-      // Growth Milestones along the soaring curve: 100 -> 500 -> 2,000 teams -> $2.3M+ ARR
+      // Growth Milestones along curve: 100 -> 500 -> 2,000 teams -> $2.3M+ ARR
       const milestones = [
-        { u: 0.34, top: '100 TEAMS',   sub: 'Early Adopters',  color: '#00e5ff' },
-        { u: 0.64, top: '500 TEAMS',   sub: 'Pro + Team Scale',color: '#38bdf8' },
-        { u: 0.96, top: '$2.3M+ ARR',  sub: '2,000 TEAMS',     color: '#10f5a0', hero: true },
+        { u: 0.34, top: '100 TEAMS',  sub: '',            color: '#00e5ff' },
+        { u: 0.64, top: '500 TEAMS',  sub: '',            color: '#38bdf8' },
+        { u: 0.96, top: '$2.3M+ ARR', sub: '2,000 TEAMS', color: '#10f5a0', hero: true },
       ];
       for (const m of milestones) {
         if (curveProg < m.u) continue;
@@ -2033,7 +1938,7 @@
         const mx = chartL + m.u * chartW;
         const my = chartB - (0.05 + 0.95 * Math.pow(m.u, 1.92)) * chartH;
 
-        drawGlow(mx, my, m.hero ? 52 : 28, m.color, alpha * mFade * 0.85);
+        drawGlow(mx, my, m.hero ? 52 : 26, m.color, alpha * mFade * 0.82);
         ctx.save();
         ctx.globalAlpha = alpha * mFade;
         ctx.fillStyle = '#ffffff';
@@ -2046,126 +1951,57 @@
         ctx.arc(mx, my, m.hero ? 12 : 8.5, 0, TAU);
         ctx.stroke();
 
-        // Milestone callout typography (hero callout offset cleanly left & above the rising curve)
         ctx.textAlign = m.hero ? 'right' : 'center';
-        const tx = m.hero ? mx - 64 : mx;
-        const ty = m.hero ? my - 12 : my - 26;
-        if (m.hero) {
-          ctx.strokeStyle = 'rgba(16, 245, 160, 0.55)';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(mx - 15, my);
-          ctx.lineTo(mx - 54, my - 4);
-          ctx.stroke();
-        }
-        ctx.font = `800 ${Math.round(clamp(S * (m.hero ? 0.036 : 0.021), m.hero ? 20 : 13, m.hero ? 34 : 18))}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+        const tx = m.hero ? mx - 58 : mx;
+        const ty = m.hero ? my - 10 : my - 22;
+        ctx.font = `800 ${Math.round(clamp(S * (m.hero ? 0.042 : 0.020), m.hero ? 24 : 13, m.hero ? 38 : 17))}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
         ctx.fillStyle = m.hero ? '#10f5a0' : '#f0f9ff';
         ctx.shadowColor = m.color;
-        ctx.shadowBlur = m.hero ? 18 : 8;
+        ctx.shadowBlur = m.hero ? 18 : 6;
         ctx.fillText(m.top, tx, ty);
 
-        ctx.shadowBlur = 0;
-        ctx.font = `700 ${Math.round(clamp(S * 0.013, 10, 12.5))}px "SF Mono", ui-monospace, Menlo, monospace`;
-        ctx.fillStyle = 'rgba(224, 242, 254, 0.90)';
-        ctx.fillText(m.sub, tx, ty + (m.hero ? 22 : -18));
+        if (m.sub) {
+          ctx.shadowBlur = 0;
+          ctx.font = `700 ${Math.round(clamp(S * 0.0135, 10, 13))}px "SF Mono", ui-monospace, Menlo, monospace`;
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.90)';
+          ctx.fillText(m.sub, tx, ty + 26);
+        }
         ctx.restore();
       }
     }
 
-    // 3 Floating Glass Pricing Monoliths along base (Free CLI -> Pro $49/mo -> Team $199/mo)
+    // Compact sleek 3-tier pill row along base (no tall stacked monoliths)
     const tiers = [
-      { xFrac: 0.25, delay: 1.5, title: 'FREE CLI',     price: '$0 · MIT',   detail: 'npx blastdrum scan',            color: '#38bdf8' },
-      { xFrac: 0.50, delay: 2.7, title: 'PRO TIER',     price: '$49 / mo',   detail: '40 sweeps · 48h feed · bd_live_', color: '#00e5ff' },
-      { xFrac: 0.75, delay: 3.9, title: 'TEAM TIER',    price: '$199 / mo',  detail: '200 sweeps · SARIF CI',         color: '#10f5a0' },
+      { xFrac: 0.27, delay: 1.5, text: 'FREE CLI · $0',  color: '#38bdf8' },
+      { xFrac: 0.50, delay: 2.5, text: 'PRO · $49/mo',   color: '#00e5ff' },
+      { xFrac: 0.73, delay: 3.5, text: 'TEAM · $199/mo', color: '#10f5a0' },
     ];
-    const monoY = Math.min(H - 154, chartB + 54);
-    const monoW = clamp(W * 0.22, 165, 248);
-    const monoH = 58;
-
+    const pillY = Math.min(H - 150, chartB + 42);
     for (const tr of tiers) {
-      const p = easeOutCubic(invLerp(tr.delay, tr.delay + 1.0, lt));
+      const p = easeOutCubic(invLerp(tr.delay, tr.delay + 0.9, lt));
       if (p <= 0.01) continue;
-      const mx = W * tr.xFrac;
-      const my = monoY + (1 - p) * 18;
-      ctx.save();
-      ctx.globalAlpha = alpha * p;
-      drawRoundedRect(mx - monoW / 2, my - monoH / 2, monoW, monoH, 12);
-      ctx.fillStyle = 'rgba(5, 13, 28, 0.80)';
-      ctx.fill();
-      ctx.strokeStyle = tr.color + '88';
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
-
-      // Top luminous accent bar
-      ctx.fillStyle = tr.color;
-      ctx.fillRect(mx - monoW * 0.28, my - monoH / 2, monoW * 0.56, 2);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = `700 10px "SF Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = tr.color;
-      ctx.fillText(tr.title, mx, my - 15);
-
-      ctx.font = `800 15px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(tr.price, mx, my + 1);
-
-      ctx.font = `600 9.5px "SF Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = 'rgba(203, 228, 255, 0.8)';
-      ctx.fillText(tr.detail, mx, my + 17);
-      ctx.restore();
-    }
-
-    // Heroic Rotating Blastdrum Prism Emblem during Finale (55.8s – 60.0s)
-    if (finale > 0.02) {
-      const ex = W * 0.28;
-      const ey = H * 0.35;
-      const er = clamp(S * 0.085, 42, 68) * easeOutBack(finale);
-      drawGlow(ex, ey, er * 2.5, '#00e5ff', alpha * finale * 0.45);
-      drawGlow(ex, ey, er * 1.4, '#10f5a0', alpha * finale * 0.35);
-
-      const p3 = [
-        [0, -1, 0], [-0.9, 0.65, 0.3], [0.9, 0.65, 0.3], [0, 0.1, -0.85]
-      ].map(([x, y, z]) => {
-        const r = rot3D(x, y, z, 0.22, t * 0.7, 0);
-        return project(r[0], r[1], r[2], ex, ey, er);
-      });
-      const pe = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
-      ctx.save();
-      ctx.globalAlpha = alpha * finale;
-      ctx.strokeStyle = '#00e5ff';
-      ctx.lineWidth = 2;
-      for (const [a, b] of pe) {
-        ctx.beginPath();
-        ctx.moveTo(p3[a].x, p3[a].y);
-        ctx.lineTo(p3[b].x, p3[b].y);
-        ctx.stroke();
-      }
-      ctx.font = `800 ${Math.round(clamp(S * 0.026, 15, 24))}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.fillText('BLASTDRUM', ex, ey + er + 22);
-      ctx.font = `700 11px "SF Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = '#00e5ff';
-      ctx.fillText('blastdrum.dev', ex, ey + er + 40);
-      ctx.restore();
+      drawPillBadge(W * tr.xFrac, pillY, tr.text, tr.color, '#f0f9ff', alpha * p, 11.5);
     }
   }
 
   // =========================================================================
-  // HYBRID DREAMWAVE SOUNDTRACK (./audio/blastdrum.mp3) + PROCEDURAL FOLEY
-  // Muted by default; Lyria 3.5 MP3 shines as hero soundtrack when unmuted,
-  // with subtle Web Audio act foley & automatic procedural synth fallback.
+  // DUAL-TRACK STUDIO AUDIO (#vo NARRATION + #bgm MUSIC + AUTO-DUCKING)
   // =========================================================================
   class SoundEngine {
-    constructor(audioEl) {
-      this.bgm = audioEl;
+    constructor(bgmEl, voEl) {
+      this.bgm = bgmEl;
+      this.vo = voEl;
       this.bgmReady = false;
       this.bgmFailed = false;
-      this.bgmTargetVol = 0.72;
+      this.bgmVol = 0;
+      this.voVol = 0;
+      this.musicBaseVol = 0.72;
+      this.musicDuckVol = 0.20;
+      this.voiceTargetVol = 0.96;
       this.ctx = null;
       this.master = null;
-      this.enabled = false;
+      this.musicOn = false;
+      this.voiceOn = false;
       this.arpStep = -1;
       this.lastCueTime = -1;
       this.padOsc1 = null;
@@ -2193,6 +2029,10 @@
       } else {
         this.bgmFailed = true;
       }
+      if (this.vo) {
+        this.vo.muted = true;
+        this.vo.volume = 0.0;
+      }
     }
 
     usingBgm() {
@@ -2214,7 +2054,6 @@
       this.master.gain.value = 0.0;
       this.master.connect(this.ctx.destination);
 
-      // Fallback filtered cyan pad drone (only audible if MP3 fails to load)
       const filter = this.ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = 340;
@@ -2226,65 +2065,78 @@
 
       this.padOsc1 = this.ctx.createOscillator();
       this.padOsc1.type = 'sawtooth';
-      this.padOsc1.frequency.value = 73.42; // D2
+      this.padOsc1.frequency.value = 73.42;
       this.padOsc1.connect(filter);
       this.padOsc1.start();
 
       this.padOsc2 = this.ctx.createOscillator();
       this.padOsc2.type = 'triangle';
-      this.padOsc2.frequency.value = 110.0; // A2
+      this.padOsc2.frequency.value = 110.0;
       this.padOsc2.connect(filter);
       this.padOsc2.start();
     }
 
-    syncRate(rate) {
-      if (this.bgm) {
-        try { this.bgm.playbackRate = rate; } catch (_) {}
+    _safePlay(el) {
+      if (!el) return;
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+
+    _seekTrack(el, t, force = false) {
+      if (!el) return;
+      const dur = el.duration;
+      if (Number.isFinite(dur) && dur > 1) {
+        const target = ((t % dur) + dur) % dur;
+        const drift = Math.abs(el.currentTime - target);
+        if (force || (drift > 0.35 && drift < dur - 0.35)) {
+          try { el.currentTime = target; } catch (_) {}
+        }
       }
     }
 
+    syncRate(rate) {
+      if (this.bgm) { try { this.bgm.playbackRate = rate; } catch (_) {} }
+      if (this.vo)  { try { this.vo.playbackRate = rate; } catch (_) {} }
+    }
+
     syncSeek(t) {
-      if (!this.bgm || this.bgmFailed) return;
-      const dur = this.bgm.duration;
-      if (Number.isFinite(dur) && dur > 0) {
-        const target = ((t % dur) + dur) % dur;
-        try { this.bgm.currentTime = target; } catch (_) {}
-      }
+      if (this.bgm && !this.bgmFailed && this.musicOn) this._seekTrack(this.bgm, t, true);
+      if (this.vo && this.voiceOn) this._seekTrack(this.vo, t, true);
     }
 
     syncTransport(isPlaying, t, rate) {
       this.syncRate(rate);
-      if (!this.bgm || this.bgmFailed) return;
-      if (this.enabled && isPlaying) {
-        this.bgm.muted = false;
-        this.syncSeek(t);
-        if (this.bgm.paused) {
-          const p = this.bgm.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
+      if (this.bgm && !this.bgmFailed) {
+        if (this.musicOn && isPlaying) {
+          this.bgm.muted = false;
+          this._seekTrack(this.bgm, t, this.bgm.paused);
+          if (this.bgm.paused) this._safePlay(this.bgm);
+        } else if (!isPlaying && !this.bgm.paused) {
+          this.bgm.pause();
         }
-      } else if (!isPlaying && !this.bgm.paused) {
-        this.bgm.pause();
+      }
+      if (this.vo) {
+        if (this.voiceOn && isPlaying) {
+          this.vo.muted = false;
+          this._seekTrack(this.vo, t, this.vo.paused);
+          if (this.vo.paused) this._safePlay(this.vo);
+        } else if (!isPlaying && !this.vo.paused) {
+          this.vo.pause();
+        }
       }
     }
 
-    setEnabled(on, t, isPlaying, rate) {
-      this.enabled = on;
+    setMusicEnabled(on, t, isPlaying, rate) {
+      this.musicOn = on;
       if (on) {
         this.init();
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
         this._updatePadLevel();
-        if (this.master && this.ctx) {
-          this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-          this.master.gain.setTargetAtTime(this.usingBgm() ? 0.18 : 0.32, this.ctx.currentTime, 0.15);
-        }
         if (this.bgm && !this.bgmFailed) {
           this.bgm.muted = false;
           this.syncRate(rate);
-          this.syncSeek(t);
-          if (isPlaying) {
-            const p = this.bgm.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-          }
+          this._seekTrack(this.bgm, t, true);
+          if (isPlaying) this._safePlay(this.bgm);
         }
       } else {
         if (this.master && this.ctx) {
@@ -2293,14 +2145,34 @@
         }
         if (this.bgm) {
           this.bgm.muted = true;
+          this.bgmVol = 0.0;
           this.bgm.volume = 0.0;
           if (!this.bgm.paused) this.bgm.pause();
         }
       }
     }
 
+    setVoiceEnabled(on, t, isPlaying, rate) {
+      this.voiceOn = on;
+      if (on) {
+        if (this.vo) {
+          this.vo.muted = false;
+          this.syncRate(rate);
+          this._seekTrack(this.vo, t, true);
+          if (isPlaying) this._safePlay(this.vo);
+        }
+      } else {
+        if (this.vo) {
+          this.vo.muted = true;
+          this.voVol = 0.0;
+          this.vo.volume = 0.0;
+          if (!this.vo.paused) this.vo.pause();
+        }
+      }
+    }
+
     playPluck(freq, dur = 0.24, vol = 0.12, type = 'triangle') {
-      if (!this.enabled || !this.ctx) return;
+      if (!this.musicOn || !this.ctx) return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -2323,7 +2195,7 @@
     }
 
     playPulse(freq = 55, dur = 0.22, vol = 0.24) {
-      if (!this.enabled || !this.ctx) return;
+      if (!this.musicOn || !this.ctx) return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -2339,7 +2211,7 @@
     }
 
     playSonarLock(index) {
-      if (!this.enabled || !this.ctx) return;
+      if (!this.musicOn || !this.ctx) return;
       const scale = [587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
       const f = scale[index % scale.length];
       this.playPluck(f, 0.36, 0.14, 'sine');
@@ -2347,54 +2219,78 @@
     }
 
     playBlast() {
-      if (!this.enabled || !this.ctx) return;
+      if (!this.musicOn || !this.ctx) return;
       this.playPulse(44, 0.65, 0.28);
       this.playPluck(146.83, 0.5, 0.12, 'sawtooth');
     }
 
     playChime() {
-      if (!this.enabled || !this.ctx) return;
+      if (!this.musicOn || !this.ctx) return;
       [587.33, 880.0, 1174.66, 1318.51].forEach((f, idx) => {
         setTimeout(() => this.playPluck(f, 0.45, 0.09, 'sine'), idx * 55);
       });
     }
 
     tick(t, isPlaying, dt, rate) {
-      // Smooth Lyria MP3 volume fade & drift guard
-      if (this.bgm && !this.bgmFailed) {
-        const wantPlay = this.enabled && isPlaying;
-        const targetVol = wantPlay ? this.bgmTargetVol : 0.0;
-        const step = Math.min(1, dt * 3.8);
-        this.bgm.volume = clamp(this.bgm.volume + (targetVol - this.bgm.volume) * step, 0, 1);
+      const stepDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+      const speaking = VO_WINDOWS.some(([s, e]) => t >= (s - 0.25) && t <= (e + 0.35));
 
-        if (wantPlay) {
+      // Smooth Studio Auto-Ducking for #bgm
+      if (this.bgm && !this.bgmFailed) {
+        const wantMusic = this.musicOn && isPlaying;
+        const targetBgm = wantMusic
+          ? (this.voiceOn && speaking ? this.musicDuckVol : this.musicBaseVol)
+          : 0.0;
+        const tauBgm = targetBgm < this.bgmVol ? 0.18 : 0.45;
+        this.bgmVol += (targetBgm - this.bgmVol) * (1 - Math.exp(-stepDt / tauBgm));
+        this.bgm.volume = clamp(this.bgmVol, 0, 1);
+
+        if (wantMusic) {
           this.bgm.muted = false;
-          if (this.bgm.playbackRate !== rate) this.syncRate(rate);
+          if (Math.abs(this.bgm.playbackRate - rate) > 0.01) this.syncRate(rate);
           if (this.bgm.paused) {
-            this.syncSeek(t);
-            const p = this.bgm.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-          } else if (Number.isFinite(this.bgm.duration) && this.bgm.duration > 0) {
-            const expected = t % this.bgm.duration;
-            const drift = Math.abs(this.bgm.currentTime - expected);
-            if (drift > 0.65 && drift < this.bgm.duration - 0.65) {
-              try { this.bgm.currentTime = expected; } catch (_) {}
-            }
+            this._seekTrack(this.bgm, t, true);
+            this._safePlay(this.bgm);
+          } else {
+            this._seekTrack(this.bgm, t, false);
           }
-        } else if (!this.bgm.paused && this.bgm.volume < 0.015) {
+        } else if (!this.bgm.paused && (!this.musicOn || !isPlaying)) {
           this.bgm.pause();
         }
       }
 
-      if (!this.enabled || !this.ctx) return;
+      // Smooth Volume & Sync for #vo Narration
+      if (this.vo) {
+        const wantVoice = this.voiceOn && isPlaying;
+        const targetVo = wantVoice ? this.voiceTargetVol : 0.0;
+        const tauVo = wantVoice ? 0.12 : 0.10;
+        this.voVol += (targetVo - this.voVol) * (1 - Math.exp(-stepDt / tauVo));
+        this.vo.volume = clamp(this.voVol, 0, 1);
+
+        if (wantVoice) {
+          this.vo.muted = false;
+          if (Math.abs(this.vo.playbackRate - rate) > 0.01) this.syncRate(rate);
+          if (this.vo.paused) {
+            this._seekTrack(this.vo, t, true);
+            this._safePlay(this.vo);
+          } else {
+            this._seekTrack(this.vo, t, false);
+          }
+        } else if (!this.vo.paused && (!this.voiceOn || !isPlaying)) {
+          this.vo.pause();
+        }
+      }
+
+      if (!this.musicOn || !this.ctx) return;
       if (!isPlaying) {
         this.master.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.08);
         return;
       } else {
-        this.master.gain.setTargetAtTime(this.usingBgm() ? 0.18 : 0.32, this.ctx.currentTime, 0.12);
+        const baseFoley = this.usingBgm() ? 0.16 : 0.30;
+        const targetFoley = this.voiceOn ? 0.05 : baseFoley;
+        this.master.gain.setTargetAtTime(targetFoley, this.ctx.currentTime, 0.14);
       }
 
-      // Procedural cyan synth arpeggio ONLY runs as graceful fallback if MP3 is unavailable
       if (!this.usingBgm()) {
         const step = Math.floor(t * 7.6);
         if (step !== this.arpStep) {
@@ -2409,7 +2305,6 @@
         }
       }
 
-      // Subtle timeline-triggered cinematic foley SFX (always layered cleanly)
       const prev = this.lastCueTime;
       this.lastCueTime = t;
       if (prev < 0 || Math.abs(t - prev) > 0.6) return;
@@ -2419,7 +2314,6 @@
       if (crossed(11.3)) this.playChime();
       if (crossed(22.6)) this.playPluck(220, 0.42, 0.11, 'sine');
       if (crossed(27.0)) this.playBlast();
-      // 6 concentric cyan scanner ring sonar locks!
       for (let i = 0; i < 6; i++) {
         if (crossed(30.15 + i * 0.24)) this.playSonarLock(i);
       }
@@ -2429,7 +2323,8 @@
     }
   }
   const bgmEl = document.getElementById('bgm');
-  const sound = new SoundEngine(bgmEl);
+  const voEl = document.getElementById('vo');
+  const sound = new SoundEngine(bgmEl, voEl);
 
   // =========================================================================
   // PLAYBACK STATE, SUBTITLES & CONTROLS
@@ -2437,7 +2332,7 @@
   let simTime = 0.0;
   let playing = true;
   let speed = 1.0;
-  let subMode = 'both'; // 'both' | 'layman' | 'tech'
+  let subMode = 'simple'; // 'simple' | 'tech' | 'off'
   let lastFrame = performance.now();
   let lastSubIdx = -1;
   let lastActId = -1;
@@ -2452,10 +2347,8 @@
   const icoPause  = document.getElementById('icoPause');
   const btnRestart= document.getElementById('btnRestart');
   const btnSpeed  = document.getElementById('btnSpeed');
-  const btnSound  = document.getElementById('btnSound');
-  const icoMuted  = document.getElementById('icoMuted');
-  const icoSound  = document.getElementById('icoSound');
-  const sndLbl    = document.getElementById('sndLbl');
+  const btnVoice  = document.getElementById('btnVoice');
+  const btnMusic  = document.getElementById('btnMusic');
   const btnFs     = document.getElementById('btnFs');
   const chDots    = Array.from(document.querySelectorAll('.ch-dot'));
   const subBtns   = Array.from(document.querySelectorAll('#subMode button'));
@@ -2468,6 +2361,11 @@
   }
 
   function updateSubtitle(t, force = false) {
+    if (subMode === 'off') {
+      subPill.classList.add('hidden');
+      return;
+    }
+    subPill.classList.remove('hidden');
     let idx = SUBTITLES.length - 1;
     for (let i = 0; i < SUBTITLES.length; i++) {
       if (t >= SUBTITLES[i].t0 && t < SUBTITLES[i].t1) { idx = i; break; }
@@ -2475,12 +2373,10 @@
     if (!force && idx === lastSubIdx) return;
     lastSubIdx = idx;
     const s = SUBTITLES[idx];
-    if (subMode === 'layman') {
-      subPill.innerHTML = `<span class="tag tag-lay">Layman</span>${s.layman}`;
-    } else if (subMode === 'tech') {
+    if (subMode === 'tech') {
       subPill.innerHTML = `<span class="tag tag-tech">Tech</span><span class="tech-txt">${s.tech}</span>`;
     } else {
-      subPill.innerHTML = `<span class="tag tag-lay">Layman</span>${s.layman}<span class="sep">|</span><span class="tag tag-tech">Tech</span><span class="tech-txt">${s.tech}</span>`;
+      subPill.innerHTML = `<span class="tag tag-lay">Simple</span>${s.simple}`;
     }
   }
 
@@ -2504,7 +2400,7 @@
   btnSpeed.addEventListener('click', () => {
     const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
     speed = next;
-    btnSpeed.textContent = speed + 'x';
+    btnSpeed.textContent = speed + '×';
     sound.syncRate(speed);
   });
 
@@ -2524,13 +2420,18 @@
     });
   });
 
-  btnSound.addEventListener('click', () => {
-    const on = !sound.enabled;
-    sound.setEnabled(on, simTime, playing && !scrubbing, speed);
-    btnSound.classList.toggle('active', on);
-    icoMuted.style.display = on ? 'none' : '';
-    icoSound.style.display = on ? '' : 'none';
-    sndLbl.textContent = on ? '♫ Dreamwave: On' : '♫ Dreamwave: Off';
+  btnVoice.addEventListener('click', () => {
+    const on = !sound.voiceOn;
+    sound.setVoiceEnabled(on, simTime, playing && !scrubbing, speed);
+    btnVoice.classList.toggle('voice-active', on);
+    btnVoice.setAttribute('aria-pressed', String(on));
+  });
+
+  btnMusic.addEventListener('click', () => {
+    const on = !sound.musicOn;
+    sound.setMusicEnabled(on, simTime, playing && !scrubbing, speed);
+    btnMusic.classList.toggle('active', on);
+    btnMusic.setAttribute('aria-pressed', String(on));
   });
 
   btnFs.addEventListener('click', () => {
@@ -2563,12 +2464,18 @@
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
     else if (e.key === 'r' || e.key === 'R') { simTime = 0; sound.syncSeek(0); setPlaying(true); updateSubtitle(simTime, true); }
-    else if (e.key === 'm' || e.key === 'M') { btnSound.click(); }
+    else if (e.key === 'v' || e.key === 'V') { btnVoice.click(); }
+    else if (e.key === 'm' || e.key === 'M') { btnMusic.click(); }
     else if (e.key === 'f' || e.key === 'F') { btnFs.click(); }
     else if (e.key === 'ArrowRight') { simTime = (simTime + 3) % DURATION; sound.syncSeek(simTime); updateSubtitle(simTime, true); }
     else if (e.key === 'ArrowLeft')  { simTime = (simTime - 3 + DURATION) % DURATION; sound.syncSeek(simTime); updateSubtitle(simTime, true); }
+    else if (e.key >= '1' && e.key <= '5') {
+      const idx = Number(e.key) - 1;
+      if (ACTS[idx]) { simTime = ACTS[idx].start + 0.05; sound.syncSeek(simTime); updateSubtitle(simTime, true); }
+    }
   });
 
   // =========================================================================
@@ -2633,16 +2540,32 @@
     lastFrame = now;
     if (playing && !scrubbing) {
       simTime += dt * speed;
-      if (simTime >= DURATION) simTime = simTime % DURATION;
+      if (simTime >= DURATION) {
+        simTime = simTime % DURATION;
+        sound.syncSeek(simTime);
+      }
     }
     sound.tick(simTime, playing && !scrubbing, dt, speed);
     renderFrame(simTime);
     requestAnimationFrame(loop);
   }
 
+  window.__CINEMA = {
+    seek: (sec) => { simTime = ((sec % DURATION) + DURATION) % DURATION; sound.syncSeek(simTime); updateSubtitle(simTime, true); renderFrame(simTime); },
+    pause: () => { if (playing) setPlaying(false); },
+    play: () => { if (!playing) setPlaying(true); },
+    setMode: (m) => { subMode = m; subBtns.forEach(x => x.classList.toggle('active', x.dataset.mode === m)); updateSubtitle(simTime, true); },
+    getState: () => ({ t: simTime, playing, mode: subMode, voiceOn: sound.voiceOn, musicOn: sound.musicOn, act: getActiveAct(simTime).id })
+  };
+
+  const hashMatch = (window.location.hash || '').match(/t=(\d+(?:\.\d+)?)/);
+  if (hashMatch) {
+    simTime = clamp(parseFloat(hashMatch[1]), 0, DURATION - 0.01);
+  }
+
   // Initial synchronous render at t=0 for instant iconic frame
-  updateSubtitle(0, true);
-  renderFrame(0);
+  updateSubtitle(simTime, true);
+  renderFrame(simTime);
   requestAnimationFrame(loop);
 })();
 </script>
