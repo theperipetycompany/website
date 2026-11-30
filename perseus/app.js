@@ -196,6 +196,9 @@
           item.description
             ? el('div', { className: 'muted', style: { marginTop: '0.2rem', fontSize: '0.81rem' }, text: item.description })
             : null,
+          item.note
+            ? el('div', { className: 'subtle mono', style: { marginTop: '0.2rem' }, text: `Note: ${item.note}` })
+            : null,
           item.actionUrl
             ? el('div', { style: { marginTop: '0.28rem' } }, [
                 extLink('Open Action ↗', item.actionUrl, 'mono'),
@@ -277,8 +280,14 @@
   }
 
   function getGatewayUrl() {
-    const saved = sessionStorage.getItem(STORAGE_GATEWAY);
-    if (saved && /^https?:\/\//i.test(saved)) return saved.replace(/\/+$/, '');
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (isLocalHost) {
+      const saved = sessionStorage.getItem(STORAGE_GATEWAY);
+      if (saved && /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(saved)) {
+        return saved.replace(/\/+$/, '');
+      }
+    }
     return DEFAULT_GATEWAY;
   }
 
@@ -776,11 +785,67 @@
       ]),
     );
 
-    // Controls / Limits Matrix + Pricing Tiers
+    // Controls / Limits Matrix + Pricing Tiers (with Interactive Graduated Estimator on Change Guard)
     const matrixTitle =
       appId === 'change-guard'
         ? '6 Deterministic Compliance Controls'
         : '11 Enforced Jira Cloud Configuration Limits';
+
+    const pricingBody = [
+      buildTable(
+        ['User Tier Band', 'Pricing'],
+        p.pricingTiers.map((t) => [el('span', { className: 'mono', text: t.band }), el('strong', { className: 'mono', text: t.price })]),
+      ),
+    ];
+
+    if (appId === 'change-guard') {
+      const seatsInput = el('input', { className: 'input', type: 'number', min: 1, max: 50000, value: 250 });
+      const multiChk = el('input', { type: 'checkbox', className: 'checklist-checkbox' });
+      const partnerChk = el('input', { type: 'checkbox', className: 'checklist-checkbox' });
+      const estOut = el('div', { className: 'ops-banner ops-banner-ok mono', style: { marginTop: '0.65rem', marginBottom: '0' } });
+
+      function recalcChangeGuardPricing() {
+        const users = Math.max(1, Number.parseInt(seatsInput.value, 10) || 0);
+        let gross = 0;
+        const bands = [
+          [10, 0],
+          [90, 2.25],
+          [150, 1.5],
+          [750, 1.0],
+          [1500, 0.6],
+          [2500, 0.35],
+          [Infinity, 0.2],
+        ];
+        let rem = users;
+        for (const [cap, rate] of bands) {
+          if (rem <= 0) break;
+          const take = Math.min(rem, cap);
+          gross += take * rate;
+          rem -= take;
+        }
+        if (multiChk.checked) gross *= 1.5;
+        if (partnerChk.checked) gross *= 0.8;
+        const netVendor = gross * 0.85; // After 15% Atlassian Marketplace fee
+        estOut.textContent = `${users.toLocaleString()} seats -> Gross ${formatUsd(gross)}/mo (${formatUsd(gross * 12)}/yr) · Est. Net Vendor (85%): ${formatUsd(netVendor)}/mo`;
+      }
+      seatsInput.addEventListener('input', recalcChangeGuardPricing);
+      multiChk.addEventListener('change', recalcChangeGuardPricing);
+      partnerChk.addEventListener('change', recalcChangeGuardPricing);
+      recalcChangeGuardPricing();
+
+      pricingBody.push(
+        el('div', { className: 'divider-top' }, [
+          el('div', { className: 'kpi-label', style: { marginBottom: '0.5rem' }, text: 'Interactive Graduated Seat & Revenue Estimator' }),
+          el('div', { className: 'form-inline' }, [
+            el('div', { style: { width: '130px' } }, [el('label', { className: 'field-label', text: 'Jira Seats' }), seatsInput]),
+            el('label', { className: 'row-actions subtle', style: { cursor: 'pointer', paddingBottom: '0.45rem' } }, [multiChk, 'Multi-Instance (1.5×)']),
+            el('label', { className: 'row-actions subtle', style: { cursor: 'pointer', paddingBottom: '0.45rem' } }, [partnerChk, 'Partner Discount (-20%)']),
+          ]),
+          estOut,
+        ]),
+      );
+    }
+
     viewport.appendChild(
       el('section', { className: 'grid-2' }, [
         buildSectionPanel(
@@ -800,13 +865,50 @@
           'Atlassian Cloud Pricing Schedule',
           'Paid via Atlassian Marketplace · Graduated Cloud User Tiers',
           pill('Licensing Enabled', 'cyan'),
-          buildTable(
-            ['User Tier Band', 'Pricing'],
-            p.pricingTiers.map((t) => [el('span', { className: 'mono', text: t.band }), el('strong', { className: 'mono', text: t.price })]),
-          ),
+          pricingBody,
         ),
       ]),
     );
+
+    // Unique Forge Architecture Specs + Copyable CLI Runbook
+    const uniqueSpecs = p.uniqueSpecs || [];
+    const runbookCmds = p.runbookCommands || [];
+    if (uniqueSpecs.length > 0 || runbookCmds.length > 0) {
+      viewport.appendChild(
+        el('section', { className: 'grid-2' }, [
+          buildSectionPanel(
+            `${p.name} Architecture & Artifacts`,
+            'Tenant-isolated Forge SQL · Zero external egress',
+            pill('Pure Forge', 'emerald'),
+            buildTable(
+              ['Capability', 'Specification'],
+              uniqueSpecs.map((s) => [el('strong', { text: s.label }), el('span', { className: 'subtle', text: s.detail })]),
+            ),
+          ),
+          buildSectionPanel(
+            `${p.name} Forge CLI Operations Runbook`,
+            'One-click copy commands for lint, test, staging & production deploy',
+            pill('nodejs22.x', 'violet'),
+            buildTable(
+              ['Operation', 'Command', 'Copy'],
+              runbookCmds.map((cmd) => {
+                const cBtn = el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm',
+                  text: 'Copy',
+                  onClick: () => copyWithFeedback(cmd.command, cBtn),
+                });
+                return [
+                  el('strong', { text: cmd.label }),
+                  el('code', { className: 'subtle wrap-anywhere', text: cmd.command }),
+                  cBtn,
+                ];
+              }),
+            ),
+          ),
+        ]),
+      );
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -913,7 +1015,8 @@
           'Estimated MRR',
           formatUsd(k.mrrUsd || 0),
           'kpi-emerald',
-          `Team×${k.teamPlanCount || 0} · Scale×${k.scalePlanCount || 0} · Org×${k.orgPlanCount || 0} · ARR ${formatUsd(k.arrUsd || 0)}`,
+          `Team×${k.teamPlanCount || 0} · Scale×${k.scalePlanCount || 0} · Org×${k.orgPlanCount || 0}`,
+          el('div', { className: 'subtle mono', style: { marginTop: '0.2rem' }, text: `ARR ${formatUsd(k.arrUsd || 0)} · x402: ${formatUsd(k.x402TotalVolumeUsd || 0)} (${k.x402TotalPayments || 0} tx)` }),
         ),
         buildKpiCard(
           'Total Installations',
@@ -1078,7 +1181,10 @@
           buildTable(
             ['Account', 'Forge', 'Plan', 'Billing', 'Repos', 'Alerts'],
             installations.map((i) => [
-              el('strong', { className: 'mono', text: i.accountLogin }),
+              el('div', { className: 'row-actions' }, [
+                el('strong', { className: 'mono', text: i.accountLogin }),
+                i.active === false ? pill('inactive', 'crimson') : null,
+              ]),
               el('span', { className: 'mono', text: i.forge }),
               pill(i.plan || 'free_oss', i.plan === 'org_399' ? 'amber' : i.plan === 'scale_149' ? 'cyan' : i.plan === 'team_49' ? 'emerald' : ''),
               el('span', { className: 'mono subtle', text: i.billingProvider }),
@@ -1158,7 +1264,8 @@
                   pill(d.ecosystem, 'cyan'),
                   stPill,
                 ]),
-                el('div', { className: 'subtle mono', style: { marginTop: '0.28rem' }, text: `Package: ${d.packageName} (${d.affectedRange}) · Feed: ${d.sourceFeed}` }),
+                el('div', { className: 'subtle mono', style: { marginTop: '0.28rem' }, text: `Package: ${d.packageName} (${d.affectedRange}) · Feed: ${d.sourceFeed}${typeof d.epssScore === 'number' ? ` · EPSS ${(d.epssScore * 100).toFixed(1)}%` : ''}` }),
+                d.advisoryUrl ? el('div', { style: { marginTop: '0.2rem' } }, [extLink(`${d.advisoryUrl} ↗`, d.advisoryUrl, 'mono')]) : null,
               ]),
               el('div', { className: 'row-actions' }, [
                 makeActionBtn('Approve', 'approved', 'btn-primary'),
@@ -1226,9 +1333,15 @@
         ]),
         el('div', { className: 'wrap-anywhere' }, [
           el('div', { text: p.contactName || p.contactRole }),
+          p.contactName && p.contactRole ? el('div', { className: 'subtle', text: p.contactRole }) : null,
           el('div', { className: 'mono subtle', text: p.contactEmailLower }),
         ]),
-        p.previewUrl ? extLink('7d Preview ↗', p.previewUrl, 'mono') : el('span', { className: 'subtle', text: '—' }),
+        p.previewUrl
+          ? el('div', { className: 'mono' }, [
+              extLink('7d Preview ↗', p.previewUrl, 'mono'),
+              p.previewExpiresAt ? el('div', { className: 'subtle', style: { fontSize: '0.72rem' }, text: `Exp: ${String(p.previewExpiresAt).slice(0, 10)}` }) : null,
+            ])
+          : el('span', { className: 'subtle', text: '—' }),
         stPill,
         el('div', { className: 'row-actions' }, [
           reviewBtn('Approve', 'approved', 'btn-primary'),
@@ -1263,6 +1376,22 @@
     const wlTotal = Number(waitlist.totalSignups || 0);
     const wlGatePct = Math.min(100, Math.round((wlTotal / 15) * 100));
     const wlLeads = waitlist.recentLeads || [];
+    const wlByTier = waitlist.byTier || {};
+    const wlByProduct = waitlist.byProductType || {};
+    const tierDefs = [
+      ['starter_149', '$149 Starter', 'cyan'],
+      ['growth_399', '$399 Growth', 'emerald'],
+      ['scale_899', '$899 Scale', 'amber'],
+      ['unsure', 'Unsure', ''],
+    ];
+    const prodDefs = [
+      ['sdk_library', 'SDK / Library'],
+      ['container_selfhosted', 'Container / Self-Hosted'],
+      ['desktop_mobile', 'Desktop / Mobile'],
+      ['iot_embedded', 'IoT / Embedded'],
+      ['commercial_oss', 'Commercial OSS'],
+      ['other', 'Other'],
+    ];
     viewport.appendChild(
       buildSectionPanel(
         'Phase 2 Demand — CRA-File Early Access',
@@ -1282,6 +1411,16 @@
             buildKpiCard('Founder-Prepay (-30%)', waitlist.founderPrepayCount || 0, 'kpi-emerald', 'Annual prepay interest'),
             buildKpiCard('cra.yaml Downloads', waitlist.craYamlDownloadCount || 0, '', 'From /tools/cra-yaml-builder'),
             buildKpiCard('Tool -> Waitlist Conv.', `${waitlist.conversionRatePct || 0}%`, 'kpi-amber', 'Signups vs downloads'),
+          ]),
+          el('div', { style: { display: 'grid', gap: '0.5rem', marginBottom: '0.9rem' } }, [
+            el('div', { className: 'row-actions' }, [
+              el('span', { className: 'kpi-label', text: 'By Tier:' }),
+              ...tierDefs.map(([key, label, tone]) => pill(`${label}: ${wlByTier[key] || 0}`, tone)),
+            ]),
+            el('div', { className: 'row-actions' }, [
+              el('span', { className: 'kpi-label', text: 'By Product Type:' }),
+              ...prodDefs.map(([key, label]) => pill(`${label}: ${wlByProduct[key] || 0}`)),
+            ]),
           ]),
           buildTable(
             ['Email', 'GitHub Org', 'Product Type', 'Products', 'Tier', 'Prepay', 'Source', 'Created'],
@@ -1387,9 +1526,15 @@
           'Zero autonomous posting without founder approval',
           pill(`${hitlQueue.filter((x) => x.status === 'pending').length} pending`, 'amber'),
           buildTable(
-            ['Channel', 'Draft Content', 'Status', 'Created', 'Decision'],
+            ['Channel', 'Applicability', 'Draft Content', 'Status', 'Created', 'Decision'],
             hitlQueue.map((item) => {
               const st = pill(item.status, item.status === 'approved' ? 'emerald' : item.status === 'rejected' ? 'crimson' : 'amber');
+              const appNode =
+                item.applicability === 'active_exploitation_art14'
+                  ? pill('ART. 14 TRIGGER', 'crimson')
+                  : item.applicability === 'watchlist_only'
+                    ? pill('WATCHLIST ONLY', 'amber')
+                    : el('span', { className: 'subtle', text: '—' });
               const act = item.status === 'pending'
                 ? el('div', { className: 'row-actions' }, [
                     el('button', {
@@ -1413,8 +1558,13 @@
                   ])
                 : el('span', { className: 'mono subtle', text: item.reviewedBy || item.status });
               return [
-                pill(item.channel, 'cyan'),
-                el('div', { className: 'wrap-anywhere' }, [el('strong', { text: item.title }), el('div', { className: 'subtle', text: item.body })]),
+                el('div', null, [pill(item.channel, 'cyan'), item.cveId ? el('div', { className: 'mono subtle', style: { marginTop: '0.2rem' }, text: item.cveId }) : null]),
+                appNode,
+                el('div', { className: 'wrap-anywhere' }, [
+                  el('strong', { text: item.title }),
+                  el('div', { className: 'subtle', text: item.body }),
+                  item.targetUrl ? el('div', { style: { marginTop: '0.2rem' } }, [extLink(item.targetUrl, item.targetUrl, 'mono')]) : null,
+                ]),
                 st,
                 el('span', { className: 'mono subtle', text: shortTime(item.createdAt) }),
                 act,
@@ -1429,16 +1579,20 @@
     viewport.appendChild(
       el('section', { className: 'grid-2' }, [
         buildSectionPanel(
-          'Customer Evidence Exports',
-          'Signed Ed25519 / RFC-3161 compliance evidence bundle deliveries',
+          'Customer-Owned Evidence Exports (10-Year WORM)',
+          'Signed Ed25519 / RFC-3161 bundle exports to customer Git & AWS S3 Object Lock WORM',
           pill(`${evidenceExports.length} exports`),
           buildTable(
-            ['Bundle ID', 'Target', 'Digest', 'Status', 'Exported'],
+            ['Bundle ID', 'Target', 'Destination', 'Integrity', 'Status', 'Exported'],
             evidenceExports.map((ex) => [
               el('strong', { className: 'mono', text: ex.bundleId }),
               pill(ex.target, 'cyan'),
-              el('span', { className: 'mono subtle', text: String(ex.manifestSha256 || '').slice(0, 14) }),
-              pill(ex.status, ex.status === 'succeeded' ? 'emerald' : 'crimson'),
+              el('span', { className: 'mono subtle wrap-anywhere', text: ex.destinationUri || '—' }),
+              el('span', { className: 'mono subtle', text: `${String(ex.manifestSha256 || '').slice(0, 14)} · ${ex.rfc3161Timestamped ? 'RFC3161' : 'Ed25519'}` }),
+              el('div', null, [
+                pill(ex.status, ex.status === 'succeeded' ? 'emerald' : 'crimson'),
+                ex.error ? el('div', { className: 'subtle', style: { color: 'var(--crimson-bright)' }, text: ex.error }) : null,
+              ]),
               el('span', { className: 'mono subtle', text: shortTime(ex.exportedAt) }),
             ]),
             'No customer-owned evidence bundle exports recorded yet.',
@@ -1452,14 +1606,21 @@
             ['Repository', 'CVE / EUVD', 'Triage / Stage', 'Deadline', 'Scope'],
             openAlerts.map((al) => {
               const confirmed = al.triageState === 'confirmed_exploited' || Boolean(al.confirmedAt);
+              const repoLabel = `${al.owner}/${al.repo}`;
+              const repoNode = al.isPrivate
+                ? el('div', { className: 'row-actions' }, [
+                    el('span', { className: 'mono', text: repoLabel }),
+                    pill('priv · token required'),
+                  ])
+                : extLink(repoLabel, `${base}/status/${encodeURIComponent(al.owner)}/${encodeURIComponent(al.repo)}`, 'mono');
               return [
-                el('span', { className: 'mono', text: `${al.owner}/${al.repo}` }),
+                repoNode,
                 el('strong', { className: 'mono', text: [al.cveId || al.vulnId, al.euvdId].filter(Boolean).join(' · ') }),
                 el('div', { className: 'row-actions' }, [
                   pill(confirmed ? 'CONFIRMED 24H' : 'TRIAGE 4H', confirmed ? 'crimson' : 'amber'),
                   pill(al.stage || 'open'),
                 ]),
-                el('span', { className: 'mono subtle', text: confirmed ? shortTime(al.earlyWarningDueAt) : shortTime(al.triageSlaDueAt) }),
+                el('span', { className: 'mono subtle', text: confirmed ? shortTime(al.earlyWarningDueAt) : (al.triageSlaDueAt ? `Triage SLA: ${shortTime(al.triageSlaDueAt)}` : 'Not started') }),
                 el('span', { className: 'mono subtle', text: `${(al.matchedPurls || []).length} PURL(s)` }),
               ];
             }),
@@ -1572,13 +1733,15 @@
           'NHI Posture & Remediation',
           `${k.totalIdentities || 0} NHIs`,
           Number(k.criticalFindingsCount || 0) > 0 ? 'kpi-crimson' : Number(k.openFindingsCount || 0) > 0 ? 'kpi-amber' : 'kpi-cyan',
-          `Static keys: ${k.staticKeyCount || 0} · Open: ${k.openFindingsCount || 0} (${k.criticalFindingsCount || 0} crit) · PRs: ${k.remediationPrsTotal || 0}`,
+          `Static keys: ${k.staticKeyCount || 0} · Open: ${k.openFindingsCount || 0} (${k.criticalFindingsCount || 0} crit)`,
+          el('div', { className: 'subtle mono', style: { marginTop: '0.2rem' }, text: `PRs: ${k.remediationPrsTotal || 0} (${k.remediationPrsMerged || 0} merged) · Snapshots: ${k.totalSnapshots || 0}` }),
         ),
         buildKpiCard(
           'Integrity & Canary',
           chainBanner,
           anyBroken ? 'kpi-crimson' : anyVerified ? 'kpi-emerald' : 'kpi-amber',
-          `Canary: ${latestCanary ? (latestCanary.ok === 1 ? 'PASS' : 'FAIL') : 'NONE'} · Trust Portals: ${k.publicTrustOrgs || 0} · Audits: ${k.auditEntriesCount || 0}`,
+          `Canary: ${latestCanary ? (latestCanary.ok === 1 ? 'PASS' : 'FAIL') : 'NONE'} · Trust Portals: ${k.publicTrustOrgs || 0}`,
+          el('div', { className: 'subtle mono', style: { marginTop: '0.2rem' }, text: `Audit entries: ${k.auditEntriesCount || 0} · Webhooks deduped: ${k.webhookDeliveriesCount || 0}` }),
         ),
       ]),
     );
@@ -1632,8 +1795,11 @@
       { label: 'Docs & CLI', href: `${base}/docs` },
       { label: 'Live /api/health', href: `${base}/api/health` },
       { label: 'Ed25519 JWKS', href: `${base}/.well-known/nhi-jwks.json` },
+      { label: 'security.txt', href: `${base}/.well-known/security.txt` },
       { label: 'Polar Dashboard', href: 'https://polar.sh/dashboard/the-peripety-company-llc' },
+      { label: 'Resend Domains', href: 'https://resend.com/domains' },
       { label: 'GitHub App Settings', href: 'https://github.com/settings/apps/nhi-as-code/advanced' },
+      { label: 'GitHub Marketplace Action', href: 'https://github.com/marketplace/actions/nhi-as-code-ci-supply-chain-non-human-identity-auditor' },
       { label: 'npm @nhiascode', href: 'https://www.npmjs.com/org/nhiascode' },
       { label: 'GitHub Monorepo', href: 'https://github.com/theperipetycompany/nhi-as-code' },
     ];
@@ -1929,6 +2095,10 @@
     const accounts = data.accounts || [];
     const keys = data.keys || [];
     const webhooks = data.recentWebhooks || [];
+    const recentSweeps = data.recentSweeps || [];
+    const templateFeed = data.templateFeed || null;
+    const billingReadiness = data.billingReadiness || [];
+    const uniqueCatalog = data.uniqueCatalog || {};
     const checklist = data.checklist || [];
     const tiers = data.tiers || [];
 
@@ -2045,26 +2215,65 @@
       ),
     );
 
-    // Subscribers & Quotas + License Keys
+    // Subscribers & Quotas (with brand-locked Account Controls) + License Keys
     viewport.appendChild(
       el('section', { className: 'grid-2' }, [
         buildSectionPanel(
           `${title} Subscribers & Quotas`,
-          `Strictly filtered to brand="${brand}"`,
+          `Strictly filtered to brand="${brand}" · Reset monthly sweeps or toggle status`,
           pill(`${accounts.length} accounts`),
           buildTable(
-            ['Email', 'Tier', 'Status', 'Provider', 'Sweeps'],
+            ['Email', 'Tier', 'Status', 'Sweeps', 'Controls'],
             accounts.map((a) => {
               const pct = a.sweeps_limit ? Math.round((Number(a.sweeps_used || 0) / Number(a.sweeps_limit)) * 100) : 0;
+              const resetBtn = el('button', {
+                type: 'button',
+                className: 'btn btn-sm btn-cyan',
+                text: 'Reset Sweeps',
+                onClick: async () => {
+                  resetBtn.disabled = true;
+                  try {
+                    await apiFetch(`/api/apps/${brand}/accounts/update`, {
+                      method: 'POST',
+                      body: JSON.stringify({ accountId: a.id, resetSweeps: true }),
+                    });
+                    setGlobalBanner(`Reset sweep quota for ${a.email}.`, false);
+                    await loadAndRenderActiveTab(true);
+                  } catch (err) {
+                    setGlobalBanner(`Reset failed: ${err.message}`, true);
+                    resetBtn.disabled = false;
+                  }
+                },
+              });
+              const nextStatus = a.status === 'active' ? 'canceled' : 'active';
+              const statusBtn = el('button', {
+                type: 'button',
+                className: `btn btn-sm ${a.status === 'active' ? 'btn-danger' : 'btn-primary'}`,
+                text: a.status === 'active' ? 'Suspend' : 'Activate',
+                onClick: async () => {
+                  statusBtn.disabled = true;
+                  try {
+                    await apiFetch(`/api/apps/${brand}/accounts/update`, {
+                      method: 'POST',
+                      body: JSON.stringify({ accountId: a.id, status: nextStatus }),
+                    });
+                    setGlobalBanner(`Updated ${a.email} status to ${nextStatus}.`, false);
+                    await Promise.all([refreshPortfolio(), loadAndRenderActiveTab(true)]);
+                  } catch (err) {
+                    setGlobalBanner(`Status update failed: ${err.message}`, true);
+                    statusBtn.disabled = false;
+                  }
+                },
+              });
               return [
-                el('div', { className: 'wrap-anywhere' }, [el('strong', { text: a.email }), el('div', { className: 'mono subtle', text: a.id })]),
+                el('div', { className: 'wrap-anywhere' }, [el('strong', { text: a.email }), el('div', { className: 'mono subtle', text: `${a.id} · ${a.provider}` })]),
                 pill(a.tier, a.tier === 'team' ? 'amber' : 'cyan'),
                 pill(a.status, a.status === 'active' ? 'emerald' : 'crimson'),
-                el('span', { className: 'mono subtle', text: a.provider }),
-                el('div', { style: { minWidth: '110px' } }, [
+                el('div', { style: { minWidth: '100px' } }, [
                   el('div', { className: 'mono', text: `${a.sweeps_used} / ${a.sweeps_limit}` }),
                   buildProgressTrack(pct),
                 ]),
+                el('div', { className: 'row-actions' }, [resetBtn, statusBtn]),
               ];
             }),
             `No ${title} subscribers yet.`,
@@ -2112,25 +2321,172 @@
       ]),
     );
 
-    // Recent Webhooks
+    // Recent Sweep Events & Billing Webhooks
     viewport.appendChild(
-      buildSectionPanel(
-        `Recent ${title} Billing Webhooks`,
-        'Stripe & Polar idempotency ledger (webhook_events)',
-        pill(`${webhooks.length} events`),
-        buildTable(
-          ['Event ID', 'Provider', 'Type', 'Brand', 'Processed At'],
-          webhooks.map((w) => [
-            el('span', { className: 'mono', text: w.id }),
-            el('span', { className: 'mono', text: w.provider }),
-            el('span', { className: 'mono', text: w.event_type }),
-            pill(w.brand || 'shared', accentTone),
-            el('span', { className: 'mono subtle', text: shortTime(w.processed_at) }),
-          ]),
-          `No ${title} billing webhooks received yet.`,
+      el('section', { className: 'grid-2' }, [
+        buildSectionPanel(
+          `Recent ${title} Sweep Executions`,
+          'Live sweep_events quota consumption telemetry',
+          pill(`${recentSweeps.length} sweeps`),
+          buildTable(
+            ['Event ID', 'Account', 'Sweeps', 'Templates', 'Timestamp'],
+            recentSweeps.map((s) => [
+              el('span', { className: 'mono', text: s.id }),
+              el('span', { className: 'mono subtle', text: s.account_id }),
+              el('strong', { className: 'mono', text: s.count }),
+              el('span', { className: 'mono', text: s.template_count }),
+              el('span', { className: 'mono subtle', text: shortTime(s.created_at) }),
+            ]),
+            `No ${title} sweep executions recorded yet.`,
+          ),
         ),
-      ),
+        buildSectionPanel(
+          `Recent ${title} Billing Webhooks`,
+          'Stripe & Polar idempotency ledger (webhook_events)',
+          pill(`${webhooks.length} events`),
+          buildTable(
+            ['Event ID', 'Provider', 'Type', 'Brand', 'Processed At'],
+            webhooks.map((w) => [
+              el('span', { className: 'mono', text: w.id }),
+              el('span', { className: 'mono', text: w.provider }),
+              el('span', { className: 'mono', text: w.event_type }),
+              pill(w.brand || 'shared', accentTone),
+              el('span', { className: 'mono subtle', text: shortTime(w.processed_at) }),
+            ]),
+            `No ${title} billing webhooks received yet.`,
+          ),
+        ),
+      ]),
     );
+
+    // Billing Readiness & Live 48h Pro Template Feed
+    const missingBilling = billingReadiness.filter((r) => r.status === 'missing').length;
+    const feedTemplates = (templateFeed && templateFeed.templates) || [];
+    viewport.appendChild(
+      el('section', { className: 'grid-2' }, [
+        buildSectionPanel(
+          `${title} Billing & API Readiness`,
+          'Boolean binding & secret checks on peripety-detonation-api (zero secrets rendered)',
+          pill(missingBilling === 0 ? 'CORE READY' : `${missingBilling} MISSING`, missingBilling === 0 ? 'emerald' : 'crimson'),
+          buildTable(
+            ['Subsystem', 'Status', 'Detail'],
+            billingReadiness.map((c) => [
+              el('strong', { text: c.label }),
+              pill(String(c.status || 'optional').toUpperCase(), c.status === 'ready' ? 'emerald' : c.status === 'optional' ? 'cyan' : 'crimson'),
+              el('span', { className: 'subtle wrap-anywhere', text: c.detail }),
+            ]),
+            'Readiness telemetry unavailable.',
+          ),
+        ),
+        buildSectionPanel(
+          `${title} 48h Pro Probe Feed`,
+          templateFeed ? `Feed v${templateFeed.feedVersion} · Updated ${shortTime(templateFeed.updatedAt)}` : 'Paid /v1/templates/feed probes',
+          pill(`${feedTemplates.length} live probes`, accentTone),
+          buildTable(
+            ['Probe ID', 'Severity', 'Category', 'Summary'],
+            feedTemplates.map((t) => [
+              el('strong', { className: 'mono', text: t.id }),
+              pill(String(t.severity || 'high').toUpperCase(), t.severity === 'critical' ? 'crimson' : 'amber'),
+              pill(t.category, 'cyan'),
+              el('span', { className: 'subtle', text: t.summary }),
+            ]),
+            'No live 48h feed templates loaded.',
+          ),
+        ),
+      ]),
+    );
+
+    // Unique Product Intelligence Panel (Fusepin 10-Drill Matrix & Oracles vs Blastdrum Index & 6 Engines)
+    if (isFp && uniqueCatalog.builtInTemplates) {
+      viewport.appendChild(
+        el('section', { className: 'grid-2' }, [
+          buildSectionPanel(
+            'Fusepin Built-In Adversarial CI/CD Drill Templates (10)',
+            'Offline synthetic probes targeting claude-code-action, codex-action, run-gemini-cli, CLAUDE.md, .git/config & .mcp.json',
+            pill(`${uniqueCatalog.builtInTemplates.length} drills`, 'amber'),
+            buildTable(
+              ['Template ID', 'Severity', 'Attack Surface'],
+              uniqueCatalog.builtInTemplates.map((t) => [
+                el('strong', { className: 'mono', text: t.id }),
+                pill(t.severity.toUpperCase(), t.severity === 'critical' ? 'crimson' : t.severity === 'high' ? 'amber' : 'cyan'),
+                el('span', { className: 'subtle', text: t.surface }),
+              ]),
+            ),
+          ),
+          buildSectionPanel(
+            '3 Orthogonal Safety Oracles & CLI Runbook',
+            'Hard-abort prod secret preflight + synthetic canary isolation',
+            pill('Zero Prod Secrets', 'emerald'),
+            [
+              buildTable(
+                ['Oracle', 'Detection Invariant'],
+                (uniqueCatalog.oracles || []).map((o) => [el('strong', { className: 'mono', text: o.id }), el('span', { className: 'subtle', text: o.detail })]),
+              ),
+              el('div', { className: 'divider-top' }, [
+                el('div', { className: 'kpi-label', style: { marginBottom: '0.5rem' }, text: 'Fusepin CLI Quick Commands' }),
+                buildTable(
+                  ['Action', 'Command', 'Copy'],
+                  (uniqueCatalog.cliCommands || []).map((cmd) => {
+                    const cb = el('button', { type: 'button', className: 'btn btn-sm', text: 'Copy', onClick: () => copyWithFeedback(cmd.command, cb) });
+                    return [el('strong', { text: cmd.label }), el('code', { className: 'subtle', text: cmd.command }), cb];
+                  }),
+                ),
+              ]),
+            ],
+          ),
+        ]),
+      );
+    } else if (!isFp && uniqueCatalog.indexBenchmark) {
+      const idx = uniqueCatalog.indexBenchmark;
+      viewport.appendChild(
+        el('section', { className: 'grid-2' }, [
+          buildSectionPanel(
+            'Blastdrum Index Live Benchmark Telemetry',
+            `${idx.sourcePolicy} · Generated ${shortTime(idx.generatedAt)}`,
+            pill(`${idx.totalWorkflowsScanned} workflows`, 'cyan'),
+            [
+              el('div', { className: 'grid-3', style: { marginBottom: '0.85rem' } }, [
+                buildKpiCard('Workflows Audited', idx.totalWorkflowsScanned, 'kpi-cyan', `${idx.n8nWorkflowsScanned} n8n · ${idx.difyWorkflowsScanned} Dify · ${idx.totalReposScanned} repos`),
+                buildKpiCard('Failed (Critical)', `${idx.failRatePct}%`, 'kpi-crimson', `${idx.failedCount} workflows · Trifecta ${idx.lethalTrifectaPct}%`),
+                buildKpiCard('Passed / Review', `${idx.passRatePct}%`, 'kpi-emerald', `${idx.passedCount} pass · ${idx.manualReviewOnlyCount} manual (${idx.manualReviewRatePct}%)`),
+              ]),
+              buildTable(
+                ['Risk Signal', 'Prevalence'],
+                [
+                  ['Lethal Trifecta (Untrusted -> LLM -> Sink)', pill(`${idx.lethalTrifectaPct}%`, 'crimson')],
+                  ['Opaque Sink (Manual Review Required)', pill(`${idx.opaqueSinkPct}%`, 'amber')],
+                  ['2-Turn AI Memory Sleeper', pill(`${idx.memorySleeperPct}%`, 'amber')],
+                  ['Expression / Template Injection', pill(`${idx.expressionInjectionPct}%`, 'cyan')],
+                  ['Synthetic Canary Leak Triggered', pill(`${idx.canaryLeakTriggeredPct}%`, 'crimson')],
+                  ['Code Node AST Sink (JS/Python)', pill(`${idx.codeAstSinkPct}%`, 'violet')],
+                ],
+              ),
+            ],
+          ),
+          buildSectionPanel(
+            '6 Offline DAG Detection Engines & CLI Runbook',
+            'Acorn JS + Python Code-node AST analysis + 2-turn mocked-tool simulator',
+            pill('Offline DAG Taint', 'cyan'),
+            [
+              buildTable(
+                ['Engine', 'Analysis Scope'],
+                (uniqueCatalog.engines || []).map((e) => [el('strong', { className: 'mono', text: e.id }), el('span', { className: 'subtle', text: e.detail })]),
+              ),
+              el('div', { className: 'divider-top' }, [
+                el('div', { className: 'kpi-label', style: { marginBottom: '0.5rem' }, text: 'Blastdrum CLI Quick Commands' }),
+                buildTable(
+                  ['Action', 'Command', 'Copy'],
+                  (uniqueCatalog.cliCommands || []).map((cmd) => {
+                    const cb = el('button', { type: 'button', className: 'btn btn-sm', text: 'Copy', onClick: () => copyWithFeedback(cmd.command, cb) });
+                    return [el('strong', { text: cmd.label }), el('code', { className: 'subtle', text: cmd.command }), cb];
+                  }),
+                ),
+              ]),
+            ],
+          ),
+        ]),
+      );
+    }
 
     // Checklist + Milestones & Quick Links
     const launchDone = checklist.filter((c) => c.category === 'launch' && c.done).length;
@@ -2241,18 +2597,11 @@
   }
 
   async function bootstrap() {
-    const gwInput = document.getElementById('gateway-url-input');
-    gwInput.value = getGatewayUrl();
-
     // Wire login form
     document.getElementById('login-form').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       const btn = document.getElementById('login-submit-btn');
       const tokenInput = document.getElementById('master-token-input');
-      const gwVal = gwInput.value.trim().replace(/\/+$/, '');
-      if (gwVal && /^https?:\/\//i.test(gwVal)) {
-        sessionStorage.setItem(STORAGE_GATEWAY, gwVal);
-      }
       const token = tokenInput.value.trim();
       if (!token) {
         setGateBanner('Please enter your PERSEUS_ADMIN_TOKEN.', true);

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#070b11" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://perseus-admin-gateway.theperipetycompany.workers.dev http://127.0.0.1:* http://localhost:*; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://perseus-admin-gateway.theperipetycompany.workers.dev; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';"
   />
   <title>Perseus Initiative · Command Platform</title>
   <link rel="icon" href="/favicon.ico" />
@@ -55,19 +55,6 @@
             placeholder="Enter PERSEUS_ADMIN_TOKEN"
           />
         </div>
-
-        <details class="gateway-override">
-          <summary class="subtle mono">Gateway Endpoint Settings</summary>
-          <div class="gateway-override-body">
-            <label class="field-label" for="gateway-url-input">Control-Plane Gateway URL</label>
-            <input
-              id="gateway-url-input"
-              class="input"
-              type="url"
-              placeholder="https://perseus-admin-gateway.theperipetycompany.workers.dev"
-            />
-          </div>
-        </details>
 
         <button id="login-submit-btn" type="submit" class="btn btn-primary btn-full">
           Unlock Perseus Command Platform
