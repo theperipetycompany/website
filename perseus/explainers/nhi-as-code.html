@@ -105,6 +105,72 @@
   }
   .hidden { display: none !important; }
 
+  /* 1-Click Narrated Start Overlay (Lower-Middle Safe Zone) */
+  #start-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: 118px;
+    transform: translateX(-50%);
+    z-index: 26;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+  }
+  #start-overlay.dismissed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px) scale(0.97);
+  }
+  .start-btn {
+    appearance: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: rgba(7, 15, 28, 0.80);
+    border: 1px solid rgba(52, 211, 153, 0.52);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.56), 0 0 28px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .start-btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    background: rgba(11, 24, 42, 0.90);
+    border-color: rgba(110, 231, 183, 0.82);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.62), 0 0 34px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .start-btn:active { transform: scale(0.98); }
+  .start-btn-main {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .start-btn-main .play-ico {
+    color: #34d399;
+    font-size: 13px;
+  }
+  .start-btn-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+  }
+
   /* Floating Translucent Cinema Control Bar */
   #controls {
     position: fixed;
@@ -300,6 +366,13 @@
 <audio id="bgm" src="./audio/nhi-as-code.mp3" loop preload="metadata" muted></audio>
 <audio id="vo" src="./audio/nhi-as-code-vo.mp3" loop preload="metadata" muted></audio>
 
+<div id="start-overlay">
+  <button id="btn-start-audio" class="start-btn" type="button" aria-label="Watch with Voice and Music">
+    <span class="start-btn-main"><span class="play-ico" aria-hidden="true">▶</span>Watch with Voice &amp; Music</span>
+    <span class="start-btn-sub">60s Narrated Overview · Dreamwave Score</span>
+  </button>
+</div>
+
 <div id="subtitle-dock" aria-live="polite">
   <div id="pill-caption" class="sub-pill simple">
     <span id="sub-tag" class="sub-tag">Simple</span>
@@ -337,37 +410,37 @@
   'use strict';
 
   const DURATION = 60.0;
-  const VO_WINDOWS = [[0.45, 9.55], [11.45, 21.48], [23.45, 33.50], [36.45, 44.77], [47.45, 56.53]];
+  const VO_WINDOWS = [[0.45, 9.92], [11.45, 20.19], [23.45, 32.85], [36.45, 44.93], [47.45, 59.20]];
   const ACTS = [
     {
       id: 0, start: 0, end: 11, code: '01',
-      title: '45:1 MACHINE KEYS',
-      simple: '45 machine keys orbit every engineer — one breach cascades everywhere.',
+      title: '45:1 ROBOT PASSWORDS',
+      simple: '45 invisible robot passwords sit behind every engineer — one leak opens the door.',
       tech: '45:1 NHI ratio across AWS, GitHub, Stripe & Cloudflare.'
     },
     {
       id: 1, start: 11, end: 23, code: '02',
-      title: 'ZERO-SECRET FIREWALL',
-      simple: 'Raw passwords shatter at the firewall — only safe hashes cross.',
+      title: 'ZERO-SECRET SHIELD',
+      simple: 'A strict privacy shield blocks raw passwords from ever leaving your network.',
       tech: 'HTTP 422 RAW_SECRET_REJECTED · HMAC-SHA256 metadata only.'
     },
     {
       id: 2, start: 23, end: 36, code: '03',
-      title: 'OIDC ALCHEMY',
-      simple: 'Permanent keys shatter into 15-minute crystals inside auto-opened PRs.',
+      title: '15-MINUTE PASSES',
+      simple: 'Permanent passwords become 15-minute self-destructing passes in auto-opened fixes.',
       tech: 'Zero-wildcard AWS OIDC (StringEquals aud+sub) + SHA-pinned PRs.'
     },
     {
       id: 3, start: 36, end: 47, code: '04',
-      title: 'PROOF & OFFBOARDING',
-      simple: 'Tamper-proof audit blocks lock in; one pulse revokes departing access.',
+      title: 'INSTANT OFFBOARDING',
+      simple: 'One click cuts off a departing employee’s keys and builds clean audit proof.',
       tech: 'SHA-256 hash chain + Ed25519 SOC 2 evidence & instant revoke.'
     },
     {
       id: 4, start: 47, end: 60, code: '05',
-      title: 'REVENUE ENGINE',
-      simple: 'As AI agents hit 100:1, Polar tiers scale past $1.9M ARR.',
-      tech: 'Polar $249 / $599 / $1,299 · 250 orgs = $1.9M+ ARR.'
+      title: 'PATH TO $1M ARR',
+      simple: 'Self-serve plans ($249–$1,299/mo) reach $1M ARR with just 150 companies in 24 months.',
+      tech: '$249 / $599 / $1,299 self-serve (~$550/mo avg) · 150 orgs = $1.0M ARR / 24 mo.'
     }
   ];
 
@@ -389,6 +462,7 @@
   const invLerp = (a, b, v) => clamp01((v - a) / (b - a));
   const smoothstep = (a, b, v) => { const t = invLerp(a, b, v); return t * t * (3 - 2 * t); };
   const easeOutExpo = (t) => t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(t));
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
   const easeInOutCubic = (t) => { const x = clamp01(t); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const easeOutBack = (t) => {
     const x = clamp01(t), c1 = 1.70158, c3 = c1 + 1;
@@ -1670,370 +1744,378 @@
   }
 
   // =========================================================================
-  // ACT III (23–36s): STATIC-TO-OIDC ALCHEMY
+  // ACT III (23–36s): PERMANENT KEY -> 15-MIN PASS + AUTO-OPENED FIX
   // =========================================================================
   function renderAct3(ctx, W, H, t, alpha) {
     const lt = clamp(t - 23, 0, 13);
-    const cy = H * 0.46;
-    const ringX = W * 0.45;
+    const cy = H * 0.47;
     const minDim = Math.min(W, H);
 
-    // Phase timing (local seconds 0..13):
-    // 0.0 - 3.8 : Crimson Static Key floats from left into Gyroscopic Ring
-    // 3.8 - 5.6 : Shatter implosion -> swirling shard vortex
-    // 5.6 - 7.8 : Reforges into Faceted Emerald OIDC Crystal at center
-    // 7.8 - 13.0: Crystal glides right into Auto-Opened GitHub Remediation PR
-    const shatterT = 3.8;
-    const reforgeT = 5.6;
-    const glideT = 7.8;
+    // 3-Stage Left-to-Right Visual Transformation (legible across the full 23-36s act):
+    // Left  (0.20 W): Crimson PERMANENT KEY cracking & shattering
+    // Center(0.50 W): Gyroscopic ring forging glowing faceted 15-MIN PASS crystal
+    // Right (0.80 W): Holographic AUTO-OPENED FIX (ready-to-merge PR)
+    const leftX = W * 0.20;
+    const midX  = W * 0.50;
+    const rightX = W * 0.80;
 
-    const shake = lt >= shatterT && lt < shatterT + 0.55
-      ? Math.exp(-(lt - shatterT) * 7) * 9
+    const crackProg   = smoothstep(1.2, 2.8, lt);
+    const crystalIn   = easeOutBack(invLerp(0.7, 2.1, lt));
+    const conduit1    = easeOutExpo(invLerp(1.0, 2.4, lt));
+    const conduit2    = easeOutExpo(invLerp(2.0, 3.4, lt));
+    const fixIn       = easeOutExpo(invLerp(1.5, 2.8, lt));
+    const merged      = smoothstep(3.4, 4.4, lt);
+
+    const shake = lt >= 1.8 && lt < 2.35
+      ? Math.exp(-(lt - 1.8) * 7) * 7
       : 0;
 
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(Math.sin(lt * 80) * shake, Math.cos(lt * 67) * shake);
 
-    // Central Gyroscopic Cyan Transformation Ring
-    const ringScale = easeOutBack(invLerp(0.0, 1.0, lt));
-    const ringR = clamp(minDim * 0.175, 92, 138) * ringScale;
-    const ringShiftX = lerp(ringX, W * 0.31, easeInOutCubic(invLerp(glideT, glideT + 1.4, lt)));
-    const ringEnergy = lt < shatterT ? 0.45 : (lt < reforgeT ? 1.0 : 0.65);
+    // -----------------------------------------------------------------------
+    // CONNECTING LUMINOUS FLOW ARROWS (Left -> Center -> Right)
+    // -----------------------------------------------------------------------
+    function drawFlowBridge(x1, x2, prog, colA, colB) {
+      if (prog <= 0.01) return;
+      const ex = lerp(x1, x2, prog);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createLinearGradient(x1, cy, x2, cy);
+      g.addColorStop(0, colA);
+      g.addColorStop(1, colB);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(x1, cy);
+      ctx.lineTo(ex, cy);
+      ctx.stroke();
 
-    drawGlow(ctx, lt < shatterT + 0.3 ? GLOW.cyan : GLOW.emerald, ringShiftX, cy, ringR * 1.9, 0.35 * ringEnergy);
+      // Animated energy pulse beads
+      for (let k = 0; k < 3; k++) {
+        const u = ((t * 0.85 + k / 3) % 1) * prog;
+        const px = lerp(x1, x2, u);
+        drawGlow(ctx, GLOW.emerald, px, cy, 14, 0.75 * prog);
+      }
+
+      // Crisp arrowhead chevron
+      if (prog > 0.75) {
+        ctx.strokeStyle = colB;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(ex - 11, cy - 8);
+        ctx.lineTo(ex, cy);
+        ctx.lineTo(ex - 11, cy + 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawFlowBridge(W * 0.305, W * 0.375, conduit1, 'rgba(239,68,68,0.85)', 'rgba(56,189,248,0.92)');
+    drawFlowBridge(W * 0.625, W * 0.680, conduit2, 'rgba(56,189,248,0.92)', 'rgba(16,185,129,0.95)');
+
+    // -----------------------------------------------------------------------
+    // STAGE 1 (LEFT): PERMANENT KEY BREAKING APART
+    // -----------------------------------------------------------------------
+    const leftPop = easeOutBack(invLerp(0.0, 0.8, lt));
+    const cardW = clamp(W * 0.21, 210, 268);
+    const cardH = clamp(H * 0.34, 210, 250);
 
     ctx.save();
-    ctx.translate(ringShiftX, cy);
-    // Outer tilted 3D gyro ring 1
+    ctx.translate(leftX, cy);
+    ctx.scale(0.88 + 0.12 * leftPop, 0.88 + 0.12 * leftPop);
+
+    drawGlow(ctx, GLOW.crimson, 0, -6, 105, 0.42 * (1 - crackProg * 0.35));
+
+    // Dark crimson framing card
+    roundRectPath(ctx, -cardW * 0.5, -cardH * 0.5, cardW, cardH, 16);
+    ctx.fillStyle = 'rgba(24, 10, 18, 0.86)';
+    ctx.fill();
+    ctx.strokeStyle = crackProg > 0.5 ? 'rgba(239, 68, 68, 0.45)' : 'rgba(248, 113, 113, 0.78)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Top pill label: PERMANENT KEY
+    const p1W = 166, p1H = 26;
+    roundRectPath(ctx, -p1W * 0.5, -cardH * 0.5 + 16, p1W, p1H, 13);
+    ctx.fillStyle = 'rgba(127, 29, 29, 0.85)';
+    ctx.fill();
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.font = `800 11.5px ${FONT_MONO}`;
+    ctx.fillStyle = '#fecaca';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PERMANENT KEY', 0, -cardH * 0.5 + 29.5);
+
+    // Split Crimson Key Graphic (left bow & right blade separate as crackProg increases!)
+    const splitDist = easeOutCubic(crackProg) * 16;
+    const splitTilt = easeOutCubic(crackProg) * 0.18;
+
+    // Left half of key (bow)
+    ctx.save();
+    ctx.translate(-splitDist, -4 - splitDist * 0.22);
+    ctx.rotate(-splitTilt);
+    ctx.fillStyle = 'rgba(153, 27, 27, 0.94)';
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(-34, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0c0810';
+    ctx.beginPath();
+    ctx.arc(-36, 0, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(153, 27, 27, 0.95)';
+    ctx.beginPath();
+    ctx.moveTo(-12, -7);
+    ctx.lineTo(8, -7);
+    ctx.lineTo(2, 0);
+    ctx.lineTo(9, 7);
+    ctx.lineTo(-12, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Right half of key (broken blade + teeth)
+    ctx.save();
+    ctx.translate(splitDist, -4 + splitDist * 0.22);
+    ctx.rotate(splitTilt);
+    ctx.fillStyle = 'rgba(153, 27, 27, 0.94)';
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(10, -7);
+    ctx.lineTo(54, -7);
+    ctx.lineTo(60, 0);
+    ctx.lineTo(54, 7);
+    ctx.lineTo(44, 7);
+    ctx.lineTo(44, 19);
+    ctx.lineTo(35, 19);
+    ctx.lineTo(35, 7);
+    ctx.lineTo(25, 7);
+    ctx.lineTo(25, 15);
+    ctx.lineTo(16, 15);
+    ctx.lineTo(16, 7);
+    ctx.lineTo(11, 7);
+    ctx.lineTo(5, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Luminous fracture lightning bolt in the crack gap
+    if (crackProg > 0.15) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(254, 202, 202, ${0.55 + 0.35 * Math.sin(t * 14)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(4, -30);
+      ctx.lineTo(-4, -10);
+      ctx.lineTo(7, 4);
+      ctx.lineTo(-3, 26);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subtle flying shards bursting off crack
+    if (crackProg > 0.2) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 14; i++) {
+        const sh = ACT3_SHARDS[i];
+        const age = ((lt - 1.2) * 0.55 + (i / 14)) % 1;
+        const dist = 16 + age * 64;
+        const sx = Math.cos(sh.ang) * dist;
+        const sy = -4 + Math.sin(sh.ang) * dist * 0.72;
+        const sa = Math.sin(age * Math.PI) * 0.75 * crackProg;
+        ctx.fillStyle = age > 0.55 ? `rgba(56,189,248,${sa})` : `rgba(248,113,113,${sa})`;
+        ctx.fillRect(sx - 3, sy - 2, 6, 4);
+      }
+      ctx.restore();
+    }
+
+    // Bottom status caption inside left card
+    ctx.font = `700 11px ${FONT_MONO}`;
+    ctx.fillStyle = crackProg > 0.5 ? '#fca5a5' : '#fda4af';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(crackProg > 0.5 ? '✕ BROKEN · RETIRED' : 'NEVER EXPIRES · RISK', 0, cardH * 0.5 - 26);
+    ctx.restore();
+
+    // -----------------------------------------------------------------------
+    // STAGE 2 (CENTER): GLOWING 15-MIN PASS CRYSTAL IN GYROSCOPIC RING
+    // -----------------------------------------------------------------------
+    const ringR = clamp(minDim * 0.165, 92, 126) * clamp01(0.35 + 0.65 * crystalIn);
+
+    drawGlow(ctx, GLOW.emerald, midX, cy, ringR * 2.1, 0.45 * crystalIn);
+    drawGlow(ctx, GLOW.cyan, midX, cy, ringR * 1.2, 0.35 * crystalIn);
+
+    ctx.save();
+    ctx.translate(midX, cy);
     for (let rIdx = 0; rIdx < 3; rIdx++) {
       ctx.save();
-      const rot = t * (rIdx === 0 ? 0.9 : (rIdx === 1 ? -1.35 : 0.55)) + rIdx * 1.1;
+      const rot = t * (rIdx === 0 ? 0.85 : (rIdx === 1 ? -1.25 : 0.48)) + rIdx * 1.05;
       ctx.rotate(rot);
-      const squash = rIdx === 0 ? 0.38 : (rIdx === 1 ? 0.56 : 0.94);
+      const squash = rIdx === 0 ? 0.40 : (rIdx === 1 ? 0.58 : 0.94);
       ctx.scale(1, squash);
       ctx.strokeStyle = rIdx === 2
-        ? `rgba(16,185,129,${0.55 * ringEnergy})`
-        : `rgba(56,189,248,${(0.45 + 0.35 * ringEnergy)})`;
+        ? 'rgba(16, 185, 129, 0.72)'
+        : 'rgba(56, 189, 248, 0.65)';
       ctx.lineWidth = rIdx === 2 ? 2.6 : 1.6;
       ctx.setLineDash(rIdx === 1 ? [10, 8] : []);
       ctx.beginPath();
       ctx.arc(0, 0, ringR * (1 - rIdx * 0.11), 0, Math.PI * 2);
       ctx.stroke();
 
-      // Orbiting plasma bead on ring
-      const bx = Math.cos(t * 3.2 + rIdx * 2) * ringR * (1 - rIdx * 0.11);
-      const by = Math.sin(t * 3.2 + rIdx * 2) * ringR * (1 - rIdx * 0.11);
+      const bx = Math.cos(t * 3.0 + rIdx * 2) * ringR * (1 - rIdx * 0.11);
+      const by = Math.sin(t * 3.0 + rIdx * 2) * ringR * (1 - rIdx * 0.11);
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(bx, by, 3.5, 0, Math.PI * 2);
+      ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    // Ring tick marks
-    ctx.strokeStyle = 'rgba(125,211,252,0.30)';
-    ctx.lineWidth = 1.2;
-    for (let k = 0; k < 24; k++) {
-      const a = (k / 24) * Math.PI * 2 + t * 0.25;
+    // Faceted 3D Emerald 15-MIN PASS Crystal
+    const cScale = clamp(minDim / 600, 0.92, 1.22) * crystalIn;
+    ctx.save();
+    ctx.translate(0, Math.sin(t * 3.2) * 5);
+    ctx.scale(cScale, cScale);
+
+    const rot = t * 1.25;
+    const top = { x: 0, y: -48 };
+    const bot = { x: 0, y: 48 };
+    const eq = [];
+    for (let k = 0; k < 4; k++) {
+      const a = rot + (k * Math.PI) / 2;
+      eq.push({ x: Math.cos(a) * 32, y: Math.sin(a) * 9, z: Math.sin(a) });
+    }
+    for (let k = 0; k < 4; k++) {
+      const p1 = eq[k], p2 = eq[(k + 1) % 4];
+      const avgZ = (p1.z + p2.z) * 0.5;
+      if (avgZ < -0.55) continue;
+      const bright = clamp01(0.45 + avgZ * 0.55);
+
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (ringR * 1.05), Math.sin(a) * (ringR * 1.05));
-      ctx.lineTo(Math.cos(a) * (ringR * (k % 3 === 0 ? 1.15 : 1.10)), Math.sin(a) * (ringR * (k % 3 === 0 ? 1.15 : 1.10)));
+      ctx.moveTo(top.x, top.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${Math.round(lerp(12, 115, bright))},${Math.round(lerp(155, 250, bright))},${Math.round(lerp(135, 220, bright))},0.92)`;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(209, 250, 229, 0.90)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(bot.x, bot.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${Math.round(lerp(6, 56, bright))},${Math.round(lerp(100, 200, bright))},${Math.round(lerp(135, 240, bright))},0.88)`;
+      ctx.fill();
       ctx.stroke();
     }
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.beginPath();
+    ctx.arc(0, -7, 4.8, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
-    // PHASE 1: Throbbing Crimson Long-Lived Static Key entering ring (0 .. 3.8s)
-    if (lt < shatterT) {
-      const kProg = easeInOutCubic(invLerp(0.15, shatterT, lt));
-      const kx = lerp(W * 0.14, ringShiftX, kProg);
-      const ky = cy + Math.sin(lt * 4.2) * 8 * (1 - kProg * 0.7);
-      const throb = 1 + 0.06 * Math.sin(lt * 10);
-      const kScale = clamp(minDim / 640, 0.85, 1.2) * throb;
+    // Bold Emerald Pill ABOVE Crystal: 15-MIN PASS
+    const cpW = 162, cpH = 30;
+    roundRectPath(ctx, -cpW * 0.5, -ringR - 42, cpW, cpH, 15);
+    ctx.fillStyle = 'rgba(6, 40, 32, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.font = `800 13px ${FONT_MONO}`;
+    ctx.fillStyle = '#a7f3d0';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('15-MIN PASS', 0, -ringR - 26.5);
 
-      drawGlow(ctx, GLOW.crimson, kx, ky, 78 * kScale, 0.72);
+    // Crisp Sub-label BELOW Ring: SELF-DESTRUCTING · ZERO SECRETS
+    ctx.font = `700 11px ${FONT_MONO}`;
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText('AUTO-EXPIRES · OIDC', 0, ringR + 24);
+    ctx.restore();
 
-      ctx.save();
-      ctx.translate(kx, ky);
-      ctx.scale(kScale, kScale);
-      // Slight tremor right before shatter
-      if (lt > shatterT - 0.8) {
-        const vib = (lt - (shatterT - 0.8)) * 5;
-        ctx.translate(Math.sin(lt * 90) * vib, Math.cos(lt * 83) * vib);
-      }
-
-      // 3D beveled crimson key geometry
-      ctx.fillStyle = 'rgba(127, 29, 29, 0.94)';
-      ctx.strokeStyle = '#f87171';
-      ctx.lineWidth = 2.4;
-
-      // Key bow (hexagonal ring handle)
-      ctx.beginPath();
-      ctx.arc(-36, 0, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#070c16';
-      ctx.beginPath();
-      ctx.arc(-38, 0, 9.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Key blade + teeth
-      ctx.fillStyle = 'rgba(153, 27, 27, 0.95)';
-      ctx.beginPath();
-      ctx.moveTo(-13, -7);
-      ctx.lineTo(54, -7);
-      ctx.lineTo(60, 0);
-      ctx.lineTo(54, 7);
-      ctx.lineTo(44, 7);
-      ctx.lineTo(44, 19);
-      ctx.lineTo(35, 19);
-      ctx.lineTo(35, 7);
-      ctx.lineTo(25, 7);
-      ctx.lineTo(25, 15);
-      ctx.lineTo(16, 15);
-      ctx.lineTo(16, 7);
-      ctx.lineTo(-13, 7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Static Key Label
-      ctx.font = `800 10.5px ${FONT_MONO}`;
-      ctx.fillStyle = '#fecaca';
-      ctx.textAlign = 'center';
-      ctx.fillText('STATIC KEY · TTL ∞', 8, -38);
-      ctx.restore();
-    }
-
-    // PHASE 2: Luminous Exploding Shards Swirling & Reforging (3.8 .. 6.2s)
-    if (lt >= shatterT && lt < reforgeT + 0.65) {
-      const dt = lt - shatterT;
-      // Explosion flash + shockwave
-      if (dt < 0.7) {
-        const flash = 1 - dt / 0.7;
-        drawGlow(ctx, GLOW.white, ringShiftX, cy, ringR * (1.2 + dt * 2.2), flash * 0.95);
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = `rgba(125,211,252,${flash * 0.85})`;
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(ringShiftX, cy, easeOutExpo(dt / 0.7) * ringR * 1.9, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 54 shards burst outward (0..0.9s) then magnetically converge (0.9..2.0s)
-      const burstOut = easeOutExpo(invLerp(0, 0.85, dt));
-      const converge = easeInOutCubic(invLerp(0.85, 1.95, dt));
-      const radFactor = burstOut * (1 - converge);
-      const hueShift = smoothstep(0.4, 1.5, dt); // 0 = crimson, 1 = emerald/cyan
+    // -----------------------------------------------------------------------
+    // STAGE 3 (RIGHT): HOLOGRAPHIC AUTO-OPENED FIX CARD
+    // -----------------------------------------------------------------------
+    if (fixIn > 0.01) {
+      const prW = clamp(W * 0.255, 248, 320);
+      const prH = clamp(H * 0.36, 224, 266);
 
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < ACT3_SHARDS.length; i++) {
-        const sh = ACT3_SHARDS[i];
-        const swirl = sh.ang + dt * 2.4 * sh.swirlDir + converge * Math.PI * 1.3 * sh.swirlDir;
-        const r = sh.dist * radFactor * (minDim / 680);
-        const sx = ringShiftX + Math.cos(swirl) * r;
-        const sy = cy + Math.sin(swirl) * r * 0.82;
-        const sz = sh.size * (1 - converge * 0.45);
-        const cR = Math.round(lerp(248, 16, hueShift));
-        const cG = Math.round(lerp(113, 215, hueShift));
-        const cB = Math.round(lerp(113, 195, hueShift));
-        const shAlpha = (1 - smoothstep(1.75, 2.35, dt)) * 0.92;
-        if (shAlpha <= 0.01) continue;
+      ctx.translate(rightX, cy);
+      ctx.scale(0.88 + 0.12 * fixIn, 0.88 + 0.12 * fixIn);
+      ctx.globalAlpha = fixIn * alpha;
 
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(sh.ang + dt * sh.spin);
-        ctx.fillStyle = `rgba(${cR},${cG},${cB},${shAlpha})`;
-        ctx.beginPath();
-        for (let k = 0; k < sh.sides; k++) {
-          const a = (k / sh.sides) * Math.PI * 2;
-          const px = Math.cos(a) * sz, py = Math.sin(a) * sz;
-          k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    // PHASE 3 & 4: Faceted 3D Emerald OIDC Crystal + Auto-Opened GitHub Remediation PR (5.2 .. 13.0s)
-    const prOpen = easeOutExpo(invLerp(6.8, 8.2, lt));
-    const prX = W * 0.70;
-    const prY = cy;
-    const prW = clamp(W * 0.34, 300, 420);
-    const prH = clamp(H * 0.46, 250, 325);
-    const merged = smoothstep(9.5, 9.95, lt);
-
-    // GitHub Remediation PR Holographic Portal
-    if (prOpen > 0.01) {
-      ctx.save();
-      ctx.translate(prX, prY);
-      ctx.scale(0.86 + 0.14 * prOpen, 0.86 + 0.14 * prOpen);
-      ctx.globalAlpha = prOpen * alpha;
-
-      // Portal backdrop glow
-      drawGlow(ctx, merged > 0.5 ? GLOW.emerald : GLOW.cyan, 0, 0, prW * 0.72, 0.25 + merged * 0.2);
+      drawGlow(ctx, merged > 0.5 ? GLOW.emerald : GLOW.cyan, 0, 0, prW * 0.65, 0.25 + merged * 0.22);
 
       roundRectPath(ctx, -prW * 0.5, -prH * 0.5, prW, prH, 16);
-      ctx.fillStyle = 'rgba(7, 15, 29, 0.90)';
+      ctx.fillStyle = 'rgba(7, 16, 30, 0.92)';
       ctx.fill();
-      ctx.strokeStyle = merged > 0.5 ? 'rgba(16, 185, 129, 0.85)' : 'rgba(56, 189, 248, 0.52)';
-      ctx.lineWidth = merged > 0.5 ? 2.2 : 1.5;
+      ctx.strokeStyle = merged > 0.5 ? 'rgba(16, 185, 129, 0.88)' : 'rgba(56, 189, 248, 0.58)';
+      ctx.lineWidth = merged > 0.5 ? 2.2 : 1.6;
       ctx.stroke();
 
-      // Header bar inside holographic portal
-      ctx.fillStyle = merged > 0.5 ? 'rgba(16,185,129,0.16)' : 'rgba(56,189,248,0.11)';
-      roundRectPath(ctx, -prW * 0.5 + 10, -prH * 0.5 + 10, prW - 20, 34, 9);
+      // Header bar: AUTO-OPENED FIX
+      roundRectPath(ctx, -prW * 0.5 + 12, -prH * 0.5 + 12, prW - 24, 34, 9);
+      ctx.fillStyle = merged > 0.5 ? 'rgba(16, 185, 129, 0.20)' : 'rgba(56, 189, 248, 0.14)';
       ctx.fill();
-
-      ctx.font = `800 11px ${FONT_MONO}`;
+      ctx.font = `800 12px ${FONT_MONO}`;
       ctx.fillStyle = merged > 0.5 ? '#6ee7b7' : '#7dd3fc';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('PR #418 · AUTO-OIDC', -prW * 0.5 + 22, -prH * 0.5 + 27);
-
-      if (merged > 0.5) {
-        const mbW = 108, mbH = 20;
-        roundRectPath(ctx, prW * 0.5 - mbW - 18, -prH * 0.5 + 17, mbW, mbH, 10);
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
-        ctx.fill();
-        ctx.strokeStyle = '#34d399';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.font = `800 9.5px ${FONT_MONO}`;
-        ctx.fillStyle = '#a7f3d0';
-        ctx.textAlign = 'center';
-        ctx.fillText('✓ MERGE READY', prW * 0.5 - mbW * 0.5 - 18, -prH * 0.5 + 27.5);
-      }
-
-      // Crystal target socket inside PR
-      const sockX = 0, sockY = -prH * 0.12;
-      ctx.save();
-      ctx.strokeStyle = merged > 0.5 ? '#10b981' : 'rgba(56,189,248,0.55)';
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash(merged > 0.5 ? [] : [5, 5]);
-      ctx.beginPath();
-      ctx.moveTo(sockX, sockY - 42);
-      ctx.lineTo(sockX + 30, sockY);
-      ctx.lineTo(sockX, sockY + 42);
-      ctx.lineTo(sockX - 30, sockY);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.restore();
-
-      // Single crisp status pill inside PR (calm Apple keynote minimalism)
-      const statusY = prH * 0.28;
-      roundRectPath(ctx, -prW * 0.38, statusY - 14, prW * 0.76, 28, 14);
-      ctx.fillStyle = merged > 0.5 ? 'rgba(16, 185, 129, 0.22)' : 'rgba(15, 23, 42, 0.82)';
-      ctx.fill();
-      ctx.strokeStyle = merged > 0.5 ? '#34d399' : 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.font = `800 11px ${FONT_MONO}`;
-      ctx.fillStyle = merged > 0.5 ? '#a7f3d0' : '#7dd3fc';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(merged > 0.5 ? '✓ 15m OIDC · MERGE READY' : 'AWAITING OIDC CRYSTAL', 0, statusY + 0.5);
+      ctx.fillText('AUTO-OPENED FIX · PR #418', 0, -prH * 0.5 + 29.5);
 
-      // Lock-in shockwave ring when crystal snaps into PR
-      if (lt >= 9.5 && lt < 10.6) {
-        const mdt = lt - 9.5;
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = `rgba(52,211,153,${(1 - mdt / 1.1) * 0.9})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, sockY, easeOutExpo(mdt / 1.1) * 145, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    // Faceted 3D Emerald Short-Lived OIDC Crystal
-    if (lt >= reforgeT - 0.25) {
-      const formPop = easeOutBack(invLerp(reforgeT - 0.25, reforgeT + 0.75, lt));
-      const glideProg = easeInOutCubic(invLerp(glideT, 9.55, lt));
-      const cxPos = lerp(ringShiftX, prX, glideProg);
-      const cyPos = lerp(cy, prY - prH * 0.12, glideProg) + Math.sin(lt * 3.8) * 5 * (1 - merged);
-      const cScale = lerp(1.18, 0.78, glideProg) * formPop * clamp(minDim / 650, 0.85, 1.15);
-
-      // Luminous energy ribbon trail while gliding to PR
-      if (glideProg > 0.02 && glideProg < 0.98) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const trGrad = ctx.createLinearGradient(ringShiftX, cy, cxPos, cyPos);
-        trGrad.addColorStop(0, 'rgba(56,189,248,0)');
-        trGrad.addColorStop(1, 'rgba(16,185,129,0.85)');
-        ctx.strokeStyle = trGrad;
-        ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(ringShiftX, cy); ctx.lineTo(cxPos, cyPos); ctx.stroke();
-        ctx.restore();
-      }
-
-      drawGlow(ctx, GLOW.emerald, cxPos, cyPos, 74 * cScale, 0.82);
-      drawGlow(ctx, GLOW.cyan, cxPos, cyPos, 42 * cScale, 0.55);
-
-      ctx.save();
-      ctx.translate(cxPos, cyPos);
-      ctx.scale(cScale, cScale);
-
-      // Rotating 3D octahedron crystal facets
-      const rot = lt * 1.4;
-      const top = { x: 0, y: -44 };
-      const bot = { x: 0, y: 44 };
-      const eq = [];
-      for (let k = 0; k < 4; k++) {
-        const a = rot + (k * Math.PI) / 2;
-        eq.push({ x: Math.cos(a) * 28, y: Math.sin(a) * 8, z: Math.sin(a) });
-      }
-
-      // Draw 4 upper & 4 lower triangular facets shaded by facing normal
-      for (let k = 0; k < 4; k++) {
-        const p1 = eq[k], p2 = eq[(k + 1) % 4];
-        const avgZ = (p1.z + p2.z) * 0.5;
-        if (avgZ < -0.55) continue;
-        const bright = clamp01(0.45 + avgZ * 0.55);
-
-        // Upper facet
-        ctx.beginPath();
-        ctx.moveTo(top.x, top.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-        ctx.closePath();
-        ctx.fillStyle = `rgba(${Math.round(lerp(10, 110, bright))},${Math.round(lerp(145, 245, bright))},${Math.round(lerp(130, 215, bright))},0.88)`;
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(209, 250, 229, 0.85)';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        // Lower facet
-        ctx.beginPath();
-        ctx.moveTo(bot.x, bot.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-        ctx.closePath();
-        ctx.fillStyle = `rgba(${Math.round(lerp(6, 56, bright))},${Math.round(lerp(95, 195, bright))},${Math.round(lerp(125, 235, bright))},0.84)`;
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      // Pure white specular core
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.beginPath();
-      ctx.arc(0, -6, 4.2, 0, Math.PI * 2);
+      // Clean 2-Line Visual Diff Inside Card
+      const diffX = -prW * 0.5 + 18;
+      const diffW = prW - 36;
+      // Removed permanent key line
+      roundRectPath(ctx, diffX, -38, diffW, 34, 7);
+      ctx.fillStyle = 'rgba(127, 29, 29, 0.42)';
       ctx.fill();
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.font = `700 11px ${FONT_MONO}`;
+      ctx.fillStyle = '#fca5a5';
+      ctx.textAlign = 'left';
+      ctx.fillText('− PERMANENT KEY (TTL ∞)', diffX + 12, -20.5);
 
-      // Label when hovering in center before docking
-      if (glideProg < 0.35) {
-        ctx.globalAlpha = (1 - glideProg / 0.35) * alpha;
-        ctx.font = `800 11px ${FONT_MONO}`;
-        ctx.fillStyle = '#a7f3d0';
-        ctx.textAlign = 'center';
-        ctx.fillText('OIDC CRYSTAL · 15m EPHEMERAL', 0, -56);
-      }
+      // Added 15-min pass line
+      roundRectPath(ctx, diffX, 6, diffW, 34, 7);
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.52)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#a7f3d0';
+      ctx.fillText('+ 15-MIN PASS (OIDC)', diffX + 12, 23.5);
+
+      // Bottom Status Pill: READY TO MERGE
+      const stY = prH * 0.5 - 32;
+      roundRectPath(ctx, -prW * 0.40, stY - 15, prW * 0.80, 30, 15);
+      ctx.fillStyle = merged > 0.5 ? 'rgba(16, 185, 129, 0.28)' : 'rgba(15, 23, 42, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = merged > 0.5 ? '#34d399' : 'rgba(56, 189, 248, 0.5)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.font = `800 11.5px ${FONT_MONO}`;
+      ctx.fillStyle = merged > 0.5 ? '#a7f3d0' : '#7dd3fc';
+      ctx.textAlign = 'center';
+      ctx.fillText(merged > 0.5 ? '✓ READY TO MERGE' : 'BUILDING AUTO-FIX...', 0, stY + 0.5);
+
       ctx.restore();
     }
 
@@ -2290,11 +2372,10 @@
   }
 
   // =========================================================================
-  // ACT V (47–60s): MARKET & REVENUE ENGINE
+  // ACT V (47–60s): VERIFIED PATH TO $1M ARR (HOW & WHEN)
   // =========================================================================
   function renderAct5(ctx, W, H, t, alpha) {
     const lt = clamp(t - 47, 0, 13);
-    const minDim = Math.min(W, H);
 
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -2307,10 +2388,10 @@
       for (let i = 0; i <= 64; i++) {
         const u = i / 64;
         const x = W * (0.04 + u * 0.92);
-        const y = H * (0.64 - u * 0.24) + Math.sin(u * 7.5 - t * 2.2 + w * 1.4) * (14 + u * 22);
+        const y = H * (0.64 - u * 0.24) + Math.sin(u * 7.5 - t * 2.2 + w * 1.4) * (12 + u * 18);
         i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = w === 0 ? 'rgba(16,185,129,0.16)' : 'rgba(56,189,248,0.14)';
+      ctx.strokeStyle = w === 0 ? 'rgba(16,185,129,0.13)' : 'rgba(56,189,248,0.11)';
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -2319,73 +2400,63 @@
       const u = (d.u + lt * 0.045) % 1;
       const x = W * (0.04 + u * 0.92);
       const y = H * (0.64 - u * 0.24) + Math.sin(u * 8 - t * d.speed + d.phase) * d.amp;
-      ctx.fillStyle = i % 2 === 0 ? `rgba(52,211,153,${0.25 + u * 0.4})` : `rgba(56,189,248,${0.22 + u * 0.4})`;
+      ctx.fillStyle = i % 2 === 0 ? `rgba(52,211,153,${0.22 + u * 0.35})` : `rgba(56,189,248,${0.18 + u * 0.35})`;
       ctx.beginPath();
-      ctx.arc(x, y, d.r * (0.6 + u * 0.8), 0, Math.PI * 2);
+      ctx.arc(x, y, d.r * (0.6 + u * 0.7), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
 
-    // Sleek Minimal Tier Strip (Upper Left — clean negative space above sweeping ARR curve)
-    const tiersPop = easeOutExpo(invLerp(0.8, 1.8, lt));
-    if (tiersPop > 0.01) {
-      const leftX = W * 0.06;
-      const topY = H * 0.145;
+    // Upper-Left Hero Lockup: PATH TO $1M ARR + $1.0M ARR · 24 MO (appears early, 100% by t=48.4s)
+    const headPop = easeOutExpo(invLerp(0.15, 1.25, lt));
+    if (headPop > 0.01) {
+      const leftX = W * 0.08;
+      const topY = H * 0.135;
+      drawGlow(ctx, GLOW.emerald, leftX + 165, topY + 46, 130 * headPop, 0.32);
+
       ctx.save();
-      ctx.globalAlpha = tiersPop * alpha;
+      ctx.globalAlpha = headPop * alpha;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.font = `700 ${Math.round(clamp(W * 0.010, 10.5, 13))}px ${FONT_MONO}`;
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText('POLAR TIERS  ·  45:1 → 100:1 AI AGENT WAVE', leftX, topY);
 
-      const tiers = [
-        { name: 'TEAM',   price: '$249',   accent: '#38bdf8' },
-        { name: 'GROWTH', price: '$599',   accent: '#10b981' },
-        { name: 'SCALE',  price: '$1,299', accent: '#a78bfa' }
-      ];
-      tiers.forEach((tr, idx) => {
-        const bx = leftX + idx * 144;
-        const by = topY + 26;
-        roundRectPath(ctx, bx, by, 132, 34, 9);
-        ctx.fillStyle = 'rgba(7, 15, 28, 0.86)';
-        ctx.fill();
-        ctx.strokeStyle = tr.accent;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.font = `700 10px ${FONT_MONO}`;
-        ctx.fillStyle = tr.accent;
-        ctx.textBaseline = 'middle';
-        ctx.fillText(tr.name, bx + 11, by + 17.5);
-        ctx.font = `800 13px ${FONT_SANS}`;
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'right';
-        ctx.fillText(tr.price, bx + 121, by + 17.5);
-        ctx.textAlign = 'left';
-      });
+      ctx.font = `800 ${Math.round(clamp(W * 0.0115, 12, 15))}px ${FONT_MONO}`;
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('PATH TO $1M ARR', leftX, topY);
+
+      const bigSize = Math.round(clamp(W * 0.040, 32, 54));
+      ctx.font = `900 ${bigSize}px ${FONT_SANS}`;
+      const aGrad = ctx.createLinearGradient(leftX, topY + 20, leftX + 420, topY + 20 + bigSize);
+      aGrad.addColorStop(0, '#a7f3d0');
+      aGrad.addColorStop(0.55, '#10b981');
+      aGrad.addColorStop(1, '#38bdf8');
+      ctx.fillStyle = aGrad;
+      ctx.fillText('$1.0M ARR · 24 MO', leftX, topY + 22);
+
+      ctx.font = `700 ${Math.round(clamp(W * 0.0095, 10.5, 13))}px ${FONT_MONO}`;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('NHI-AS-CODE  ·  nhiascode.dev', leftX, topY + 28 + bigSize);
       ctx.restore();
     }
 
-    // Soaring Volumetric Emerald/Cyan ARR Curve (15 -> 75 -> 250 Orgs -> $1.9M+ ARR)
-    const chartL = W * 0.08;
-    const chartR = W * 0.91;
-    const chartB = H * 0.775;
-    const chartT = H * 0.42;
+    // Verified $1.0M ARR Roadmap Curve (fully drawn by t = 49.6s, holding cleanly through t = 60s)
+    const chartL = W * 0.10;
+    const chartR = W * 0.90;
+    const chartB = H * 0.685;
+    const chartT = H * 0.305;
 
-    const curveProg = easeOutQuint(invLerp(2.4, 7.6, lt));
+    const curveProg = easeOutQuint(invLerp(0.25, 2.6, lt));
 
-    // Cubic bezier-like exponential curve helper u in [0..1]
     const curvePt = (u) => {
       const x = lerp(chartL, chartR, u);
-      const yNorm = Math.pow(u, 2.05);
-      const y = lerp(chartB - 14, chartT, yNorm);
+      const yNorm = 0.05 + 0.95 * Math.pow(u, 1.55);
+      const y = lerp(chartB - 8, chartT, yNorm);
       return { x, y };
     };
 
-    // Horizontal subtle baseline
+    // Horizontal subtle baseline + gridlines
     ctx.save();
-    ctx.strokeStyle = 'rgba(148,163,184,0.22)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(148,163,184,0.24)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(chartL, chartB); ctx.lineTo(chartR, chartB); ctx.stroke();
     ctx.restore();
 
@@ -2393,7 +2464,6 @@
       const steps = 80;
       const maxIdx = Math.max(2, Math.floor(steps * curveProg));
 
-      // Volumetric area fill under curve
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(chartL, chartB);
@@ -2406,20 +2476,18 @@
       ctx.closePath();
 
       const areaGrad = ctx.createLinearGradient(chartL, chartT, chartR, chartB);
-      areaGrad.addColorStop(0, 'rgba(16, 185, 129, 0.42)');
-      areaGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.22)');
+      areaGrad.addColorStop(0, 'rgba(16, 185, 129, 0.38)');
+      areaGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.20)');
       areaGrad.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
       ctx.fillStyle = areaGrad;
       ctx.fill();
 
-      // Volumetric glowing spline ribbon
       ctx.globalCompositeOperation = 'lighter';
       const lineGrad = ctx.createLinearGradient(chartL, chartB, chartR, chartT);
       lineGrad.addColorStop(0, '#38bdf8');
       lineGrad.addColorStop(0.5, '#10b981');
       lineGrad.addColorStop(1, '#a7f3d0');
 
-      // Outer bloom stroke
       ctx.strokeStyle = 'rgba(16,185,129,0.45)';
       ctx.lineWidth = 12;
       ctx.lineCap = 'round';
@@ -2430,36 +2498,34 @@
       }
       ctx.stroke();
 
-      // Crisp luminous core stroke
       ctx.strokeStyle = lineGrad;
       ctx.lineWidth = 3.8;
       ctx.stroke();
       ctx.restore();
 
-      // Leading comet head along curve
-      drawGlow(ctx, GLOW.emerald, endP.x, endP.y, 44, 0.85);
-      drawGlow(ctx, GLOW.white, endP.x, endP.y, 16, 0.9);
+      drawGlow(ctx, GLOW.emerald, endP.x, endP.y, 40, 0.85);
+      drawGlow(ctx, GLOW.white, endP.x, endP.y, 15, 0.9);
     }
 
-    // Milestone Vertical Light Pillars (15 -> 75 -> 250 Orgs)
+    // 3 Verified Milestones on Curve: M6 · $165K (25 orgs) -> M12 · $495K (75 orgs) -> M24 · $1.0M (150 orgs)
     const milestones = [
-      { u: 0.22, orgs: '15 ORGS',  arr: '$114K ARR', hero: false },
-      { u: 0.58, orgs: '75 ORGS',  arr: '$570K ARR', hero: false },
-      { u: 0.96, orgs: '250 ORGS', arr: '$1.9M+ ARR', hero: true }
+      { u: 0.24, label: 'M6 · $165K',  sub: '25 orgs',  hero: false },
+      { u: 0.58, label: 'M12 · $495K', sub: '75 orgs',  hero: false },
+      { u: 0.90, label: 'M24 · $1.0M', sub: '150 orgs', hero: true  }
     ];
 
     milestones.forEach((m) => {
-      if (curveProg < m.u - 0.02) return;
-      const mPop = easeOutBack(invLerp(m.u - 0.02, m.u + 0.10, curveProg));
+      if (curveProg < m.u - 0.04) return;
+      const mPop = easeOutBack(invLerp(m.u - 0.04, Math.min(1, m.u + 0.12), curveProg));
       const p = curvePt(m.u);
 
       // Vertical pillar beam
       ctx.save();
       const pilGrad = ctx.createLinearGradient(p.x, p.y, p.x, chartB);
-      pilGrad.addColorStop(0, m.hero ? 'rgba(52,211,153,0.9)' : 'rgba(56,189,248,0.65)');
-      pilGrad.addColorStop(1, 'rgba(16,185,129,0.05)');
+      pilGrad.addColorStop(0, m.hero ? 'rgba(52,211,153,0.92)' : 'rgba(56,189,248,0.68)');
+      pilGrad.addColorStop(1, 'rgba(16,185,129,0.06)');
       ctx.strokeStyle = pilGrad;
-      ctx.lineWidth = m.hero ? 2.5 : 1.6;
+      ctx.lineWidth = m.hero ? 2.6 : 1.6;
       ctx.setLineDash(m.hero ? [] : [4, 4]);
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, chartB); ctx.stroke();
       ctx.restore();
@@ -2469,52 +2535,59 @@
       ctx.save();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(p.x, p.y, (m.hero ? 6.5 : 4.5) * mPop, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, (m.hero ? 7 : 5) * mPop, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = m.hero ? '#34d399' : '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
 
       // Org count below axis
-      ctx.font = `800 ${m.hero ? 12 : 10.5}px ${FONT_MONO}`;
+      ctx.font = `800 ${m.hero ? 13 : 11.5}px ${FONT_MONO}`;
       ctx.fillStyle = m.hero ? '#6ee7b7' : '#cbd5e1';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(m.orgs, p.x, chartB + 8);
+      ctx.fillText(m.sub, p.x, chartB + 10);
 
-      // ARR value above node
-      if (!m.hero) {
-        ctx.font = `800 13px ${FONT_SANS}`;
-        ctx.fillStyle = '#e0f2fe';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText(m.arr, p.x, p.y - 14);
-      }
+      // Crisp pill badge above milestone dot
+      const pw = m.hero ? 148 : 132;
+      const ph = m.hero ? 32 : 28;
+      const py = p.y - (m.hero ? 34 : 28);
+      roundRectPath(ctx, p.x - pw * 0.5, py - ph * 0.5, pw, ph, ph * 0.5);
+      ctx.fillStyle = m.hero ? 'rgba(6, 46, 36, 0.94)' : 'rgba(7, 18, 34, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = m.hero ? '#34d399' : 'rgba(56, 189, 248, 0.72)';
+      ctx.lineWidth = m.hero ? 1.8 : 1.3;
+      ctx.stroke();
+      ctx.font = `800 ${m.hero ? 13.5 : 12}px ${FONT_MONO}`;
+      ctx.fillStyle = m.hero ? '#a7f3d0' : '#e0f2fe';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(m.label, p.x, py + 0.5);
       ctx.restore();
     });
 
-    // Giant Kinetic Hero Callout: $1.9M+ ARR (Upper Right Safe Zone)
-    const arrPop = easeOutBack(invLerp(6.2, 7.4, lt));
-    if (arrPop > 0.01) {
-      const rx = W * 0.935;
-      const ry = H * 0.14;
-      drawGlow(ctx, GLOW.emerald, rx - 110, ry + 34, 120 * arrPop, 0.45);
-
+    // Bottom Verified Economics Strip (clear above subtitle dock)
+    const footPop = easeOutExpo(invLerp(1.0, 2.2, lt));
+    if (footPop > 0.01) {
+      const footText = '$249 / $599 / $1,299 SELF-SERVE · ~$550/MO AVG · 45:1 → 100:1 AI WAVE';
+      const footY = Math.min(H - 134, chartB + 56);
       ctx.save();
-      ctx.translate(rx, ry);
-      ctx.scale(0.88 + 0.12 * arrPop, 0.88 + 0.12 * arrPop);
-      ctx.globalAlpha = arrPop * alpha;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'top';
-
-      ctx.font = `900 ${Math.round(clamp(W * 0.044, 34, 62))}px ${FONT_SANS}`;
-      const aGrad = ctx.createLinearGradient(-260, 0, 0, 55);
-      aGrad.addColorStop(0, '#6ee7b7');
-      aGrad.addColorStop(0.55, '#10b981');
-      aGrad.addColorStop(1, '#38bdf8');
-      ctx.fillStyle = aGrad;
-      ctx.fillText('$1.9M+ ARR', 0, 0);
-
-      ctx.font = `700 ${Math.round(clamp(W * 0.010, 10.5, 13))}px ${FONT_MONO}`;
-      ctx.fillStyle = '#a7f3d0';
-      ctx.fillText('250 ORGS  ·  nhiascode.dev', 0, clamp(W * 0.049, 40, 68));
+      ctx.globalAlpha = footPop * alpha;
+      const fontSize = Math.round(clamp(W * 0.0098, 10.5, 13));
+      ctx.font = `700 ${fontSize}px ${FONT_MONO}`;
+      const tw = ctx.measureText(footText).width;
+      const bw = Math.min(W - 40, tw + 34);
+      const bh = 30;
+      roundRectPath(ctx, W * 0.5 - bw * 0.5, footY - bh * 0.5, bw, bh, 15);
+      ctx.fillStyle = 'rgba(7, 16, 30, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(footText, W * 0.5, footY + 0.5);
       ctx.restore();
     }
 
@@ -2570,6 +2643,16 @@
   const subTagEl = document.getElementById('sub-tag');
   const subTextEl = document.getElementById('sub-text');
   const modeBtns = Array.from(document.querySelectorAll('.seg-btn'));
+  const startOverlay = document.getElementById('start-overlay');
+  const btnStartAudio = document.getElementById('btn-start-audio');
+
+  function dismissStartOverlay() {
+    if (!startOverlay || startOverlay.dataset.dismissed === 'true') return;
+    startOverlay.dataset.dismissed = 'true';
+    startOverlay.classList.add('dismissed');
+    startOverlay.setAttribute('aria-hidden', 'true');
+    setTimeout(() => { startOverlay.style.display = 'none'; }, 240);
+  }
 
   // Create 5 chapter dots on timeline
   const chapterDots = ACTS.map((act) => {
@@ -2663,13 +2746,35 @@
     audio.syncPlayback(playing, currentTime, SPEEDS[speedIdx]);
   });
   modeBtns.forEach(b => b.addEventListener('click', () => setCaptionMode(b.dataset.mode)));
+  if (btnStartAudio) {
+    btnStartAudio.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissStartOverlay();
+      playing = true;
+      btnPlay.textContent = '❚❚';
+      lastFrameMs = performance.now();
+      currentTime = 0;
+      audio.setVoiceEnabled(true, true, 0, SPEEDS[speedIdx]);
+      audio.setMusicEnabled(true, true, 0, SPEEDS[speedIdx]);
+      btnVoice.classList.add('voice-active');
+      btnVoice.setAttribute('aria-pressed', 'true');
+      btnMusic.classList.add('active');
+      btnMusic.setAttribute('aria-pressed', 'true');
+      audio.syncSeek(0);
+      lastActId = -1;
+      renderFrame(0);
+      updateUI();
+    });
+  }
   btnVoice.addEventListener('click', () => {
+    dismissStartOverlay();
     const next = !audio.voiceOn;
     audio.setVoiceEnabled(next, playing, currentTime, SPEEDS[speedIdx]);
     btnVoice.classList.toggle('voice-active', next);
     btnVoice.setAttribute('aria-pressed', String(next));
   });
   btnMusic.addEventListener('click', () => {
+    dismissStartOverlay();
     const next = !audio.musicOn;
     audio.setMusicEnabled(next, playing, currentTime, SPEEDS[speedIdx]);
     btnMusic.classList.toggle('active', next);

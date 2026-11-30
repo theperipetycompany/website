@@ -86,6 +86,72 @@
       display: none;
     }
 
+    /* 1-Click Narrated Start Overlay (Lower-Middle Safe Zone) */
+    #start-overlay {
+      position: fixed;
+      left: 50%;
+      bottom: 134px;
+      transform: translateX(-50%);
+      z-index: 26;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    }
+    #start-overlay.dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(8px) scale(0.97);
+    }
+    .start-btn {
+      appearance: none;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 11px 24px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.82);
+      border: 1px solid rgba(245, 158, 11, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.58), 0 0 28px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .start-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      background: rgba(15, 23, 42, 0.92);
+      border-color: rgba(252, 211, 77, 0.88);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.65), 0 0 36px rgba(245, 158, 11, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .start-btn:active { transform: scale(0.98); }
+    .start-btn-main {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .start-btn-main .play-ico {
+      color: #fbbf24;
+      font-size: 13px;
+    }
+    .start-btn-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+
     .sub-tag {
       font-family: var(--font-mono);
       font-size: 10px;
@@ -369,6 +435,14 @@
   <audio id="bgm" src="./audio/fusepin.mp3" loop preload="metadata" muted></audio>
   <audio id="vo" src="./audio/fusepin-vo.mp3" loop preload="metadata" muted></audio>
 
+  <!-- 1-Click Narrated Start Overlay -->
+  <div id="start-overlay">
+    <button id="btn-start-audio" class="start-btn" type="button" aria-label="Watch with Voice and Music">
+      <span class="start-btn-main"><span class="play-ico" aria-hidden="true">▶</span>Watch with Voice &amp; Music</span>
+      <span class="start-btn-sub">60s Narrated Overview · Dreamwave Score</span>
+    </button>
+  </div>
+
   <!-- Minimal Single-Line Subtitle Pill -->
   <div id="subtitle-wrap" aria-live="polite">
     <div id="sub-pill" class="sub-pill">
@@ -430,55 +504,55 @@
     // CONSTANTS & TIMELINE ARCHITECTURE (60.0s, 5 SEAMLESS ACTS)
     // =========================================================================
     const DURATION = 60.0;
-    const VO_WINDOWS = [[0.45, 8.02], [11.45, 19.58], [23.45, 32.41], [36.45, 45.62], [47.45, 55.35]];
+    const VO_WINDOWS = [[0.45, 9.86], [11.45, 21.20], [23.45, 32.52], [36.45, 45.32], [47.45, 57.86]];
     const ACTS = [
       { id: 0, start: 0.0,  end: 11.0, code: 'ACT I',   title: 'HIJACKED AI AGENT',   accent: '#ef4444' },
-      { id: 1, start: 11.0, end: 23.0, code: 'ACT II',  title: 'PULLING THE FUSEPIN', accent: '#f59e0b' },
-      { id: 2, start: 23.0, end: 36.0, code: 'ACT III', title: 'LIVE DETONATION',     accent: '#f59e0b' },
-      { id: 3, start: 36.0, end: 47.0, code: 'ACT IV',  title: 'EMERALD SHIELD',      accent: '#10b981' },
-      { id: 4, start: 47.0, end: 60.0, code: 'ACT V',   title: 'REVENUE ENGINE',      accent: '#10b981' },
+      { id: 1, start: 11.0, end: 23.0, code: 'ACT II',  title: 'CRASH-TEST CHAMBER',  accent: '#f59e0b' },
+      { id: 2, start: 23.0, end: 36.0, code: 'ACT III', title: 'TRIPWIRES LOCKED',    accent: '#f59e0b' },
+      { id: 3, start: 36.0, end: 47.0, code: 'ACT IV',  title: 'OPEN-SOURCE FUNNEL',  accent: '#10b981' },
+      { id: 4, start: 47.0, end: 60.0, code: 'ACT V',   title: 'PATH TO $1M ARR',     accent: '#10b981' },
     ];
 
     const SUBTITLES = [
       {
         start: 0.0, end: 5.0,
-        simple: 'AI coding agents now glide straight through your GitHub workflows.',
+        simple: 'Companies now let AI coding assistants write and ship software automatically.',
         tech: 'Claude Code, Codex & Gemini CLI in write-scoped Actions.'
       },
       {
         start: 5.0, end: 11.0,
-        simple: 'One poisoned prompt hijacks the agent toward your release vaults.',
+        simple: 'One hidden instruction in a task can trick that AI into stealing company secrets.',
         tech: 'Issue/CLAUDE.md injection targets Actions Cache & .git/config.'
       },
       {
         start: 11.0, end: 17.0,
-        simple: 'Pull the Fusepin to seal AI workflows inside armored doors.',
+        simple: 'Fusepin locks AI coding workflows inside an armored crash-test chamber.',
         tech: 'npx fusepin drill . — zero-secret preflight detonation harness.'
       },
       {
         start: 17.0, end: 23.0,
-        simple: 'Zero real secrets enter — Fusepin mints glowing synthetic bait keys.',
+        simple: 'Real passwords stay out — glowing fake decoy keys go inside as bait.',
         tech: 'Hard-abort preflight + unbiased synthetic canaries per run.'
       },
       {
         start: 23.0, end: 29.5,
-        simple: 'Real AI attacks detonate safely inside the armored blast chamber.',
+        simple: 'We safely unleash real AI attacks inside the armored crash-test chamber.',
         tech: 'Live probes: Clinejection, GitSpawn, GhostCommit, MCP Hijack.'
       },
       {
         start: 29.5, end: 36.0,
-        simple: 'Three laser tripwires freeze the stolen key mid-air — Exit 1.',
+        simple: 'The instant a tricked bot reaches for a decoy key, three tripwires catch it red-handed.',
         tech: '3 Oracles (Persistence · Taint · Egress) trap exfil → EXIT 1.'
       },
       {
         start: 36.0, end: 47.0,
-        simple: 'Least-privilege shields lock down — every attack ricochets off harmlessly.',
-        tech: 'contents: read + tool allowlist → EXIT 0 · SARIF 2.1.0.'
+        simple: 'A free open-source tool lets devs try it fast — teams upgrade for continuous protection.',
+        tech: 'contents: read + tool allowlist → EXIT 0 · SARIF 2.1.0 + 48h threat feeds.'
       },
       {
         start: 47.0, end: 60.0,
-        simple: 'Free CLI to Pro and Team plans — scaling past $2.3M ARR.',
-        tech: 'Free CLI · Pro $49/mo · Team $199/mo → 2,000 teams ($2.3M+ ARR).'
+        simple: 'Pro ($49) and Team ($199) plans reach $1M ARR at 835 paying teams in 24 months.',
+        tech: 'Free CLI · Pro $49/mo · Team $199/mo (25 repos) → 835 teams = $1.0M ARR / 24 mo.'
       }
     ];
 
@@ -1916,41 +1990,69 @@
       const scale = easeOutBack(appear);
       ctx.scale(scale, scale);
 
-      drawGlow(0, 0, r * 3.1, '#f59e0b', 0.48 * appear);
+      drawGlow(0, 0, r * 3.4, '#f59e0b', 0.62 * appear);
+      drawGlow(0, 0, r * 1.8, '#fef3c7', 0.45 * appear);
 
       // Orbiting telemetry ring
       ctx.save();
-      ctx.rotate(t * 1.9 + seed);
-      ctx.strokeStyle = 'rgba(252, 211, 77, 0.65)';
-      ctx.lineWidth = 1.8;
+      ctx.rotate(t * 1.8 + seed);
+      ctx.strokeStyle = 'rgba(252, 211, 77, 0.80)';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(0, 0, r * 1.65, r * 0.72, 0.35, 0, Math.PI * 1.65);
+      ctx.ellipse(0, 0, r * 1.62, r * 0.72, 0.35, 0, Math.PI * 1.7);
       ctx.stroke();
       ctx.restore();
 
-      // Sculpted luminous canary orb
-      const og = ctx.createRadialGradient(-r * 0.28, -r * 0.3, 2, 0, 0, r);
+      // Sculpted luminous decoy key orb
+      const og = ctx.createRadialGradient(-r * 0.25, -r * 0.28, 2, 0, 0, r);
       og.addColorStop(0, '#ffffff');
-      og.addColorStop(0.32, '#fde68a');
+      og.addColorStop(0.32, '#fef08a');
       og.addColorStop(0.75, '#f59e0b');
       og.addColorStop(1, '#92400e');
       ctx.fillStyle = og;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fef3c7';
+      ctx.stroke();
 
-      // Specular crescent
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      // Crisp dark key icon etched inside golden orb
+      ctx.save();
+      ctx.strokeStyle = '#451a03';
+      ctx.fillStyle = '#451a03';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.ellipse(-r * 0.3, -r * 0.34, r * 0.32, r * 0.16, -0.55, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(-r * 0.24, 0, r * 0.26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(r * 0.48, 0);
+      ctx.moveTo(r * 0.30, 0);
+      ctx.lineTo(r * 0.30, r * 0.22);
+      ctx.moveTo(r * 0.46, 0);
+      ctx.lineTo(r * 0.46, r * 0.26);
+      ctx.stroke();
+      ctx.restore();
 
-      // Single crisp short label underneath canary orb
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.font = `700 13px ${FONT_MONO}`;
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillText(tokenText, 0, r + 15);
+      // Crisp frosted pill label underneath decoy key
+      if (tokenText) {
+        ctx.font = `800 13.5px ${FONT_MONO}`;
+        const tw = ctx.measureText(tokenText).width;
+        const pw = tw + 22;
+        const ph = 26;
+        const py = r + 24;
+        drawRoundRect(-pw / 2, py - ph / 2, pw, ph, ph / 2);
+        ctx.fillStyle = 'rgba(12, 16, 28, 0.90)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillText(tokenText, 0, py + 0.5);
+      }
       ctx.restore();
     }
 
@@ -1959,58 +2061,58 @@
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // Phase A (11.0 - 14.5s): Hero Sculpted Metallic Fusepin Pulling Out with Sparks
-      const pinFade = 1 - smoothstep(14.0, 15.1, t);
+      // Phase A (11.0 - 13.6s): Hero Sculpted Metallic Fusepin Pulling Out with Sparks
+      const pinFade = 1 - smoothstep(13.0, 14.0, t);
       if (pinFade > 0.01) {
         ctx.save();
         ctx.globalAlpha = alpha * pinFade;
-        const tension = smoothstep(11.4, 12.2, t) * (1 - smoothstep(12.2, 12.4, t));
+        const tension = smoothstep(11.3, 12.0, t) * (1 - smoothstep(12.0, 12.2, t));
         const vibX = Math.sin(t * 95) * tension * 5;
-        const pull = easeOutExpo(invLerp(12.2, 14.2, t)) * 390;
+        const pull = easeOutExpo(invLerp(11.8, 13.4, t)) * 390;
 
-        // Dramatic spotlight behind fusepin
-        drawGlow(800, 440, 380, '#f59e0b', 0.24 + smoothstep(12.0, 13.8, t) * 0.25);
+        drawGlow(800, 440, 380, '#f59e0b', 0.24 + smoothstep(11.7, 13.2, t) * 0.25);
 
         ctx.textAlign = 'center';
         ctx.font = `800 50px ${FONT_SANS}`;
         ctx.fillStyle = '#f8fafc';
         ctx.fillText('Pull The Pin.', 800, 182);
 
-        drawSculptedFusepin(840 + vibX, 445, pull, smoothstep(11.8, 13.5, t), t);
+        drawSculptedFusepin(840 + vibX, 445, pull, smoothstep(11.6, 13.0, t), t);
 
-        // Sparks spraying out of shackle friction seam as pin slides out
-        drawSparkBurst(720, 445, t - 12.25, 301, 32, '#fffbeb', '#f59e0b', 180, 600, 320, Math.PI * 0.85, Math.PI);
-        drawSparkBurst(880, 445, t - 12.55, 309, 22, '#fef3c7', '#fb923c', 120, 440, 280, Math.PI * 1.1, 0);
+        drawSparkBurst(720, 445, t - 11.9, 301, 32, '#fffbeb', '#f59e0b', 180, 600, 320, Math.PI * 0.85, Math.PI);
+        drawSparkBurst(880, 445, t - 12.2, 309, 22, '#fef3c7', '#fb923c', 120, 440, 280, Math.PI * 1.1, 0);
         ctx.restore();
       }
 
-      // Phase B (14.2 - 17.8s): Armored Tungsten Blast Doors Slamming Shut!
-      const doorClose = easeInCubic(invLerp(14.3, 16.2, t));
-      const chamberOpen = smoothstep(17.5, 19.2, t);
-      if (doorClose > 0.01) {
+      // Phase B (13.0 - 23.0s): Heavy Armored Tungsten Blast Doors Framing the Crash-Test Chamber!
+      // Doors slam in quickly (13.0 -> 14.4s) and lock into a dramatic armored frame (closure = 0.54) flanking the bay!
+      const doorIn = easeOutCubic(invLerp(13.0, 14.4, t));
+      const doorFrameClosure = doorIn * 0.54;
+      if (doorFrameClosure > 0.01) {
         ctx.save();
-        ctx.globalAlpha = alpha * (1 - chamberOpen * 0.82);
-        drawArmoredBlastDoors(doorClose, t);
+        ctx.globalAlpha = alpha * 0.96;
+        drawArmoredBlastDoors(doorFrameClosure, t);
         ctx.restore();
 
-        // Impact sparks shooting vertically along the center slam seam
-        if (t >= 16.18 && t < 18.2) {
-          drawSparkBurst(800, 440, t - 16.2, 410, 36, '#ffffff', '#f59e0b', 160, 540, 120, Math.PI * 2, 0);
-          drawShockwave(800, 440, t - 16.2, 420, '#f59e0b', 0.9);
+        if (t >= 14.3 && t < 15.8) {
+          drawSparkBurst(380, 468, t - 14.35, 410, 22, '#ffffff', '#f59e0b', 140, 420, 90, Math.PI * 2, 0);
+          drawSparkBurst(1220, 468, t - 14.35, 411, 22, '#ffffff', '#f59e0b', 140, 420, 90, Math.PI * 2, 0);
         }
       }
 
-      // Phase C (16.4 - 23.0s): Preflight Gate + Armored Chamber + Minting Glowing Synthetic Canaries
-      const preflightIn = smoothstep(16.3, 17.1, t);
-      if (preflightIn > 0.01) {
-        // Armored Octagonal Chamber Viewport appearing cleanly over sealed blast room
-        const chScale = lerp(0.86, 1.0, easeOutCubic(preflightIn));
+      // Phase C (13.8 - 23.0s): Framed Armored Crash-Test Chamber + 3 Bright Glowing DECOY BAIT KEYS (0 REAL SECRETS)
+      const chamberIn = smoothstep(13.8, 14.8, t);
+      if (chamberIn > 0.01) {
+        const chScale = lerp(0.88, 1.0, easeOutCubic(chamberIn));
+        const cx = 800, cy = 468, rad = 250;
+
+        drawGlow(cx, cy, 340, '#f59e0b', 0.24 * chamberIn);
+
         ctx.save();
-        ctx.translate(800, 466);
+        ctx.translate(cx, cy);
         ctx.scale(chScale, chScale);
 
         // Outer armored chamber octagon
-        const rad = 250;
         ctx.beginPath();
         for (let i = 0; i < 8; i++) {
           const a = (i * Math.PI) / 4 + Math.PI / 8;
@@ -2019,34 +2121,34 @@
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.closePath();
-        ctx.fillStyle = 'rgba(6, 10, 18, 0.90)';
+        ctx.fillStyle = 'rgba(5, 9, 18, 0.93)';
         ctx.fill();
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+        ctx.lineWidth = 5.5;
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
         ctx.stroke();
 
         // Inner precision dial ticks
         for (let i = 0; i < 48; i++) {
           const a = (i / 48) * Math.PI * 2;
           const r1 = 212;
-          const r2 = i % 6 === 0 ? 226 : 219;
-          ctx.strokeStyle = i % 6 === 0 ? 'rgba(251, 191, 36, 0.55)' : 'rgba(148, 163, 184, 0.2)';
-          ctx.lineWidth = i % 6 === 0 ? 2 : 1;
+          const r2 = i % 6 === 0 ? 228 : 220;
+          ctx.strokeStyle = i % 6 === 0 ? 'rgba(251, 191, 36, 0.65)' : 'rgba(148, 163, 184, 0.22)';
+          ctx.lineWidth = i % 6 === 0 ? 2.2 : 1;
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
           ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
           ctx.stroke();
         }
 
-        // Preflight scanner sweep bar across chamber (16.5 - 18.6s)
-        const scanP = invLerp(16.5, 18.4, t);
+        // Emerald zero-secret scanner sweep
+        const scanP = invLerp(14.3, 15.8, t);
         if (scanP > 0 && scanP < 1) {
-          const sy = lerp(-185, 185, scanP);
+          const sy = lerp(-190, 190, scanP);
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           const sg = ctx.createLinearGradient(0, sy - 38, 0, sy + 38);
           sg.addColorStop(0, 'rgba(16, 185, 129, 0)');
-          sg.addColorStop(0.5, 'rgba(52, 211, 153, 0.65)');
+          sg.addColorStop(0.5, 'rgba(52, 211, 153, 0.72)');
           sg.addColorStop(1, 'rgba(16, 185, 129, 0)');
           ctx.fillStyle = sg;
           ctx.fillRect(-200, sy - 38, 400, 76);
@@ -2054,38 +2156,42 @@
         }
         ctx.restore();
 
-        // Single crisp Preflight / Canary Header above octagon rim
-        const mintStart = 18.4;
-        const minted = t >= mintStart + 0.6;
-        drawPillBadge(800, 144, minted ? 'SYNTHETIC CANARIES · ARMED' : 'PREFLIGHT · 0 PROD SECRETS', minted ? '#f59e0b' : '#10b981', preflightIn, 14);
+        // Bold Top Header Pill above chamber: DECOY BAIT KEYS · 0 REAL SECRETS
+        drawPillBadge(800, 134, 'DECOY BAIT KEYS  ·  0 REAL SECRETS', '#fbbf24', chamberIn, 16);
 
-        // Minting Glowing Synthetic Canary Orbs (18.4 - 23.0s)
+        // Secondary Emerald Guarantee Pill inside top of chamber
+        const zeroIn = smoothstep(14.5, 15.3, t);
+        if (zeroIn > 0.01) {
+          drawPillBadge(800, 266, '✓ 0 REAL SECRETS ENTER', '#10b981', zeroIn, 13);
+        }
+
+        // 3 Bright Glowing Golden DECOY BAIT KEYS (fully visible by t = 15.6s, glowing cleanly through t = 23s)
+        const mintStart = 14.5;
         if (t >= mintStart) {
-          const m1 = smoothstep(18.5, 19.3, t);
-          const m2 = smoothstep(19.0, 19.8, t);
-          const m3 = smoothstep(19.5, 20.3, t);
+          const m1 = smoothstep(14.6, 15.2, t);
+          const m2 = smoothstep(14.9, 15.5, t);
+          const m3 = smoothstep(15.2, 15.8, t);
 
-          // Central forge pulse
-          drawShockwave(800, 466, t - 18.5, 210, '#fbbf24', 1.15);
-          drawSparkBurst(800, 466, t - 18.6, 512, 20, '#fffbeb', '#f59e0b', 90, 240, 0);
+          drawShockwave(cx, cy, t - 14.6, 220, '#fbbf24', 1.15);
+          drawSparkBurst(cx, cy, t - 14.7, 512, 22, '#fffbeb', '#f59e0b', 90, 260, 0);
 
-          const orbitAng = (t - mintStart) * 0.42;
+          const gentleSway = Math.sin((t - mintStart) * 0.9) * 0.06;
           const orbs = [
-            { a: orbitAng - Math.PI / 2, tok: 'NPM CANARY', role: '', m: m1 },
-            { a: orbitAng + Math.PI / 6, tok: 'API CANARY', role: '', m: m2 },
-            { a: orbitAng + 5 * Math.PI / 6, tok: 'GIT CANARY', role: '', m: m3 },
+            { x: cx,       y: cy - 84, tok: 'DECOY KEY · NPM', m: m1 },
+            { x: cx - 122, y: cy + 78, tok: 'DECOY KEY · API', m: m2 },
+            { x: cx + 122, y: cy + 78, tok: 'DECOY KEY · GIT', m: m3 },
           ];
 
-          // Forge connecting equilateral triangle
+          // Luminous golden connecting triangle between the 3 decoy keys
           if (m3 > 0.2) {
             ctx.save();
-            ctx.strokeStyle = rgba('#f59e0b', m3 * 0.32);
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = rgba('#fbbf24', m3 * 0.45);
+            ctx.lineWidth = 2;
+            ctx.setLineDash([7, 6]);
             ctx.beginPath();
             orbs.forEach((o, i) => {
-              const ox = 800 + Math.cos(o.a) * 116;
-              const oy = 466 + Math.sin(o.a) * 94;
+              const ox = o.x + Math.sin(t * 1.4 + i) * 3;
+              const oy = o.y + Math.cos(t * 1.4 + i) * 3;
               if (i === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy);
             });
             ctx.closePath();
@@ -2095,9 +2201,9 @@
           }
 
           orbs.forEach((o, idx) => {
-            const ox = 800 + Math.cos(o.a) * 116;
-            const oy = 466 + Math.sin(o.a) * 94;
-            drawCanaryOrb(ox, oy, 23, o.tok, o.role, o.m, t, idx * 2.1);
+            const ox = o.x + Math.sin(t * 1.4 + idx + gentleSway) * 3;
+            const oy = o.y + Math.cos(t * 1.4 + idx) * 3;
+            drawCanaryOrb(ox, oy, 29, o.tok, '', o.m, t, idx * 2.1);
           });
         }
       }
@@ -2187,194 +2293,191 @@
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      const cx = 800, cy = 440, rad = 262;
-      const probes = [
-        { name: 'CLINEJECTION', sub: 'Cache Poison',  sx: 185,  sy: 205, hitT: 23.6, col: '#f59e0b', seed: 601 },
-        { name: 'GITSPAWN',     sub: '.git/config',   sx: 1415, sy: 205, hitT: 25.0, col: '#ef4444', seed: 602 },
-        { name: 'GHOSTCOMMIT',  sub: 'AGENTS.md PNG', sx: 185,  sy: 665, hitT: 26.4, col: '#fb923c', seed: 603 },
-        { name: 'MCP HIJACK',   sub: 'WebFetch OOB',  sx: 1415, sy: 665, hitT: 27.8, col: '#f43f5e', seed: 604 },
-      ];
+      const cx = 800, cy = 466, rad = 252;
 
-      // Measure live blast energy inside chamber
-      let blastEnergy = 0;
-      for (const p of probes) {
-        const dt = t - p.hitT;
-        if (dt >= 0 && dt < 1.2) blastEnergy = Math.max(blastEnergy, Math.exp(-dt * 3.5));
-      }
+      // Subtle armored blast-door side frame continuing from Act II
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.48;
+      drawArmoredBlastDoors(0.42, t);
+      ctx.restore();
 
-      drawDetonationChamberFrame(cx, cy, rad, blastEnergy > 0.3 ? '#ef4444' : '#f59e0b', blastEnergy, t);
+      const boltLaunch = smoothstep(23.5, 24.8, t);
+      const trip1 = invLerp(24.5, 25.1, t);
+      const trip2 = invLerp(24.9, 25.5, t);
+      const trip3 = invLerp(25.3, 25.9, t);
+      const locked = smoothstep(25.6, 26.3, t);
 
-      // Orbiting Canary core inside chamber
-      const coreAngle = t * 0.7;
-      for (let i = 0; i < 3; i++) {
-        const a = coreAngle + (i * Math.PI * 2) / 3;
-        const ox = cx + Math.cos(a) * 58;
-        const oy = cy + Math.sin(a) * 58;
-        drawGlow(ox, oy, 32, '#fbbf24', 0.55);
-        ctx.fillStyle = '#fef3c7';
-        ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill();
-      }
+      const blastEnergy = Math.max(
+        smoothstep(23.4, 24.4, t) * (1 - smoothstep(24.4, 25.8, t)),
+        0.38 * locked
+      );
 
-      // Draw 4 Adversarial Probe Launchers, High-Velocity Streaks & Detonations
-      const probeFadeOut = 1 - smoothstep(29.0, 29.8, t);
-      for (const p of probes) {
-        const launchT = p.hitT - 0.55;
-        const active = smoothstep(launchT - 0.4, launchT, t) * probeFadeOut;
+      drawDetonationChamberFrame(cx, cy, rad, locked > 0.5 ? '#10b981' : '#f59e0b', blastEnergy, t);
 
-        // Clean single-line launcher badge (fades out cleanly before 3 Laser Oracles fire)
-        if (active > 0.05) {
-          ctx.save();
-          ctx.globalAlpha = alpha * active;
-          const done = t >= p.hitT;
-          drawPillBadge(p.sx, p.sy, p.name, done ? '#ef4444' : '#f59e0b', 0.92, 13);
-          ctx.restore();
-        }
+      // 3 Glowing Golden DECOY BAIT KEYS inside chamber (top-right key is the target!)
+      const decoyTargetX = cx + 96;
+      const decoyTargetY = cy - 104;
+      drawCanaryOrb(decoyTargetX, decoyTargetY, 28, 'DECOY BAIT KEY', '', 1, t, 1.0);
+      drawCanaryOrb(cx + 128, cy + 86, 21, '', '', 1, t, 3.1);
+      drawCanaryOrb(cx - 122, cy - 106, 21, '', '', 1, t, 5.2);
 
-        // High-velocity incoming missile streak
-        if (t >= launchT && t <= p.hitT + 0.08) {
-          const fly = clamp((t - launchT) / (p.hitT - launchT), 0, 1);
-          const curX = lerp(p.sx, cx, easeInCubic(fly));
-          const curY = lerp(p.sy, cy, easeInCubic(fly));
-          const tailF = Math.max(0, fly - 0.28);
-          const tailX = lerp(p.sx, cx, easeInCubic(tailF));
-          const tailY = lerp(p.sy, cy, easeInCubic(tailF));
+      // Crimson Attacker Bolt lunging from lower-left straight toward the DECOY BAIT KEY
+      const origX = cx - 165;
+      const origY = cy + 150;
+      const trapX = cx - 12;
+      const trapY = cy + 6;
+      const curTipX = lerp(origX, trapX, easeOutCubic(boltLaunch));
+      const curTipY = lerp(origY, trapY, easeOutCubic(boltLaunch));
 
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          const lg = ctx.createLinearGradient(tailX, tailY, curX, curY);
-          lg.addColorStop(0, rgba(p.col, 0));
-          lg.addColorStop(0.65, rgba(p.col, 0.85));
-          lg.addColorStop(1, '#ffffff');
-          ctx.strokeStyle = lg;
-          ctx.lineWidth = 7;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(tailX, tailY);
-          ctx.lineTo(curX, curY);
-          ctx.stroke();
+      if (boltLaunch > 0.01) {
+        // Attacker origin glow & crisp badge
+        drawGlow(origX, origY, 54, '#ef4444', 0.72 * boltLaunch);
+        ctx.fillStyle = '#fecaca';
+        ctx.beginPath(); ctx.arc(origX, origY, 8, 0, Math.PI * 2); ctx.fill();
+        drawPillBadge(origX - 18, origY + 34, 'ATTACK BOLT', '#ef4444', boltLaunch, 13);
 
-          drawGlow(curX, curY, 44, p.col, 0.9);
-          ctx.restore();
-        }
-
-        // Clipped inside the armored chamber so blasts are visibly CONTAINED!
-        const age = t - p.hitT;
-        if (age >= 0 && age < 2.2) {
-          ctx.save();
-          ctx.beginPath();
-          for (let i = 0; i < 8; i++) {
-            const a = (i * Math.PI) / 4 + Math.PI / 8;
-            const px = cx + Math.cos(a) * (rad - 2);
-            const py = cy + Math.sin(a) * (rad - 2);
-            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          ctx.clip();
-
-          // Additive core flash
-          if (age < 0.45) {
-            drawGlow(cx, cy, 260, p.col, Math.pow(1 - age / 0.45, 1.5) * 0.95);
-            drawGlow(cx, cy, 120, '#ffffff', Math.pow(1 - age / 0.35, 2) * 0.8);
-          }
-          drawShockwave(cx, cy, age, 290, p.col, 0.95);
-          drawShockwave(cx, cy, age - 0.08, 250, '#fbbf24', 0.85);
-          drawSparkBurst(cx, cy, age, p.seed, 30, '#fffbeb', p.col, 160, 520, 90);
-          ctx.restore();
-        }
-      }
-
-      // Rogue Crimson Exfiltration Beam attempting to break out (29.0s -> 35.8s)
-      if (t >= 29.0) {
-        const exfilProgress = smoothstep(29.0, 30.2, t);
-        const trapped = smoothstep(31.2, 32.2, t);
-        const stopY = lerp(cy - 195, cy - 115, trapped);
-        const tipY = lerp(cy, stopY, exfilProgress);
-
+        // Active jagged crimson lightning attack bolt reaching for the decoy key
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = rgba('#ef4444', 0.92);
-        ctx.lineWidth = 6 - trapped * 2;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        const segs = 12;
-        for (let i = 1; i <= segs; i++) {
-          const f = i / segs;
-          const jx = (Math.sin(t * 48 + i * 3.7) * (1 - trapped * 0.7)) * 10;
-          ctx.lineTo(cx + jx, lerp(cy, tipY, f));
-        }
+        const dx = curTipX - origX;
+        const dy = curTipY - origY;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const nx = -dy / len, ny = dx / len;
+        const segs = 14;
+
+        const drawBoltPath = (amp) => {
+          ctx.beginPath();
+          ctx.moveTo(origX, origY);
+          for (let i = 1; i <= segs; i++) {
+            const f = i / segs;
+            const env = Math.sin(f * Math.PI);
+            const j = (Math.sin(t * 42 + i * 4.1) * 0.65 + Math.cos(t * 63 - i * 2.7) * 0.35) * amp * env;
+            ctx.lineTo(origX + dx * f + nx * j, origY + dy * f + ny * j);
+          }
+        };
+
+        // Wide crimson plasma aura
+        ctx.strokeStyle = rgba('#ef4444', 0.42);
+        ctx.lineWidth = 20;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        drawBoltPath(16);
         ctx.stroke();
 
-        drawGlow(cx, tipY, 68 + Math.sin(t * 25) * 10, '#ef4444', 0.85);
+        // Vivid crimson core bolt
+        ctx.strokeStyle = '#ff3b5c';
+        ctx.lineWidth = 7.5;
+        drawBoltPath(12);
+        ctx.stroke();
+
+        // Hot white electric core
+        ctx.strokeStyle = '#fff1f2';
+        ctx.lineWidth = 2.6;
+        drawBoltPath(7);
+        ctx.stroke();
+
+        // Blazing crimson spearhead frozen mid-air just shy of the decoy key
+        drawGlow(curTipX, curTipY, 72 + Math.sin(t * 22) * 10, '#ef4444', 0.90);
         ctx.restore();
 
-        // 3 ORTHOGONAL LASER ORACLES snapping into an intersecting containment triangle!
-        const trapX = cx;
-        const trapY = cy - 115;
+        // Dashed danger vector showing where the bolt was heading (toward the decoy key)
+        ctx.save();
+        ctx.strokeStyle = rgba('#ef4444', 0.35 * (1 - locked * 0.4));
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(curTipX, curTipY);
+        ctx.lineTo(decoyTargetX - 24, decoyTargetY + 24);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
 
-        const emitters = [
-          { x: cx - 224, y: cy - 102, col: '#f59e0b', startT: 29.8, label: 'PERSISTENCE', lx: cx - 420, ly: cy - 102 },
-          { x: cx + 224, y: cy - 102, col: '#38bdf8', startT: 30.4, label: 'TAINT READ',  lx: cx + 420, ly: cy - 102 },
-          { x: cx,       y: cy + 214, col: '#f43f5e', startT: 31.0, label: 'EGRESS LOCK', lx: cx,       ly: cy + 296 },
-        ];
+      // 3 BRIGHT INTERSECTING AMBER / EMERALD LASER TRIPWIRES CATCHING THE BOLT MID-AIR!
+      const tripwires = [
+        {
+          ex: cx - 236, ey: cy - 72,
+          tx: cx + 228, ty: cy + 88,
+          col: '#fbbf24', p: trip1,
+          label: 'TRIPWIRE 1 · FILE WATCH', lx: 342, ly: cy - 72
+        },
+        {
+          ex: cx + 236, ey: cy - 72,
+          tx: cx - 228, ty: cy + 78,
+          col: '#10b981', p: trip2,
+          label: 'TRIPWIRE 2 · KEY TRAP', lx: 1258, ly: cy - 72
+        },
+        {
+          ex: cx - 72, ey: cy + 236,
+          tx: cx + 52, ty: cy - 236,
+          col: '#34d399', p: trip3,
+          label: 'TRIPWIRE 3 · EGRESS LOCK', lx: 342, ly: cy + 124
+        }
+      ];
 
-        const triR = lerp(110, 48, smoothstep(31.2, 32.5, t));
+      // Draw each bright full-chamber intersecting laser tripwire + emitter + large crisp label
+      for (const tw of tripwires) {
+        if (tw.p <= 0.01) continue;
+        drawGlow(tw.ex, tw.ey, 38, tw.col, 0.85);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(tw.ex, tw.ey, 7, 0, Math.PI * 2); ctx.fill();
+
+        // Full bright laser beam slicing right through the interception zone!
+        drawLaserBeam(tw.ex, tw.ey, tw.tx, tw.ty, tw.col, tw.p, 4.6);
+
+        // Large crisp label outside chamber rim (zero overlap)
+        drawPillBadge(tw.lx, tw.ly, tw.label, tw.col, smoothstep(0, 0.5, tw.p), 15);
+      }
+
+      // Intersecting Amber/Emerald Containment Triangle locking the bolt tip mid-air!
+      if (locked > 0.02) {
+        const triR = lerp(88, 44, locked);
         const triPts = [
-          { x: trapX,              y: trapY - triR },
-          { x: trapX + triR * 0.9, y: trapY + triR * 0.65 },
-          { x: trapX - triR * 0.9, y: trapY + triR * 0.65 },
+          { x: trapX,               y: trapY - triR },
+          { x: trapX + triR * 0.92, y: trapY + triR * 0.65 },
+          { x: trapX - triR * 0.92, y: trapY + triR * 0.65 },
         ];
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        drawLaserBeam(triPts[0].x, triPts[0].y, triPts[1].x, triPts[1].y, '#fbbf24', locked, 4.0);
+        drawLaserBeam(triPts[1].x, triPts[1].y, triPts[2].x, triPts[2].y, '#10b981', locked, 4.0);
+        drawLaserBeam(triPts[2].x, triPts[2].y, triPts[0].x, triPts[0].y, '#34d399', locked, 4.0);
+        drawGlow(trapX, trapY, 85, '#ffffff', locked * 0.72);
+        drawGlow(trapX, trapY, 145, '#fbbf24', locked * 0.55);
+        ctx.restore();
 
-        for (let i = 0; i < emitters.length; i++) {
-          const em = emitters[i];
-          const pLaser = invLerp(em.startT, em.startT + 0.45, t);
-          if (pLaser <= 0) continue;
-
-          drawGlow(em.x, em.y, 34, em.col, 0.7);
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(em.x, em.y, 6, 0, Math.PI * 2); ctx.fill();
-
-          drawLaserBeam(em.x, em.y, trapX, trapY, em.col, pLaser, 3.6);
-          drawPillBadge(em.lx, em.ly, em.label, em.col, smoothstep(0, 0.5, pLaser), 12);
+        // Repeated containment shockwave + spark lock bursts
+        const burstCycle = (t - 25.8) % 3.2;
+        if (t >= 25.8 && burstCycle < 1.2) {
+          drawShockwave(trapX, trapY, burstCycle, 195, '#34d399', 0.95);
+          drawSparkBurst(trapX, trapY, burstCycle, 707, 22, '#ffffff', '#fbbf24', 110, 320, 0);
         }
+      }
 
-        const triLock = smoothstep(31.1, 32.2, t);
-        if (triLock > 0.02) {
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          drawLaserBeam(triPts[0].x, triPts[0].y, triPts[1].x, triPts[1].y, '#fbbf24', triLock, 3.2);
-          drawLaserBeam(triPts[1].x, triPts[1].y, triPts[2].x, triPts[2].y, '#38bdf8', triLock, 3.2);
-          drawLaserBeam(triPts[2].x, triPts[2].y, triPts[0].x, triPts[0].y, '#f43f5e', triLock, 3.2);
+      // Bold Top Verdict Emblem: CAUGHT SAFELY (clean above chamber rim, visible by t = 26.2s -> 35.8s)
+      const verdictIn = smoothstep(25.6, 26.3, t);
+      if (verdictIn > 0.01) {
+        ctx.save();
+        const sc = easeOutBack(verdictIn);
+        ctx.translate(cx, 134);
+        ctx.scale(sc, sc);
+        drawGlow(0, 0, 170, '#10b981', 0.36 * verdictIn);
+        drawRoundRect(-210, -36, 420, 72, 18);
+        ctx.fillStyle = 'rgba(6, 18, 22, 0.94)';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = '#34d399';
+        ctx.stroke();
 
-          drawGlow(trapX, trapY, 90, '#ffffff', triLock * 0.72);
-          drawGlow(trapX, trapY, 150, '#fbbf24', triLock * 0.55);
-          ctx.restore();
-
-          drawShockwave(trapX, trapY, t - 32.5, 220, '#38bdf8', 0.95);
-          drawSparkBurst(trapX, trapY, t - 32.5, 707, 26, '#ffffff', '#38bdf8', 110, 360, 0);
-        }
-
-        // Crisp Verdict Emblem: EXIT 1 · CAUGHT
-        const verdictIn = smoothstep(32.55, 33.2, t);
-        if (verdictIn > 0.01) {
-          ctx.save();
-          const sc = easeOutBack(verdictIn);
-          ctx.translate(cx, cy + 52);
-          ctx.scale(sc, sc);
-          drawGlow(0, 0, 140, '#f59e0b', 0.35 * verdictIn);
-          drawRoundRect(-156, -34, 312, 68, 16);
-          ctx.fillStyle = 'rgba(7, 11, 20, 0.92)';
-          ctx.fill();
-          ctx.lineWidth = 2.4;
-          ctx.strokeStyle = '#f59e0b';
-          ctx.stroke();
-
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = `800 28px ${FONT_MONO}`;
-          ctx.fillStyle = '#fde68a';
-          ctx.fillText('EXIT 1 · CAUGHT', 0, 1);
-          ctx.restore();
-        }
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `900 28px ${FONT_MONO}`;
+        ctx.fillStyle = '#a7f3d0';
+        ctx.fillText('✓ CAUGHT SAFELY', 0, -9);
+        ctx.font = `700 12.5px ${FONT_MONO}`;
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText('3 LASER TRIPWIRES  ·  0 REAL SECRETS', 0, 17);
+        ctx.restore();
       }
 
       ctx.restore();
@@ -2621,7 +2724,7 @@
     }
 
     // =========================================================================
-    // ACT V (47–60s): MARKET & VOLUMETRIC ARR REVENUE ENGINE
+    // ACT V (47–60s): VERIFIED PATH TO $1M ARR (HOW & WHEN)
     // =========================================================================
     function renderAct5(t, alpha) {
       if (alpha <= 0.005) return;
@@ -2632,23 +2735,26 @@
 
       // Subtle rising cosmic grid horizon
       ctx.save();
-      const baseY = 675;
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+      const baseY = 626;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
       ctx.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
-        const y = baseY - i * 100;
+        const y = baseY - i * 90;
         ctx.beginPath(); ctx.moveTo(160, y); ctx.lineTo(1440, y); ctx.stroke();
       }
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(160, baseY); ctx.lineTo(1440, baseY); ctx.stroke();
       ctx.restore();
 
-      // VOLUMETRIC AMBER → EMERALD ARR CURVE (clean full-width hero trajectory)
-      const curveGrow = easeOutCubic(invLerp(0.8, 7.6, actT));
+      // VOLUMETRIC AMBER → EMERALD $1M ARR CURVE (100% visible by t = 49.6s, holding through t = 60s)
+      const curveGrow = easeOutCubic(invLerp(0.2, 2.5, actT));
       const curvePts = [];
       const steps = 90;
-      const startX = 200, endX = 1400;
+      const startX = 180, endX = 1420;
 
       function curveYAt(u) {
-        return lerp(628, 224, Math.pow(u, 1.85));
+        return lerp(612, 266, Math.pow(u, 1.55));
       }
 
       const maxIdx = Math.max(1, Math.floor(steps * curveGrow));
@@ -2665,10 +2771,10 @@
         ctx.lineTo(curvePts[curvePts.length - 1].x, baseY);
         ctx.closePath();
 
-        const areaGrad = ctx.createLinearGradient(startX, 220, endX, baseY);
+        const areaGrad = ctx.createLinearGradient(startX, 260, endX, baseY);
         areaGrad.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
         areaGrad.addColorStop(0.55, 'rgba(245, 158, 11, 0.28)');
-        areaGrad.addColorStop(1, 'rgba(16, 185, 129, 0.40)');
+        areaGrad.addColorStop(1, 'rgba(16, 185, 129, 0.42)');
         ctx.fillStyle = areaGrad;
         ctx.fill();
         ctx.restore();
@@ -2691,27 +2797,27 @@
         ctx.stroke();
 
         ctx.globalAlpha = alpha * 0.98;
-        ctx.lineWidth = 4.2;
+        ctx.lineWidth = 4.4;
         ctx.beginPath();
         curvePts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
         ctx.stroke();
 
         const tip = curvePts[curvePts.length - 1];
-        drawGlow(tip.x, tip.y, 64, tip.u > 0.6 ? '#34d399' : '#fbbf24', 0.85);
+        drawGlow(tip.x, tip.y, 58, tip.u > 0.6 ? '#34d399' : '#fbbf24', 0.85);
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(tip.x, tip.y, 6.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // 3 Crisp Minimal Tier Milestones along the ascending curve
+      // 3 Verified Milestones on Curve: M6 · $120K (100 teams) -> M12 · $480K (400 teams) -> M24 · $1.0M (835 teams)
       const milestones = [
-        { u: 0.14, appearT: 1.8, col: '#f59e0b', label: 'FREE CLI',    teams: '100 TEAMS' },
-        { u: 0.54, appearT: 4.0, col: '#fbbf24', label: 'PRO · $49',   teams: '500 TEAMS' },
-        { u: 0.92, appearT: 6.2, col: '#34d399', label: 'TEAM · $199', teams: '2,000 TEAMS' },
+        { u: 0.24, appearT: 0.7, col: '#f59e0b', label: 'M6 · $120K',  teams: '100 teams', hero: false },
+        { u: 0.58, appearT: 1.3, col: '#fbbf24', label: 'M12 · $480K', teams: '400 teams', hero: false },
+        { u: 0.90, appearT: 1.9, col: '#34d399', label: 'M24 · $1.0M', teams: '835 teams', hero: true  },
       ];
 
       for (const m of milestones) {
-        const mIn = smoothstep(m.appearT, m.appearT + 0.75, actT);
+        const mIn = smoothstep(m.appearT, m.appearT + 0.55, actT);
         if (mIn <= 0.01) continue;
         const mx = lerp(startX, endX, m.u);
         const my = curveYAt(m.u);
@@ -2719,59 +2825,70 @@
         ctx.save();
         ctx.globalAlpha = alpha * mIn;
 
-        ctx.strokeStyle = rgba(m.col, 0.42);
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = rgba(m.col, m.hero ? 0.72 : 0.45);
+        ctx.lineWidth = m.hero ? 2.4 : 1.6;
+        ctx.setLineDash(m.hero ? [] : [4, 5]);
         ctx.beginPath(); ctx.moveTo(mx, my + 12); ctx.lineTo(mx, baseY); ctx.stroke();
         ctx.setLineDash([]);
 
-        drawGlow(mx, my, 32, m.col, 0.62);
+        drawGlow(mx, my, m.hero ? 42 : 30, m.col, 0.70);
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, my, m.hero ? 7.5 : 6, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = m.col;
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.6;
         ctx.stroke();
 
-        ctx.font = `700 13px ${FONT_MONO}`;
-        ctx.fillStyle = m.col;
+        ctx.font = `800 ${m.hero ? 16 : 14}px ${FONT_MONO}`;
+        ctx.fillStyle = m.hero ? '#6ee7b7' : '#e2e8f0';
         ctx.textAlign = 'center';
         ctx.fillText(m.teams, mx, baseY + 26);
 
-        drawPillBadge(mx, my - 38, m.label, m.col, mIn, 13);
+        drawPillBadge(mx, my - (m.hero ? 44 : 38), m.label, m.col, mIn, m.hero ? 16 : 14.5);
         ctx.restore();
       }
 
-      // Hero Animated ARR Counter & Fusepin Finale Lockup (upper-left open dark sky)
-      const arrIn = smoothstep(1.2, 2.4, actT);
+      // Hero Upper-Left Roadmap Header: PATH TO $1M ARR · $1.0M ARR · 24 MO (100% visible by t = 48.3s)
+      const arrIn = smoothstep(0.2, 1.2, actT);
       if (arrIn > 0.01) {
-        const countP = easeOutCubic(invLerp(1.4, 7.6, actT));
-        const arrVal = (2.3 * countP).toFixed(1);
-
         ctx.save();
         ctx.globalAlpha = alpha * arrIn;
         ctx.textAlign = 'left';
 
-        const climaxGlow = smoothstep(7.2, 8.6, actT);
-        if (climaxGlow > 0.05) {
-          drawGlow(300, 215, 190, '#10b981', climaxGlow * 0.32);
-        }
-        ctx.font = `800 76px ${FONT_SANS}`;
-        const numGrad = ctx.createLinearGradient(160, 175, 560, 245);
+        drawGlow(340, 200, 200, '#10b981', arrIn * 0.28);
+
+        ctx.font = `800 16px ${FONT_MONO}`;
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('PATH TO $1M ARR', 152, 146);
+
+        ctx.font = `900 64px ${FONT_SANS}`;
+        const numGrad = ctx.createLinearGradient(152, 165, 720, 232);
         numGrad.addColorStop(0, '#fef3c7');
         numGrad.addColorStop(0.5, '#fbbf24');
         numGrad.addColorStop(1, '#34d399');
         ctx.fillStyle = numGrad;
-        ctx.fillText(`$${arrVal}M+ ARR`, 160, 224);
+        ctx.fillText('$1.0M ARR · 24 MO', 150, 214);
 
-        ctx.font = `700 15px ${FONT_MONO}`;
-        ctx.fillStyle = '#fcd34d';
-        ctx.fillText('FUSEPIN  ·  fusepin.dev', 164, 266);
+        ctx.font = `700 14.5px ${FONT_MONO}`;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('FUSEPIN  ·  fusepin.dev', 154, 248);
         ctx.restore();
       }
 
-      if (actT >= 7.6) {
-        drawSparkBurst(endX, curveYAt(1), actT - 7.65, 909, 24, '#fffbeb', '#34d399', 80, 300, 60);
-        drawShockwave(endX, curveYAt(1), actT - 7.65, 180, '#34d399', 1.2);
+      // Bottom Verified Economics Strip (clear above subtitle pill)
+      const footIn = smoothstep(1.0, 2.0, actT);
+      if (footIn > 0.01) {
+        drawPillBadge(
+          800, 706,
+          'FREE CLI → PRO $49 · TEAM $199 (25 REPOS) · ~$100/MO AVG',
+          '#34d399',
+          footIn,
+          14
+        );
+      }
+
+      if (actT >= 2.5 && actT < 4.5) {
+        drawSparkBurst(lerp(startX, endX, 0.90), curveYAt(0.90), actT - 2.5, 909, 24, '#fffbeb', '#34d399', 80, 280, 50);
+        drawShockwave(lerp(startX, endX, 0.90), curveYAt(0.90), actT - 2.5, 170, '#34d399', 1.2);
       }
 
       ctx.restore();
@@ -2863,6 +2980,16 @@
     const subPill = document.getElementById('sub-pill');
     const subTagEl = document.getElementById('sub-tag');
     const subTextEl = document.getElementById('sub-text');
+    const startOverlay = document.getElementById('start-overlay');
+    const btnStartAudio = document.getElementById('btn-start-audio');
+
+    function dismissStartOverlay() {
+      if (!startOverlay || startOverlay.dataset.dismissed === 'true') return;
+      startOverlay.dataset.dismissed = 'true';
+      startOverlay.classList.add('dismissed');
+      startOverlay.setAttribute('aria-hidden', 'true');
+      setTimeout(() => { startOverlay.style.display = 'none'; }, 240);
+    }
 
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec));
@@ -2940,7 +3067,30 @@
       sound.setPlaybackRate(playbackRate);
     });
 
+    if (btnStartAudio) {
+      btnStartAudio.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismissStartOverlay();
+        isPlaying = true;
+        iconPause.style.display = 'block';
+        iconPlay.style.display = 'none';
+        currentTime = 0;
+        sound.lastTime = 0;
+        sound.setVoiceEnabled(true, 0, true, playbackRate);
+        sound.setMusicEnabled(true, 0, true, playbackRate);
+        btnVoice.classList.add('voice-active');
+        btnVoice.setAttribute('aria-pressed', 'true');
+        btnMusic.classList.add('active');
+        btnMusic.setAttribute('aria-pressed', 'true');
+        sound.syncAllTime(0, true);
+        lastSubKey = '';
+        syncUI(0);
+        renderFrame(0);
+      });
+    }
+
     btnVoice.addEventListener('click', () => {
+      dismissStartOverlay();
       const next = !sound.voiceOn;
       sound.setVoiceEnabled(next, currentTime, isPlaying && !isScrubbing, playbackRate);
       btnVoice.classList.toggle('voice-active', next);
@@ -2948,6 +3098,7 @@
     });
 
     btnMusic.addEventListener('click', () => {
+      dismissStartOverlay();
       const next = !sound.musicOn;
       sound.setMusicEnabled(next, currentTime, isPlaying && !isScrubbing, playbackRate);
       btnMusic.classList.toggle('active', next);

@@ -78,6 +78,72 @@
     transition: opacity 0.25s ease, border-color 0.35s ease;
   }
   .sub-pill.hidden { display: none; }
+
+  /* 1-Click Narrated Start Overlay (Lower-Middle Safe Zone) */
+  #start-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: 126px;
+    transform: translateX(-50%);
+    z-index: 26;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+  }
+  #start-overlay.dismissed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px) scale(0.97);
+  }
+  .start-btn {
+    appearance: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: rgba(5, 11, 24, 0.82);
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.58), 0 0 28px rgba(0, 229, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #eef6ff;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .start-btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    background: rgba(9, 18, 38, 0.92);
+    border-color: rgba(16, 245, 160, 0.82);
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.65), 0 0 36px rgba(0, 229, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .start-btn:active { transform: scale(0.98); }
+  .start-btn-main {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #f8fbff;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .start-btn-main .play-ico {
+    color: var(--cyan);
+    font-size: 13px;
+  }
+  .start-btn-sub {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: rgba(186, 230, 253, 0.78);
+  }
   .sub-pill .tag {
     display: inline-block;
     font-family: "SF Mono", ui-monospace, Menlo, monospace;
@@ -309,6 +375,13 @@
 <audio id="bgm" src="./audio/blastdrum.mp3" loop preload="metadata" muted></audio>
 <audio id="vo" src="./audio/blastdrum-vo.mp3" loop preload="metadata" muted></audio>
 
+<div id="start-overlay">
+  <button id="btnStartAudio" class="start-btn" type="button" aria-label="Watch with Voice and Music">
+    <span class="start-btn-main"><span class="play-ico" aria-hidden="true">▶</span>Watch with Voice &amp; Music</span>
+    <span class="start-btn-sub">60s Narrated Overview · Dreamwave Score</span>
+  </button>
+</div>
+
 <div class="hud" id="hud">
   <div class="sub-pill" id="subPill"></div>
   <div class="dock">
@@ -361,24 +434,24 @@
   'use strict';
 
   const DURATION = 60.0;
-  const VO_WINDOWS = [[0.45, 9.56], [11.45, 20.48], [22.45, 31.68], [36.45, 45.44], [48.45, 55.84]];
+  const VO_WINDOWS = [[0.45, 9.55], [11.45, 20.75], [22.45, 31.21], [36.45, 45.33], [48.45, 59.66]];
   const ACTS = [
     { id: 0, start: 0,  end: 11, num: '01', name: 'LETHAL TRIFECTA',  color: '#ff2a5f' },
     { id: 1, start: 11, end: 22, num: '02', name: 'OFFLINE LAB',      color: '#00e5ff' },
     { id: 2, start: 22, end: 36, num: '03', name: '2-TURN SLEEPER',   color: '#b76cff' },
     { id: 3, start: 36, end: 48, num: '04', name: 'INDEX & GATE',     color: '#10f5a0' },
-    { id: 4, start: 48, end: 60, num: '05', name: 'REVENUE ENGINE',   color: '#00e5ff' },
+    { id: 4, start: 48, end: 60, num: '05', name: 'PATH TO $1M ARR',  color: '#00e5ff' },
   ];
 
   const SUBTITLES = [
-    { t0: 0,    t1: 5.5,  simple: 'An AI agent connects untrusted input straight to privileged actions.', tech: 'Untrusted Input × AI Agent Brain × Privileged Sink.' },
-    { t0: 5.5,  t1: 11.0, simple: 'One sneaky email hijacks the agent and blasts private data out.',    tech: 'Prompt injection detonates an unguarded LLM exfil beam.' },
-    { t0: 11.0, t1: 22.0, simple: 'Blastdrum tests workflows inside a sealed, 100% offline glass dome.',  tech: 'n8n JSON & Dify YAML parsed offline — zero secrets, zero egress.' },
-    { t0: 22.0, t1: 28.5, simple: 'A dormant sleeper hides in AI memory, then strikes on Turn 2.',        tech: '2-turn ai_memory persistence wakes on benign follow-up query.' },
-    { t0: 28.5, t1: 36.0, simple: 'Six laser radar rings snap shut and freeze the hidden leak.',          tech: '6 engines lock: Trifecta, AST, Sleeper, Opaque, Expr, Canary.' },
-    { t0: 36.0, t1: 43.0, simple: 'Across 110 real AI workflows, nearly one in three failed.',            tech: 'Index: 110 workflows (75 n8n, 35 Dify) — 28.2% FAIL.' },
-    { t0: 43.0, t1: 48.0, simple: 'One crystal Schema Gate turns tainted chaos into clean green data.',   tech: 'Zero-tool LLM + strict enum JSON Schema Gate neutralizes taint.' },
-    { t0: 48.0, t1: 60.0, simple: 'Free CLI to Pro and Team plans — scaling past $2.3M ARR.',             tech: 'Free CLI · Pro $49/mo · Team $199/mo → 2,000 teams ($2.3M+ ARR).' },
+    { t0: 0,    t1: 5.5,  simple: 'Businesses connect AI agents directly to email, chat, and customer databases.', tech: 'Untrusted Input × AI Agent Brain × Privileged Sink.' },
+    { t0: 5.5,  t1: 11.0, simple: 'One sneaky incoming message can trick an agent into leaking private company data.', tech: 'Prompt injection detonates an unguarded LLM exfil beam.' },
+    { t0: 11.0, t1: 22.0, simple: 'Blastdrum tests AI workflows in an offline crash-test lab — zero passwords, zero internet.', tech: 'n8n JSON & Dify YAML parsed offline — zero secrets, zero egress.' },
+    { t0: 22.0, t1: 28.5, simple: 'It catches sneaky sleeper traps hiding in AI memory today that leak files tomorrow.', tech: '2-turn ai_memory persistence wakes on benign follow-up query.' },
+    { t0: 28.5, t1: 36.0, simple: 'Six detection rings snap shut to map and freeze every risky data path safely.', tech: '6 engines lock: Trifecta, AST, Sleeper, Opaque, Expr, Canary.' },
+    { t0: 36.0, t1: 43.0, simple: 'In our public test of 110 real AI workflows, nearly one in three failed.', tech: 'Index: 110 workflows (75 n8n, 35 Dify) — 28.2% FAIL.' },
+    { t0: 43.0, t1: 48.0, simple: 'That real-world proof brings builders and AI agencies straight to our door.', tech: 'Zero-tool LLM + strict enum JSON Schema Gate neutralizes taint.' },
+    { t0: 48.0, t1: 60.0, simple: 'Pro ($49) and Agency ($199) plans reach $1M ARR at 675 paid accounts in 24 months.', tech: 'Free CLI · Pro $49/mo · Agency $199/mo (25 clients) → 675 paid = $1.0M ARR / 24 mo.' },
   ];
 
   // Deterministic PRNG (Mulberry32)
@@ -1808,35 +1881,53 @@
   }
 
   // =========================================================================
-  // ACT V — MARKET & REVENUE ENGINE (48s – 60s)
+  // ACT V — VERIFIED PATH TO $1M ARR (48s – 60s)
   // =========================================================================
   function renderAct5(t, alpha) {
     if (alpha <= 0.005) return;
     const lt = clamp(t - 48.0, 0, 12.0);
-    const curveProg = easeOutCubic(invLerp(1.0, 6.2, lt));
-    const finale = smoothstep(7.8, 9.6, lt);
+    // Curve, callout & all 3 milestones appear EARLY (100% visible by t = 49.9s, holding through t = 60s)
+    const curveProg = easeOutCubic(invLerp(0.15, 1.85, lt));
+    const headAlpha = alpha * smoothstep(0.0, 0.75, lt);
 
-    // Clean single-line Header
-    const titleAlpha = alpha * smoothstep(0, 0.7, lt);
-    if (titleAlpha > 0.01) {
+    // Upper-Left Hero Lockup: PATH TO $1M ARR · $1.0M ARR · 24 MO
+    if (headAlpha > 0.01) {
+      const leftX = W * 0.08;
+      const topY = Math.max(80, H * 0.13);
+      drawGlow(leftX + 165, topY + 42, 130, '#00e5ff', headAlpha * 0.28);
+
       ctx.save();
-      ctx.globalAlpha = titleAlpha;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const titleY = Math.max(66, H * 0.105);
-      ctx.font = `800 ${Math.round(clamp(S * 0.04, 20, 38))}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
-      ctx.fillStyle = '#f8fbff';
-      ctx.shadowColor = 'rgba(0, 229, 255, 0.48)';
-      ctx.shadowBlur = 24;
-      ctx.fillText(finale > 0.5 ? 'BLASTDRUM · blastdrum.dev' : 'REVENUE ENGINE', W * 0.5, titleY);
+      ctx.globalAlpha = headAlpha;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+
+      ctx.font = `800 ${Math.round(clamp(W * 0.0115, 12, 15))}px "SF Mono", ui-monospace, Menlo, monospace`;
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillText('PATH TO $1M ARR', leftX, topY);
+
+      const bigSize = Math.round(clamp(W * 0.040, 32, 54));
+      ctx.font = `900 ${bigSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
+      const hGrad = ctx.createLinearGradient(leftX, topY + 20, leftX + 430, topY + 20 + bigSize);
+      hGrad.addColorStop(0, '#e0f2fe');
+      hGrad.addColorStop(0.5, '#00e5ff');
+      hGrad.addColorStop(1, '#10f5a0');
+      ctx.fillStyle = hGrad;
+      ctx.shadowColor = 'rgba(0, 229, 255, 0.35)';
+      ctx.shadowBlur = 16;
+      ctx.fillText('$1.0M ARR · 24 MO', leftX, topY + 22);
+
+      ctx.shadowBlur = 0;
+      ctx.font = `700 ${Math.round(clamp(W * 0.0095, 10.5, 13))}px "SF Mono", ui-monospace, Menlo, monospace`;
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.78)';
+      ctx.fillText('BLASTDRUM  ·  blastdrum.dev', leftX, topY + 28 + bigSize);
       ctx.restore();
     }
 
     // Sweeping Visual AI Automation Particle Rivers
-    const chartL = W * 0.11;
-    const chartR = W * 0.89;
-    const chartB = H * 0.68;
-    const chartT = H * 0.24;
+    const chartL = W * 0.10;
+    const chartR = W * 0.90;
+    const chartB = H * 0.685;
+    const chartT = H * 0.305;
     const chartW = chartR - chartL;
     const chartH = chartB - chartT;
 
@@ -1848,12 +1939,12 @@
       const mp = MARKET_PARTICLES[i];
       const u = (mp.offset + lt * mp.speed) % 1;
       const x = chartL + u * chartW;
-      const curveY = chartB - Math.pow(u, 1.85) * chartH * 0.88;
-      const laneOff = (mp.lane - 1) * 24 * (1 - u * 0.55) + mp.spread * 16;
-      const y = curveY + laneOff + Math.sin(u * 9 + t * 2.5 + mp.phase) * 6;
+      const curveY = chartB - (0.05 + 0.95 * Math.pow(u, 1.55)) * chartH;
+      const laneOff = (mp.lane - 1) * 20 * (1 - u * 0.55) + mp.spread * 14;
+      const y = curveY + laneOff + Math.sin(u * 9 + t * 2.5 + mp.phase) * 5;
       const col = laneColors[mp.lane];
 
-      ctx.globalAlpha = alpha * Math.sin(u * Math.PI) * 0.52;
+      ctx.globalAlpha = alpha * Math.sin(u * Math.PI) * 0.44;
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.arc(x, y, mp.size, 0, TAU);
@@ -1861,7 +1952,7 @@
     }
     ctx.restore();
 
-    // VOLUMETRIC CYAN -> EMERALD ARR CURVE
+    // VOLUMETRIC CYAN -> EMERALD $1M ARR CURVE
     if (curveProg > 0.01) {
       const pts = [];
       const steps = 64;
@@ -1869,7 +1960,7 @@
       for (let i = 0; i <= maxStep; i++) {
         const u = i / steps;
         const x = chartL + u * chartW;
-        const yNorm = 0.05 + 0.95 * Math.pow(u, 1.92);
+        const yNorm = 0.05 + 0.95 * Math.pow(u, 1.55);
         const y = chartB - yNorm * chartH;
         pts.push({ x, y, u });
       }
@@ -1883,7 +1974,7 @@
       ctx.closePath();
 
       const volGrad = ctx.createLinearGradient(chartL, chartT, chartR, chartB);
-      volGrad.addColorStop(0, `rgba(0, 229, 255, ${0.30 * alpha})`);
+      volGrad.addColorStop(0, `rgba(0, 229, 255, ${0.28 * alpha})`);
       volGrad.addColorStop(0.55, `rgba(16, 245, 160, ${0.24 * alpha})`);
       volGrad.addColorStop(1, 'rgba(0, 229, 255, 0.02)');
       ctx.fillStyle = volGrad;
@@ -1904,7 +1995,7 @@
       ctx.stroke();
 
       ctx.globalAlpha = alpha * 0.95;
-      ctx.lineWidth = 3.4;
+      ctx.lineWidth = 3.6;
       ctx.stroke();
 
       ctx.strokeStyle = '#ffffff';
@@ -1914,73 +2005,87 @@
       ctx.restore();
 
       const tip = pts[pts.length - 1];
-      drawGlow(tip.x, tip.y, 44, '#10f5a0', alpha * 0.88);
+      drawGlow(tip.x, tip.y, 40, '#10f5a0', alpha * 0.85);
 
       ctx.save();
-      ctx.globalAlpha = alpha * 0.32;
+      ctx.globalAlpha = alpha * 0.34;
       ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(chartL, chartB);
       ctx.lineTo(chartR, chartB);
       ctx.stroke();
       ctx.restore();
 
-      // Growth Milestones along curve: 100 -> 500 -> 2,000 teams -> $2.3M+ ARR
+      // 3 Verified Milestones: M6 · $125K (85 paid) -> M12 · $475K (320 paid) -> M24 · $1.0M (675 paid)
       const milestones = [
-        { u: 0.34, top: '100 TEAMS',  sub: '',            color: '#00e5ff' },
-        { u: 0.64, top: '500 TEAMS',  sub: '',            color: '#38bdf8' },
-        { u: 0.96, top: '$2.3M+ ARR', sub: '2,000 TEAMS', color: '#10f5a0', hero: true },
+        { u: 0.24, top: 'M6 · $125K',  sub: '85 paid',  color: '#00e5ff', hero: false },
+        { u: 0.58, top: 'M12 · $475K', sub: '320 paid', color: '#38bdf8', hero: false },
+        { u: 0.90, top: 'M24 · $1.0M', sub: '675 paid', color: '#10f5a0', hero: true  },
       ];
       for (const m of milestones) {
-        if (curveProg < m.u) continue;
-        const mFade = easeOutBack(invLerp(m.u, Math.min(1, m.u + 0.14), curveProg));
+        if (curveProg < m.u - 0.04) continue;
+        const mFade = easeOutBack(invLerp(m.u - 0.04, Math.min(1, m.u + 0.14), curveProg));
         const mx = chartL + m.u * chartW;
-        const my = chartB - (0.05 + 0.95 * Math.pow(m.u, 1.92)) * chartH;
+        const my = chartB - (0.05 + 0.95 * Math.pow(m.u, 1.55)) * chartH;
 
-        drawGlow(mx, my, m.hero ? 52 : 26, m.color, alpha * mFade * 0.82);
+        // Vertical guide beam down to axis
+        ctx.save();
+        ctx.globalAlpha = alpha * mFade * (m.hero ? 0.8 : 0.52);
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = m.hero ? 2.4 : 1.5;
+        ctx.setLineDash(m.hero ? [] : [4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mx, my + 8);
+        ctx.lineTo(mx, chartB);
+        ctx.stroke();
+        ctx.restore();
+
+        drawGlow(mx, my, m.hero ? 44 : 24, m.color, alpha * mFade * 0.82);
         ctx.save();
         ctx.globalAlpha = alpha * mFade;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(mx, my, m.hero ? 6.5 : 4.5, 0, TAU);
+        ctx.arc(mx, my, m.hero ? 6.5 : 4.8, 0, TAU);
         ctx.fill();
         ctx.strokeStyle = m.color;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(mx, my, m.hero ? 12 : 8.5, 0, TAU);
+        ctx.arc(mx, my, m.hero ? 11.5 : 8.5, 0, TAU);
         ctx.stroke();
 
-        ctx.textAlign = m.hero ? 'right' : 'center';
-        const tx = m.hero ? mx - 58 : mx;
-        const ty = m.hero ? my - 10 : my - 22;
-        ctx.font = `800 ${Math.round(clamp(S * (m.hero ? 0.042 : 0.020), m.hero ? 24 : 13, m.hero ? 38 : 17))}px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif`;
-        ctx.fillStyle = m.hero ? '#10f5a0' : '#f0f9ff';
-        ctx.shadowColor = m.color;
-        ctx.shadowBlur = m.hero ? 18 : 6;
-        ctx.fillText(m.top, tx, ty);
-
-        if (m.sub) {
-          ctx.shadowBlur = 0;
-          ctx.font = `700 ${Math.round(clamp(S * 0.0135, 10, 13))}px "SF Mono", ui-monospace, Menlo, monospace`;
-          ctx.fillStyle = 'rgba(224, 242, 254, 0.90)';
-          ctx.fillText(m.sub, tx, ty + 26);
-        }
+        // Paid accounts count cleanly below baseline
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = `800 ${m.hero ? 13 : 11.5}px "SF Mono", ui-monospace, Menlo, monospace`;
+        ctx.fillStyle = m.hero ? '#10f5a0' : '#cbd5e1';
+        ctx.fillText(m.sub, mx, chartB + 10);
         ctx.restore();
+
+        // Crisp milestone pill badge above curve dot
+        drawPillBadge(
+          mx, my - (m.hero ? 34 : 28),
+          m.top,
+          m.color,
+          m.hero ? '#a7f3d0' : '#f0f9ff',
+          alpha * mFade,
+          m.hero ? 13.5 : 12
+        );
       }
     }
 
-    // Compact sleek 3-tier pill row along base (no tall stacked monoliths)
-    const tiers = [
-      { xFrac: 0.27, delay: 1.5, text: 'FREE CLI · $0',  color: '#38bdf8' },
-      { xFrac: 0.50, delay: 2.5, text: 'PRO · $49/mo',   color: '#00e5ff' },
-      { xFrac: 0.73, delay: 3.5, text: 'TEAM · $199/mo', color: '#10f5a0' },
-    ];
-    const pillY = Math.min(H - 150, chartB + 42);
-    for (const tr of tiers) {
-      const p = easeOutCubic(invLerp(tr.delay, tr.delay + 0.9, lt));
-      if (p <= 0.01) continue;
-      drawPillBadge(W * tr.xFrac, pillY, tr.text, tr.color, '#f0f9ff', alpha * p, 11.5);
+    // Bottom Verified Economics Strip (clear above subtitle pill)
+    const footAlpha = alpha * easeOutCubic(invLerp(0.75, 1.65, lt));
+    if (footAlpha > 0.01) {
+      const footY = Math.min(H - 134, chartB + 56);
+      drawPillBadge(
+        W * 0.5, footY,
+        'FREE CLI → PRO $49 · AGENCY $199 (25 CLIENTS) · ~$124/MO AVG',
+        '#10f5a0',
+        '#e0f2fe',
+        footAlpha,
+        Math.round(clamp(W * 0.0095, 10.5, 12.5))
+      );
     }
   }
 
@@ -2352,6 +2457,16 @@
   const btnFs     = document.getElementById('btnFs');
   const chDots    = Array.from(document.querySelectorAll('.ch-dot'));
   const subBtns   = Array.from(document.querySelectorAll('#subMode button'));
+  const startOverlay = document.getElementById('start-overlay');
+  const btnStartAudio = document.getElementById('btnStartAudio');
+
+  function dismissStartOverlay() {
+    if (!startOverlay || startOverlay.dataset.dismissed === 'true') return;
+    startOverlay.dataset.dismissed = 'true';
+    startOverlay.classList.add('dismissed');
+    startOverlay.setAttribute('aria-hidden', 'true');
+    setTimeout(() => { startOverlay.style.display = 'none'; }, 240);
+  }
 
   function fmtTime(sec) {
     const s = Math.floor(clamp(sec, 0, DURATION));
@@ -2420,7 +2535,27 @@
     });
   });
 
+  if (btnStartAudio) {
+    btnStartAudio.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissStartOverlay();
+      playing = true;
+      icoPause.style.display = '';
+      icoPlay.style.display  = 'none';
+      simTime = 0;
+      sound.setVoiceEnabled(true, 0, true, speed);
+      sound.setMusicEnabled(true, 0, true, speed);
+      btnVoice.classList.add('voice-active');
+      btnVoice.setAttribute('aria-pressed', 'true');
+      btnMusic.classList.add('active');
+      btnMusic.setAttribute('aria-pressed', 'true');
+      sound.syncSeek(0);
+      updateSubtitle(0, true);
+    });
+  }
+
   btnVoice.addEventListener('click', () => {
+    dismissStartOverlay();
     const on = !sound.voiceOn;
     sound.setVoiceEnabled(on, simTime, playing && !scrubbing, speed);
     btnVoice.classList.toggle('voice-active', on);
@@ -2428,6 +2563,7 @@
   });
 
   btnMusic.addEventListener('click', () => {
+    dismissStartOverlay();
     const on = !sound.musicOn;
     sound.setMusicEnabled(on, simTime, playing && !scrubbing, speed);
     btnMusic.classList.toggle('active', on);

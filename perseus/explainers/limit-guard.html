@@ -394,6 +394,71 @@
       min-width: 40px;
     }
 
+    /* 1-Click Narrated Start Overlay (lower-middle safe zone) */
+    #start-overlay {
+      position: fixed;
+      left: 50%;
+      bottom: 116px;
+      transform: translateX(-50%);
+      z-index: 30;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    }
+
+    #start-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 8px) scale(0.97);
+    }
+
+    #start-audio-btn {
+      pointer-events: auto;
+      appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 11px 24px 10px;
+      border-radius: 999px;
+      background: rgba(7, 13, 25, 0.80);
+      border: 1px solid rgba(34, 211, 238, 0.54);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(34, 211, 238, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-family: var(--sans);
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    #start-audio-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: rgba(11, 22, 40, 0.90);
+      border-color: rgba(103, 232, 249, 0.85);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), 0 0 36px rgba(34, 211, 238, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    #start-audio-btn:active {
+      transform: scale(0.97);
+    }
+
+    .start-audio-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .start-audio-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
     @media (max-width: 860px) {
       .control-bar {
         gap: 6px;
@@ -414,10 +479,17 @@
   <audio id="bgm" src="./audio/limit-guard.mp3" loop preload="metadata" muted></audio>
   <audio id="vo" src="./audio/limit-guard-vo.mp3" loop preload="metadata" muted></audio>
 
+  <div id="start-overlay">
+    <button id="start-audio-btn" type="button" aria-label="Watch with Voice and Music">
+      <span class="start-audio-title">▶ Watch with Voice &amp; Music</span>
+      <span class="start-audio-sub">60s Narrated Overview · Dreamwave Score</span>
+    </button>
+  </div>
+
   <div class="hud-dock" id="hudDock">
     <div class="subtitle-pill" id="subtitlePill" aria-live="polite">
       <span class="sub-badge" id="subBadge">ACT I</span>
-      <span class="sub-text" id="subSimple">Like a pressurized hull cracking without warning.</span>
+      <span class="sub-text" id="subSimple">Every company running Jira Cloud has hidden ceiling limits.</span>
       <span class="sub-tech" id="subTech" style="display:none">698/700 fields · 19.9K options · 498/500 MB → HTTP 413</span>
     </div>
 
@@ -471,66 +543,66 @@
       // =========================================================================
       const DURATION = 60.0;
       const SPEEDS = [1, 1.25, 1.5];
-      const VO_WINDOWS = [[0.45, 9.46], [11.45, 21.20], [23.45, 33.37], [35.45, 45.48], [48.45, 57.35]];
+      const VO_WINDOWS = [[0.45, 9.15], [11.45, 19.97], [23.45, 31.08], [35.45, 44.38], [48.45, 58.16]];
 
       const CHAPTERS = [
         { id: 0, start: 0.0,  end: 11.0, roman: 'ACT I',   name: 'Pressure Fracture',   badge: 'alert' },
         { id: 1, start: 11.0, end: 23.0, roman: 'ACT II',  name: 'Orbital Radar',       badge: 'cyan' },
         { id: 2, start: 23.0, end: 35.0, roman: 'ACT III', name: '4-Stage Pipeline',    badge: 'cyan' },
         { id: 3, start: 35.0, end: 48.0, roman: 'ACT IV',  name: 'Blast-Radius Map',    badge: 'emerald' },
-        { id: 4, start: 48.0, end: 60.0, roman: 'ACT V',   name: 'Market & ARR',        badge: 'emerald' }
+        { id: 4, start: 48.0, end: 60.0, roman: 'ACT V',   name: 'Path to $1M ARR',     badge: 'emerald' }
       ];
 
       const SUBTITLES = [
         {
           t0: 0.0, t1: 6.9, act: 0,
-          simple: 'An overloaded Jira site quietly builds toward critical pressure.',
+          simple: 'Every company running Jira Cloud has hidden ceiling limits.',
           tech: '698/700 fields · 19.9K/20K options · 498/500 MB payload'
         },
         {
           t0: 6.9, t1: 11.0, act: 0,
-          simple: 'One extra field or comment cracks the hull with zero warning.',
+          simple: 'Hit one mid-day, and engineering teams suddenly freeze—unable to log work.',
           tech: 'HTTP 413 Payload Too Large · Enforced Jira Cloud ceilings fail hard'
         },
         {
           t0: 11.0, t1: 17.5, act: 1,
-          simple: 'Limit Guard sweeps your entire Jira site like deep-space radar.',
+          simple: 'Limit Guard works like aircraft warning radar across all 11 Jira limits.',
           tech: '11 Jira Cloud limits · Healthy <75% · Warning 75–89% · Critical ≥90%'
         },
         {
           t0: 17.5, t1: 23.0, act: 1,
-          simple: 'Everything stays locked inside Atlassian—nothing ever leaves.',
+          simple: 'Admins see danger coming weeks in advance—with zero data leaving Jira.',
           tech: '100% Pure Forge · Read-only · Zero egress · Runs on Atlassian'
         },
         {
           t0: 23.0, t1: 29.5, act: 2,
-          simple: 'Four async stages scan enterprise sites without ever timing out.',
+          simple: 'Instead of guessing what is safe to delete, it maps every hidden connection.',
           tech: 'Forge Async Queue: DISCOVER → GLOBAL → SPACES → DEPENDENCIES (600s)'
         },
         {
           t0: 29.5, t1: 35.0, act: 2,
-          simple: 'Smart pacing respects Jira traffic and keeps 90 days of history.',
+          simple: 'Unused clutter clears safely without ever breaking a live team.',
           tech: 'Retry-After deferral · Soft checkpointing · 90-day Forge SQL'
         },
         {
           t0: 35.0, t1: 42.5, act: 3,
-          simple: 'See every wire before you cut—clear orphans, shield live teams.',
+          simple: 'Runs completely inside Atlassian’s cloud—no external servers to babysit.',
           tech: 'Workflows, Screens, JQL Filters & Boards · Zero-Ref Cleanup'
         },
         {
           t0: 42.5, t1: 48.0, act: 3,
-          simple: 'Spot 500 MB ticket giants early and export safe cleanup packs.',
+          simple: 'No late-night firefighting—and 300,000+ Jira sites already need it.',
           tech: 'HTTP 413 Bloat Watchlist · OWASP-safe CSV & JSON Cleanup Pack'
         },
         {
           t0: 48.0, t1: 54.5, act: 4,
-          simple: 'Built for 300,000+ teams running on Atlassian Cloud every day.',
-          tech: 'Enterprise Marketplace trajectory: 40 → 150 → 500 sites'
+          simple: 'Simple Marketplace billing averages ~$300 a month per Jira site.',
+          tech: 'Marketplace Billing (~$300/mo avg) · <0.1% of 300,000+ Jira sites · $0 servers'
         },
         {
           t0: 54.5, t1: 60.0, act: 4,
-          simple: 'Zero servers, pure Forge margins, scaling to a $1.8M+ ARR engine.',
-          tech: 'Limit Guard for Jira Cloud · $1.8M+ ARR · Runs on Atlassian'
+          simple: 'Just 280 sites—under 0.1% of Jira Cloud—reaches $1.0M ARR in 24 months.',
+          tech: '30 → 115 → 280 sites (M6/M12/M24) · Verified $1.0M ARR roadmap'
         }
       ];
 
@@ -2378,13 +2450,13 @@
       }
 
       // =========================================================================
-      // 9. ACT V — MARKET & REVENUE ENGINE (48.0s – 60.0s)
+      // 9. ACT V — VERIFIED PATH TO $1M ARR (48.0s – 60.0s)
       // =========================================================================
       function renderAct5(t, alpha, S) {
         if (alpha <= 0.002) return;
         const local = clamp(t - 48.0, 0, 12.0);
-        const intro = easeOutCubic(clamp(local / 1.4, 0, 1));
-        const curveProg = easeInOutCubic(clamp((local - 0.6) / 4.8, 0, 1));
+        const intro = easeOutCubic(clamp(local / 0.85, 0, 1));
+        const curveProg = easeInOutCubic(clamp((local - 0.15) / 1.75, 0, 1));
 
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -2414,16 +2486,15 @@
         drawGlowCircle(W * 0.78, H * 0.44, 340 * S, '34,211,238', 0.18 * curveProg);
         ctx.restore();
 
-        // 2. Volumetric Cyan-to-Emerald ARR Ribbon Curve
+        // 2. Volumetric Cyan-to-Emerald $1M ARR Ribbon Curve (complete by t = 49.9s)
         const x0 = W * 0.10;
         const x1 = W * 0.88;
-        const yBase = H * 0.74;
-        const yPeak = H * 0.31;
+        const yBase = H * 0.72;
+        const yPeak = H * 0.33;
 
         function curvePt(u) {
           const x = lerp(x0, x1, u);
-          // Smooth exponential enterprise growth S-curve
-          const lift = Math.pow(u, 1.85);
+          const lift = Math.pow(u, 1.80);
           const y = lerp(yBase, yPeak, lift);
           return { x, y };
         }
@@ -2436,24 +2507,24 @@
           ctx.save();
           ctx.beginPath();
           const first = curvePt(0);
-          ctx.moveTo(first.x, yBase + 16 * S);
+          ctx.moveTo(first.x, yBase + 14 * S);
           for (let s = 0; s <= maxStep; s++) {
             const pt = curvePt((s / steps));
             ctx.lineTo(pt.x, pt.y);
           }
           const last = curvePt(maxStep / steps);
-          ctx.lineTo(last.x, yBase + 16 * S);
+          ctx.lineTo(last.x, yBase + 14 * S);
           ctx.closePath();
 
           const fillGrad = ctx.createLinearGradient(x0, yPeak, x1, yBase);
-          fillGrad.addColorStop(0, 'rgba(16,185,129,0.30)');
+          fillGrad.addColorStop(0, 'rgba(16,185,129,0.32)');
           fillGrad.addColorStop(0.55, 'rgba(34,211,238,0.12)');
           fillGrad.addColorStop(1, 'rgba(4,7,13,0.0)');
           ctx.fillStyle = fillGrad;
           ctx.fill();
           ctx.restore();
 
-          // Multi-layered glowing ribbon strokes (lighter optical bloom)
+          // Multi-layered glowing ribbon strokes
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           const lineGrad = ctx.createLinearGradient(x0, yBase, x1, yPeak);
@@ -2461,7 +2532,6 @@
           lineGrad.addColorStop(0.5, '#22d3ee');
           lineGrad.addColorStop(1, '#34d399');
 
-          // Soft wide glow pass
           ctx.beginPath();
           for (let s = 0; s <= maxStep; s++) {
             const pt = curvePt(s / steps);
@@ -2474,14 +2544,12 @@
           ctx.globalAlpha = alpha * 0.28;
           ctx.stroke();
 
-          // Crisp bright core ribbon
           ctx.globalAlpha = alpha * 0.98;
           ctx.lineWidth = 4.2 * S;
           ctx.shadowColor = '#34d399';
           ctx.shadowBlur = 18 * S;
           ctx.stroke();
 
-          // Leading glowing comet head
           drawGlowCircle(last.x, last.y, 26 * S, '52,211,153', 0.95);
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
@@ -2490,23 +2558,22 @@
           ctx.restore();
         }
 
-        // 3. Enterprise Milestone Beacons (40 → 150 → 500 Sites)
+        // 3. Verified $1M ARR Milestones (M6 -> M12 -> M24)
         const milestones = [
-          { u: 0.26, count: '40 SITES',  sub: 'YEAR 1 · SEED ENTERPRISE', arr: '$145K ARR' },
-          { u: 0.60, count: '150 SITES', sub: 'YEAR 2 · MARKETPLACE SCALE', arr: '$540K ARR' },
-          { u: 0.96, count: '500 SITES', sub: 'YEAR 3 · ENTERPRISE ENGINE', arr: '$1.8M+ ARR' }
+          { u: 0.25, top: 'M6 · $110K',  sub: '30 sites' },
+          { u: 0.59, top: 'M12 · $420K', sub: '115 sites' },
+          { u: 0.94, top: 'M24 · $1.0M', sub: '280 sites' }
         ];
 
         milestones.forEach((m, idx) => {
-          const mRev = easeOutBack(clamp((curveProg - m.u + 0.08) / 0.14, 0, 1));
+          const mRev = easeOutBack(clamp((curveProg - m.u + 0.14) / 0.16, 0, 1));
           if (mRev <= 0.01) return;
           const pt = curvePt(m.u);
 
-          // Vertical light stem down to baseline
           ctx.save();
           ctx.globalAlpha = alpha * mRev;
           const stemGrad = ctx.createLinearGradient(pt.x, pt.y, pt.x, yBase + 10 * S);
-          stemGrad.addColorStop(0, idx === 2 ? 'rgba(52,211,153,0.85)' : 'rgba(56,189,248,0.75)');
+          stemGrad.addColorStop(0, idx === 2 ? 'rgba(52,211,153,0.88)' : 'rgba(56,189,248,0.75)');
           stemGrad.addColorStop(1, 'rgba(56,189,248,0)');
           ctx.strokeStyle = stemGrad;
           ctx.lineWidth = 1.6 * S;
@@ -2517,80 +2584,88 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Beacon node
           ctx.fillStyle = '#ffffff';
           ctx.shadowColor = idx === 2 ? '#10b981' : '#22d3ee';
           ctx.shadowBlur = 14 * S;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, (idx === 2 ? 7 : 5.2) * S, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, (idx === 2 ? 7.2 : 5.4) * S, 0, Math.PI * 2);
           ctx.fill();
           ctx.shadowBlur = 0;
 
-          // Clean single-line milestone label (zero clutter sub-rows)
           ctx.textAlign = idx === 2 ? 'right' : 'center';
-          const tx = idx === 2 ? pt.x - 14 * S : pt.x;
-          const ty = idx === 2 ? pt.y - 24 * S : pt.y - 22 * S;
-          ctx.font = `800 ${Math.round((idx === 2 ? 17 : 14) * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = idx === 2 ? '#6ee7b7' : '#e2e8f0';
-          ctx.fillText(m.count, tx, ty);
+          const tx = idx === 2 ? pt.x - 10 * S : pt.x;
+          const ty = pt.y - 38 * S;
+          ctx.font = `900 ${Math.round((idx === 2 ? 19 : 16) * S)}px ${FONT_MONO}`;
+          ctx.fillStyle = idx === 2 ? '#6ee7b7' : '#f8fafc';
+          ctx.fillText(m.top, tx, ty);
+
+          ctx.font = `700 ${Math.round(12.5 * S)}px ${FONT_MONO}`;
+          ctx.fillStyle = idx === 2 ? '#a7f3d0' : '#94a3b8';
+          ctx.fillText(m.sub, tx, ty + 19 * S);
           ctx.restore();
         });
 
-        // 4. Giant Kinetic Rolling Odometers (Top-Left & Hero Apex)
+        // 4. Headline & Big $1.0M ARR · 24 MO Callout (top-left, visible by t = 49.8s)
         const leftX = Math.max(40, W * 0.065);
-        const odoProg = easeOutCubic(clamp((local - 0.5) / 4.2, 0, 1));
-        const sitesVal = Math.round(odoProg * 300000);
-        const arrVal = odoProg * 1.8;
+        const odoProg = easeOutCubic(clamp((local - 0.15) / 1.65, 0, 1));
+        const arrVal = lerp(0.11, 1.0, odoProg);
 
         drawEditorialHeadline(
           leftX,
-          H * 0.19,
-          'MARKET & ARR',
-          'Built to Scale.',
+          H * 0.175,
+          'ACT V · VERIFIED ROADMAP',
+          'PATH TO $1M ARR',
           '52,211,153',
-          clamp(local / 0.9, 0, 1),
+          clamp(local / 0.7, 0, 1),
           S,
           'left'
         );
 
-        // Rolling Odometer 1: 300,000+ Atlassian Cloud Sites
-        const odoY = H * 0.37;
+        const arrY = H * 0.34;
         ctx.save();
+        ctx.globalAlpha = alpha * smoothstep(0.15, 0.85, local);
         ctx.textAlign = 'left';
-        ctx.font = `900 ${Math.round(42 * S)}px ${FONT_MONO}`;
-        ctx.fillStyle = '#e0f2fe';
-        ctx.fillText(`${sitesVal.toLocaleString('en-US')}+`, leftX, odoY);
-        ctx.font = `700 ${Math.round(11 * S)}px ${FONT_MONO}`;
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillText('ATLASSIAN CLOUD SITES', leftX, odoY + 22 * S);
-
-        // Rolling Odometer 2: $1.8M+ ARR
-        const arrY = H * 0.53;
-        const arrGrad = ctx.createLinearGradient(leftX, arrY - 40 * S, leftX + 340 * S, arrY);
-        arrGrad.addColorStop(0, '#38bdf8');
+        const arrGrad = ctx.createLinearGradient(leftX, arrY - 36 * S, leftX + 460 * S, arrY);
+        arrGrad.addColorStop(0, '#ffffff');
         arrGrad.addColorStop(0.5, '#34d399');
-        arrGrad.addColorStop(1, '#a7f3d0');
+        arrGrad.addColorStop(1, '#38bdf8');
 
-        ctx.font = `900 ${Math.round(68 * S)}px ${FONT_SANS}`;
-        ctx.shadowColor = 'rgba(16,185,129,0.55)';
-        ctx.shadowBlur = 28 * S;
+        ctx.font = `900 ${Math.round(56 * S)}px ${FONT_SANS}`;
+        ctx.shadowColor = 'rgba(16,185,129,0.50)';
+        ctx.shadowBlur = 24 * S;
         ctx.fillStyle = arrGrad;
-        ctx.fillText(`$${arrVal.toFixed(1)}M+ ARR`, leftX, arrY);
+        ctx.fillText(`$${arrVal.toFixed(1)}M ARR · 24 MO`, leftX, arrY);
         ctx.shadowBlur = 0;
+
+        ctx.font = `700 ${Math.round(13.5 * S)}px ${FONT_MONO}`;
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText('280 PAID JIRA SITES · PURE FORGE MARGINS', leftX, arrY + 32 * S);
         ctx.restore();
 
-        // Final majestic lockup sheen (local 8.6s – 12.0s)
-        if (local > 8.6) {
-          const lockRev = easeOutCubic(clamp((local - 8.6) / 1.2, 0, 1));
+        // 5. Crisp bottom economics line (cleanly clear above subtitle pill & dock)
+        const footRev = smoothstep(0.6, 1.4, local);
+        if (footRev > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = alpha * footRev * 0.94;
+          ctx.textAlign = 'center';
+          ctx.font = `700 ${Math.round(13.5 * S)}px ${FONT_MONO}`;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText('<0.1% OF 300,000+ JIRA SITES · ~$300/MO AVG · $0 SERVERS', W * 0.5, H * 0.785);
+          ctx.restore();
+        }
+
+        // Top-right subtle brand badge
+        const lockRev = easeOutCubic(clamp((local - 1.2) / 0.9, 0, 1));
+        if (lockRev > 0.01) {
           ctx.save();
           ctx.globalAlpha = alpha * lockRev;
           ctx.textAlign = 'right';
           ctx.font = `800 ${Math.round(15 * S)}px ${FONT_MONO}`;
           ctx.fillStyle = '#f8fafc';
-          ctx.fillText('LIMIT GUARD', W - leftX, H * 0.18);
+          ctx.fillText('LIMIT GUARD', W - leftX, H * 0.17);
           ctx.font = `600 ${Math.round(11 * S)}px ${FONT_MONO}`;
           ctx.fillStyle = '#34d399';
-          ctx.fillText('RUNS ON ATLASSIAN', W - leftX, H * 0.18 + 22 * S);
+          ctx.fillText('RUNS ON ATLASSIAN', W - leftX, H * 0.17 + 20 * S);
           ctx.restore();
         }
 
@@ -2670,6 +2745,19 @@
       const subTech = document.getElementById('subTech');
       const hudDock = document.getElementById('hudDock');
       const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
+      const startOverlay = document.getElementById('start-overlay');
+      const startAudioBtn = document.getElementById('start-audio-btn');
+
+      function dismissStartOverlay() {
+        if (!startOverlay || startOverlay.classList.contains('is-hidden')) return;
+        startOverlay.classList.add('is-hidden');
+        startOverlay.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          if (startOverlay.classList.contains('is-hidden')) {
+            startOverlay.style.display = 'none';
+          }
+        }, 220);
+      }
 
       // Build 5 chapter dots on the timeline scrubber
       const dotEls = CHAPTERS.map((ch) => {
@@ -2787,16 +2875,37 @@
       });
 
       btnVoice.addEventListener('click', () => {
+        dismissStartOverlay();
         const on = audio.toggleVoice(state.t, state.playing, SPEEDS[state.speedIdx]);
         btnVoice.classList.toggle('active', on);
         btnVoice.setAttribute('aria-pressed', String(on));
       });
 
       btnMusic.addEventListener('click', () => {
+        dismissStartOverlay();
         const on = audio.toggleMusic(state.t, state.playing, SPEEDS[state.speedIdx]);
         btnMusic.classList.toggle('active', on);
         btnMusic.setAttribute('aria-pressed', String(on));
       });
+
+      if (startAudioBtn) {
+        startAudioBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismissStartOverlay();
+          const spd = SPEEDS[state.speedIdx];
+          state.playing = true;
+          state.t = 0;
+          if (!audio.voiceOn) audio.toggleVoice(0, true, spd);
+          if (!audio.musicOn) audio.toggleMusic(0, true, spd);
+          btnVoice.classList.add('active');
+          btnVoice.setAttribute('aria-pressed', 'true');
+          btnMusic.classList.add('active');
+          btnMusic.setAttribute('aria-pressed', 'true');
+          seek(0);
+          audio.syncTransport(0, true, spd);
+          syncHUD();
+        });
+      }
 
       btnFullscreen.addEventListener('click', () => {
         if (!document.fullscreenElement) {

@@ -430,6 +430,71 @@
     flex-shrink: 0;
   }
 
+  /* 1-Click Narrated Start Overlay (lower-middle safe zone) */
+  #start-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: 116px;
+    transform: translateX(-50%);
+    z-index: 30;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+  }
+
+  #start-overlay.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, 8px) scale(0.97);
+  }
+
+  #start-audio-btn {
+    pointer-events: auto;
+    appearance: none;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 11px 24px 10px;
+    border-radius: 999px;
+    background: rgba(7, 13, 24, 0.80);
+    border: 1px solid rgba(52, 211, 153, 0.54);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  #start-audio-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    background: rgba(11, 22, 38, 0.90);
+    border-color: rgba(110, 231, 183, 0.85);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), 0 0 36px rgba(52, 211, 153, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  #start-audio-btn:active {
+    transform: scale(0.97);
+  }
+
+  .start-audio-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.015em;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .start-audio-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+
   @media (max-width: 740px) {
     .cinema-chrome { padding: 0 10px 10px; gap: 7px; }
     .control-bar { height: 42px; padding: 0 8px; gap: 5px; }
@@ -446,11 +511,18 @@
 <audio id="bgm" src="./audio/cra-switch.mp3" loop preload="metadata" muted></audio>
 <audio id="vo" src="./audio/cra-switch-vo.mp3" loop preload="metadata" muted></audio>
 
+<div id="start-overlay">
+  <button id="start-audio-btn" type="button" aria-label="Watch with Voice and Music">
+    <span class="start-audio-title">▶ Watch with Voice &amp; Music</span>
+    <span class="start-audio-sub">60s Narrated Overview · Dreamwave Score</span>
+  </button>
+</div>
+
 <div class="cinema-chrome" id="chrome">
   <div class="subtitle-pill" id="subtitlePill" role="status" aria-live="polite">
     <span class="sub-tag danger" id="subTag">ACT I</span>
-    <span class="sub-layman" id="subSimple">A 24-hour legal clock starts the instant a component is exploited.</span>
-    <span class="sub-tech" id="subTech" style="display:none">EU CRA Art. 14 · 24h ENISA Early Warning · Up to €15M / 2.5%</span>
+    <span class="sub-layman" id="subSimple">Europe’s Cyber Resilience Act is already live—forcing 24-hour breach reports.</span>
+    <span class="sub-tech" id="subTech" style="display:none">EU CRA Art. 14 Active Now · 24h ENISA Early Warning · Up to €15M / 2.5%</span>
   </div>
 
   <div class="control-bar" id="controlBar" role="region" aria-label="Video Playback Controls">
@@ -470,7 +542,7 @@
         <button class="chapter-dot" data-act="1" data-time="11" data-label="II · Flip Switch" style="left:18.33%" type="button" aria-label="Act 2"></button>
         <button class="chapter-dot" data-act="2" data-time="22" data-label="III · 15m Radar" style="left:36.67%" type="button" aria-label="Act 3"></button>
         <button class="chapter-dot" data-act="3" data-time="36" data-label="IV · Vault & x402" style="left:60%" type="button" aria-label="Act 4"></button>
-        <button class="chapter-dot" data-act="4" data-time="47" data-label="V · $2.4M+ ARR" style="left:78.33%" type="button" aria-label="Act 5"></button>
+        <button class="chapter-dot" data-act="4" data-time="47" data-label="V · $1M ARR" style="left:78.33%" type="button" aria-label="Act 5"></button>
         <div class="timeline-thumb" id="timelineThumb"></div>
       </div>
     </div>
@@ -505,7 +577,7 @@
   // 1. CONSTANTS, STORY TIMELINE & SUBTITLE BEATS
   // =========================================================================
   const TOTAL_DURATION = 60.0;
-  const VO_WINDOWS = [[0.45, 9.07], [11.45, 19.22], [22.45, 34.45], [36.45, 44.82], [47.45, 56.65]];
+  const VO_WINDOWS = [[0.45, 9.16], [11.45, 18.84], [22.45, 30.10], [36.45, 44.12], [47.45, 58.83]];
   const VW = 1920;
   const VH = 1080;
 
@@ -514,64 +586,64 @@
     { id: 1, start: 11, end: 22, roman: 'ACT II',  title: 'FLIP THE SWITCH',     accent: '#10b981', tagClass: '' },
     { id: 2, start: 22, end: 36, roman: 'ACT III', title: '15-MIN RADAR',        accent: '#38bdf8', tagClass: 'cyan' },
     { id: 3, start: 36, end: 47, roman: 'ACT IV',  title: 'VAULT & x402',        accent: '#34d399', tagClass: '' },
-    { id: 4, start: 47, end: 60, roman: 'ACT V',   title: 'MARKET & ARR',        accent: '#fbbf24', tagClass: '' },
+    { id: 4, start: 47, end: 60, roman: 'ACT V',   title: 'PATH TO $1M ARR',     accent: '#fbbf24', tagClass: '' },
   ];
 
   const SUBTITLES = [
     {
       t0: 0, t1: 5.5, act: 0,
-      simple: 'A 24-hour legal clock starts the instant a component is exploited.',
-      tech: 'EU CRA Art. 14 · 24h ENISA Early Warning · Up to €15M / 2.5%'
+      simple: 'Europe’s Cyber Resilience Act is already live—forcing 24-hour breach reports.',
+      tech: 'EU CRA Art. 14 Active Now · 24h ENISA Early Warning · Up to €15M / 2.5%'
     },
     {
       t0: 5.5, t1: 11, act: 0,
-      simple: 'Every vendor shipping software to Europe faces a hard legal deadline.',
+      simple: 'Software vendors face up to €15M in fines for missing a single deadline.',
       tech: 'Active exploit → 24h Early Warning → 72h Detailed → 14d Final SRP'
     },
     {
       t0: 11, t1: 16.5, act: 1,
-      simple: 'Skip bloated dashboards—flip one switch directly on your repos.',
+      simple: 'Skip bloated compliance software—flip one simple switch on your code.',
       tech: 'Zero-UI GitHub & GitLab App · Lockfile-only webhooks, zero code exec'
     },
     {
       t0: 16.5, t1: 22, act: 1,
-      simple: 'Lockfiles stream straight to the global edge with zero installs.',
+      simple: 'CRA Switch guards every release automatically in the background.',
       tech: '0 external deps · Pure TS on Cloudflare Workers, D1, R2 & 15m Cron'
     },
     {
       t0: 22, t1: 27.5, act: 2,
-      simple: 'Three intel satellites sweep your dependency tree every 15 minutes.',
+      simple: 'Every 15 minutes it sweeps global threat feeds across your code.',
       tech: 'CISA KEV + ENISA EUVD + OSV/GHSA across CycloneDX 1.6 / SPDX'
     },
     {
       t0: 27.5, t1: 31.8, act: 2,
-      simple: 'When an exploit hits a leaf package, triage fires before you wake.',
+      simple: 'Real exploits are flagged before engineering teams even wake up.',
       tech: 'PURL hit → 4h Triage → 24h Early Warning · .cra-vex.json suppression'
     },
     {
       t0: 31.8, t1: 36, act: 2,
-      simple: 'Every status update gets stamped with a tamper-proof digital seal.',
+      simple: 'Ready-to-file regulator reports are built and sealed automatically.',
       tech: 'WebCrypto Ed25519 (cra-switch-v1) live at /.well-known/vex.json'
     },
     {
       t0: 36, t1: 41.5, act: 3,
-      simple: 'Regulator drafts and a 10-year vault lock in automatically.',
+      simple: 'It runs on ultra-cheap cloud infrastructure for pennies per customer.',
       tech: 'ENISA SRP JSON/XML/MD + 10-Yr WORM R2/S3 Lock & RFC-3161 TSA'
     },
     {
       t0: 41.5, t1: 47, act: 3,
-      simple: 'AI agents pay three cents in a flash to verify live compliance.',
+      simple: 'Turning a mandatory EU legal headache into high-margin recurring revenue.',
       tech: 'HTTP 402 → $0.03 Base USDC (eip155:8453) → 200 OK x402 attestation'
     },
     {
       t0: 47, t1: 53.5, act: 4,
-      simple: 'Two EU deadlines are sweeping across 250,000+ global vendors.',
-      tech: 'Sept 2026 (Art. 14) → Dec 2027 (Annex VII) · $49–$399 + $149–$899'
+      simple: 'Full EU enforcement hits Dec 2027 across 250,000+ software vendors.',
+      tech: 'Art. 14 Active Now → Dec 2027 Annex VII · $49/$149/$399 + Add-ons'
     },
     {
       t0: 53.5, t1: 60.5, act: 4,
-      simple: 'Zero-UI compliance scaling from 50 teams to $2.4M+ ARR.',
-      tech: '50 → 250 → 1,000 orgs · $5/mo edge base → $2.4M+ ARR · craswitch.dev'
+      simple: 'Just 335 companies reach $1.0M ARR by Q4 2027—for pennies per org.',
+      tech: '85 → 200 → 335 orgs (Q2/Q3/Dec 2027) · $1.0M ARR · Cloudflare Edge'
     },
   ];
 
@@ -1249,7 +1321,7 @@
         this.tone(1318.5, 0.45, 'sine', 0.08, 0.24);
       });
 
-      // Act V: Compliance Wave & $2.4M+ ARR Crest
+      // Act V: Compliance Wave & $1M ARR Crest
       triggerOnce('arr_crest', 54.0, () => {
         this.playChord([164.81, 246.94, 329.63, 415.30, 493.88, 659.25], 2.8, 0.055); // E major lush swell
       });
@@ -1604,9 +1676,9 @@
     }
 
     // 2) Colossal Orbital Countdown Ring & Vernier Dial framing the 24:00:00 Clock
-    const clockY = 425;
+    const clockY = 430;
     const dialScale = 1 - exitCompress * 0.45;
-    const dialRadius = 295 * dialScale;
+    const dialRadius = 250 * dialScale;
 
     ctx.save();
     ctx.translate(cx, clockY);
@@ -1708,18 +1780,30 @@
     ctx.fillText(clockStr, 0, 4);
     ctx.restore();
 
-    // 4) Kinetic Editorial Callouts (Max 3 elements: badge, hero clock, fine)
-    drawPillBadge(ctx, 'EU CRA ART. 14 · 24H DEADLINE', cx, 165, {
+    // 4) Kinetic Editorial Callouts (EU CRA ART. 14 · ACTIVE NOW + 24H DEADLINE + Fine)
+    drawPillBadge(ctx, 'EU CRA ART. 14 · ACTIVE NOW', cx, 134, {
       accent: '#ff2e55',
-      bg: 'rgba(26, 8, 16, 0.78)',
+      bg: 'rgba(26, 8, 16, 0.84)',
       textColor: '#ffe4e8',
       alpha: 1 - exitCompress,
-      fontSize: 15,
+      fontSize: 16,
     });
 
-    // Statutory fine headline
+    // Crisp 24H DEADLINE chronograph tag cleanly below the countdown digits inside the dial
+    drawKineticLabel(ctx, '24H DEADLINE', cx, clockY + 114, {
+      font: '800 22px "SF Mono", ui-monospace, Menlo, Consolas, monospace',
+      color: '#ffd480',
+      glowColor: 'rgba(255, 176, 32, 0.45)',
+      glowRadius: 14,
+      alpha: (1 - exitCompress),
+      progress: smoothstep(0.0, 0.7, localT + 0.5),
+      slideY: 10,
+      tracking: 3.2,
+    });
+
+    // Statutory fine headline (generous breathing room above start overlay & dock)
     const fineProg = smoothstep(0.0, 0.8, localT + 0.5);
-    drawKineticLabel(ctx, 'UP TO €15M OR 2.5% TURNOVER', cx, 805, {
+    drawKineticLabel(ctx, 'UP TO €15M OR 2.5% TURNOVER', cx, 742, {
       font: '800 36px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
       color: '#ffb020',
       glowColor: 'rgba(255, 176, 32, 0.5)',
@@ -2875,15 +2959,15 @@
   }
 
   // =========================================================================
-  // 12. ACT V (47–60s) — THE COMPLIANCE WAVE & REVENUE ENGINE
+  // 12. ACT V (47–60s) — VERIFIED PATH TO $1M ARR (Q4 2027)
   // =========================================================================
   function drawAct5(ctx, t, opacity) {
     if (opacity <= 0.005) return;
     const localT = clamp(t - 47.0, 0, 13.5);
-    const enterP = easeOutCubic(invLerp(0, 1.4, localT));
-    const waveProg = easeInOutCubic(invLerp(0.3, 6.4, localT));
-    const curveProg = easeOutCubic(invLerp(2.2, 7.6, localT));
-    const finaleP = smoothstep(6.8, 8.2, localT);
+    const enterP = easeOutCubic(invLerp(0, 0.85, localT));
+    const waveProg = easeInOutCubic(invLerp(0.15, 3.8, localT));
+    const curveProg = easeOutCubic(invLerp(0.25, 2.35, localT));
+    const calloutP = easeOutCubic(invLerp(0.2, 1.5, localT));
     const loopFade = smoothstep(12.2, 13.0, localT);
 
     ctx.save();
@@ -2920,13 +3004,13 @@
       wGrad.addColorStop(0.96, 'rgba(52, 211, 153, 0.42)');
       wGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.fillStyle = wGrad;
-      ctx.fillRect(waveFrontX - 180, 140, 200, 720);
+      ctx.fillRect(waveFrontX - 180, 140, 200, 680);
     }
     ctx.restore();
 
-    // 2) Regulatory Horizon Baseline: SEPT 2026 (Art. 14) -> DEC 2027 (CRA-File Annex VII)
-    const baseY = 795;
-    const x0 = 190, x1 = 1720;
+    // 2) Regulatory Horizon Baseline: ART. 14 ACTIVE NOW -> DEC 2027 FULL EU ENFORCEMENT
+    const baseY = 770;
+    const x0 = 185, x1 = 1735;
     ctx.save();
     ctx.globalAlpha = enterP;
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
@@ -2936,49 +3020,45 @@
     ctx.lineTo(x1, baseY);
     ctx.stroke();
 
-    // Two regulatory deadline pillars rising from horizon
-    const sepX = 430;
-    const decX = 1040;
-    const drawDeadlineBeacon = (bx, dateTxt, subTxt, col, activeP) => {
+    const drawDeadlineBeacon = (bx, dateTxt, col, activeP) => {
       if (activeP <= 0.02) return;
       ctx.save();
       ctx.globalAlpha = activeP;
-      const pGrad = ctx.createLinearGradient(bx, baseY, bx, baseY - 260);
+      const pGrad = ctx.createLinearGradient(bx, baseY, bx, baseY - 220);
       pGrad.addColorStop(0, `${col}cc`);
       pGrad.addColorStop(1, `${col}00`);
       ctx.strokeStyle = pGrad;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.2;
       ctx.setLineDash([6, 6]);
       ctx.beginPath();
       ctx.moveTo(bx, baseY);
-      ctx.lineTo(bx, baseY - 240 * activeP);
+      ctx.lineTo(bx, baseY - 200 * activeP);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.beginPath();
-      ctx.arc(bx, baseY, 7, 0, TAU);
+      ctx.arc(bx, baseY, 6.5, 0, TAU);
       ctx.fillStyle = col;
       ctx.fill();
-      drawGlow(ctx, col === '#38bdf8' ? 'cyan' : 'gold', bx, baseY, 26, 0.8 * activeP);
+      drawGlow(ctx, col === '#38bdf8' ? 'cyan' : 'gold', bx, baseY, 24, 0.8 * activeP);
 
-      ctx.font = '800 16px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+      ctx.font = '800 15px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = col;
       ctx.textAlign = 'center';
-      ctx.fillText(dateTxt, bx, baseY + 32);
+      ctx.fillText(dateTxt, bx, baseY + 30);
       ctx.restore();
     };
 
-    drawDeadlineBeacon(sepX, 'SEPT 2026', '', '#38bdf8', smoothstep(0.6, 1.8, localT));
-    drawDeadlineBeacon(decX, 'DEC 2027',  '', '#fbbf24', smoothstep(2.0, 3.2, localT));
+    drawDeadlineBeacon(330,  'ART. 14 · ACTIVE NOW', '#38bdf8', smoothstep(0.25, 1.0, localT));
+    drawDeadlineBeacon(1642, 'DEC 11, 2027 · FULL EU ENFORCEMENT', '#fbbf24', smoothstep(0.75, 1.65, localT));
     ctx.restore();
 
-    // 3) Soaring Volumetric Light-Curve (Core CRA Switch + CRA-File Expansion -> $2.4M+ ARR)
+    // 3) Soaring Volumetric Light-Curve (Core CRA Switch + Annex VII Expansion -> $1.0M ARR Q4 2027)
     const curveY = (u) => {
-      // Exponential-feeling smooth S-ramp from baseY up to summit y=250
-      return baseY - Math.pow(u, 1.85) * 535 - Math.sin(u * Math.PI) * 30;
+      return baseY - Math.pow(u, 1.75) * 455 - Math.sin(u * Math.PI) * 18;
     };
     const coreY = (u) => {
-      return baseY - Math.pow(u, 1.65) * 265 - u * 40;
+      return baseY - Math.pow(u, 1.62) * 235 - u * 30;
     };
 
     if (curveProg > 0.01) {
@@ -3002,7 +3082,7 @@
       ctx.fillStyle = cFill;
       ctx.fill();
 
-      // Layer 2: Stacked CRA-File Expansion ($149 - $899) golden-emerald aurora curtain
+      // Layer 2: Stacked Annex VII Expansion golden-emerald aurora curtain
       ctx.beginPath();
       for (let i = 0; i <= maxStep; i++) {
         const u = i / steps;
@@ -3016,7 +3096,7 @@
         ctx.lineTo(lerp(x0, x1, u), coreY(u));
       }
       ctx.closePath();
-      const eFill = ctx.createLinearGradient(x0, 240, x1, baseY);
+      const eFill = ctx.createLinearGradient(x0, 280, x1, baseY);
       eFill.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
       eFill.addColorStop(0.55, 'rgba(52, 211, 153, 0.28)');
       eFill.addColorStop(1, 'rgba(251, 191, 36, 0.44)');
@@ -3047,7 +3127,7 @@
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
-      const lineGrad = ctx.createLinearGradient(x0, baseY, x1, 240);
+      const lineGrad = ctx.createLinearGradient(x0, baseY, x1, 280);
       lineGrad.addColorStop(0, '#38bdf8');
       lineGrad.addColorStop(0.5, '#34d399');
       lineGrad.addColorStop(1, '#fde68a');
@@ -3065,77 +3145,95 @@
       const tipU = maxStep / steps;
       const tipX = lerp(x0, x1, tipU);
       const tipY = curveY(tipU);
-      drawGlow(ctx, 'gold', tipX, tipY, 85 + finaleP * 60, 0.95);
-      drawGlow(ctx, 'mint', tipX, tipY, 150 + finaleP * 75, 0.55);
+      drawGlow(ctx, 'gold', tipX, tipY, 90, 0.95);
+      drawGlow(ctx, 'mint', tipX, tipY, 155, 0.55);
 
-      // 4) Three Clean Milestone Beacons: 50 -> 250 -> 1,000 ORGS (no colliding sub-labels)
+      // 4) Three Verified $1M ARR Milestone Beacons (Q2 2027 -> Q3 2027 -> DEC 2027)
       const milestones = [
-        { u: 0.25, label: '50 ORGS',    col: '#38bdf8', glow: 'cyan' },
-        { u: 0.58, label: '250 ORGS',   col: '#34d399', glow: 'mint' },
-        { u: 0.94, label: '1,000 ORGS', col: '#fbbf24', glow: 'gold' },
+        { u: 0.25, top: 'Q2 2027 · $250K', sub: '85 orgs',  col: '#38bdf8', glow: 'cyan', align: 'center', dx: 0 },
+        { u: 0.60, top: 'Q3 2027 · $600K', sub: '200 orgs', col: '#34d399', glow: 'mint', align: 'center', dx: 0 },
+        { u: 0.94, top: 'DEC 2027 · $1.0M', sub: '335 orgs', col: '#fbbf24', glow: 'gold', align: 'right',  dx: 12 },
       ];
       milestones.forEach((ms) => {
         if (tipU < ms.u) return;
-        const mPop = easeOutBack(invLerp(ms.u, Math.min(1, ms.u + 0.1), tipU), 1.4);
+        const mPop = easeOutBack(invLerp(ms.u, Math.min(1, ms.u + 0.12), tipU), 1.35);
         const mx = lerp(x0, x1, ms.u);
         const my = curveY(ms.u);
         ctx.save();
         ctx.translate(mx, my);
         ctx.scale(mPop, mPop);
-        drawGlow(ctx, ms.glow, 0, 0, 36, 0.82);
+        drawGlow(ctx, ms.glow, 0, 0, 38, 0.85);
         ctx.beginPath();
-        ctx.arc(0, 0, 9.5, 0, TAU);
+        ctx.arc(0, 0, 10, 0, TAU);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.strokeStyle = ms.col;
         ctx.lineWidth = 3.2;
         ctx.stroke();
 
-        ctx.font = '800 17px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+        ctx.textAlign = ms.align;
+        ctx.font = '900 22px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
         ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.fillText(ms.label, 0, -26);
+        ctx.fillText(ms.top, ms.dx, -50);
+
+        ctx.font = '700 17px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+        ctx.fillStyle = ms.col;
+        ctx.fillText(ms.sub, ms.dx, -24);
         ctx.restore();
       });
 
       ctx.restore();
     }
 
-    // 5) Hero Finale: Colossal "$2.4M+ ARR" & Iconic CRA Switch Brand Lockup
-    if (finaleP > 0.01) {
-      const fScale = 0.86 + 0.14 * easeOutBack(finaleP, 1.2);
-      const hx = 685;
-      const hy = 355;
+    // 5) Upper-Left Headline & Hero "$1.0M ARR · Q4 2027" Callout (clearly visible by t = 49.5s!)
+    if (calloutP > 0.01) {
+      const lx = 175;
+      const arrVal = lerp(0.25, 1.0, calloutP);
 
       ctx.save();
-      ctx.globalAlpha = finaleP;
-      ctx.translate(hx, hy);
-      ctx.scale(fScale, fScale);
+      ctx.globalAlpha = calloutP;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
 
-      drawGlow(ctx, 'emerald', 0, 0, 260, 0.42 * finaleP);
-      drawGlow(ctx, 'gold', 80, -30, 180, 0.34 * finaleP);
+      drawGlow(ctx, 'emerald', lx + 260, 290, 260, 0.36 * calloutP);
+      drawGlow(ctx, 'gold', lx + 420, 265, 190, 0.28 * calloutP);
 
-      const arrGrad = ctx.createLinearGradient(0, -70, 0, 70);
+      ctx.font = '700 18px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('ACT V · VERIFIED ROADMAP', lx, 146);
+
+      ctx.font = '800 46px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText('PATH TO $1M ARR', lx, 198);
+
+      const arrGrad = ctx.createLinearGradient(lx, 235, lx + 760, 325);
       arrGrad.addColorStop(0.0, '#ffffff');
-      arrGrad.addColorStop(0.45, '#a7f3d0');
+      arrGrad.addColorStop(0.48, '#a7f3d0');
       arrGrad.addColorStop(1.0, '#fbbf24');
 
-      ctx.font = '900 132px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(52, 211, 153, 0.65)';
-      ctx.shadowBlur = 32;
+      ctx.font = '900 84px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif';
+      ctx.shadowColor = 'rgba(52, 211, 153, 0.55)';
+      ctx.shadowBlur = 28;
       ctx.fillStyle = arrGrad;
-      ctx.fillText('$2.4M+ ARR', 0, 0);
+      ctx.fillText(`$${arrVal.toFixed(1)}M ARR · Q4 2027`, lx, 286);
 
       ctx.shadowBlur = 0;
-      ctx.font = '700 20px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillText('CRA SWITCH  ·  CRASWITCH.DEV', 0, 86);
-
-      ctx.font = '600 14px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+      ctx.font = '700 19px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#34d399';
-      ctx.fillText('$49–$899/MO  ·  250K+ EU VENDORS', 0, 116);
+      ctx.fillText('CRA SWITCH  ·  335 COMPANIES  ·  250,000+ EU VENDORS', lx, 348);
+      ctx.restore();
+    }
+
+    // 6) Bottom Economics Summary Line (cleanly clear above subtitle pill & dock)
+    const footA = smoothstep(0.6, 1.5, localT);
+    if (footA > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = footA * 0.94;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 19px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('$49 / $149 / $399 + ANNEX VII · PENNIES/ORG CLOUDFLARE', VW * 0.5, 856);
       ctx.restore();
     }
 
@@ -3168,6 +3266,19 @@
   const subTag = document.getElementById('subTag');
   const subSimple = document.getElementById('subSimple');
   const subTech = document.getElementById('subTech');
+  const startOverlay = document.getElementById('start-overlay');
+  const startAudioBtn = document.getElementById('start-audio-btn');
+
+  function dismissStartOverlay() {
+    if (!startOverlay || startOverlay.classList.contains('is-hidden')) return;
+    startOverlay.classList.add('is-hidden');
+    startOverlay.setAttribute('aria-hidden', 'true');
+    setTimeout(() => {
+      if (startOverlay.classList.contains('is-hidden')) {
+        startOverlay.style.display = 'none';
+      }
+    }, 220);
+  }
 
   let viewW = window.innerWidth;
   let viewH = window.innerHeight;
@@ -3305,6 +3416,7 @@
   });
 
   btnVoice.addEventListener('click', () => {
+    dismissStartOverlay();
     const next = !audio.voiceOn;
     audio.setVoice(next, currentTime, isPlaying);
     btnVoice.classList.toggle('active', next);
@@ -3313,12 +3425,33 @@
   });
 
   btnMusic.addEventListener('click', () => {
+    dismissStartOverlay();
     const next = !audio.musicOn;
     audio.setMusic(next, currentTime, isPlaying);
     btnMusic.classList.toggle('active', next);
     btnMusic.setAttribute('aria-pressed', String(next));
     resetIdleTimer();
   });
+
+  if (startAudioBtn) {
+    startAudioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissStartOverlay();
+      currentTime = 0;
+      isPlaying = true;
+      lastFrameMs = performance.now();
+      audio.resetEvents();
+      audio.setVoice(true, 0, true);
+      audio.setMusic(true, 0, true);
+      btnVoice.classList.add('active');
+      btnVoice.setAttribute('aria-pressed', 'true');
+      btnMusic.classList.add('active');
+      btnMusic.setAttribute('aria-pressed', 'true');
+      updatePlayIcons();
+      seekTo(0);
+      resetIdleTimer();
+    });
+  }
 
   btnFullscreen.addEventListener('click', () => {
     const el = document.documentElement;

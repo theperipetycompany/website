@@ -374,6 +374,71 @@
       border-color: rgba(52, 211, 153, 0.44);
     }
 
+    /* 1-Click Narrated Start Overlay (lower-middle safe zone) */
+    #start-overlay {
+      position: fixed;
+      left: 50%;
+      bottom: 116px;
+      transform: translateX(-50%);
+      z-index: 30;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    }
+
+    #start-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 8px) scale(0.97);
+    }
+
+    #start-audio-btn {
+      pointer-events: auto;
+      appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 11px 24px 10px;
+      border-radius: 999px;
+      background: rgba(8, 15, 28, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.54);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    #start-audio-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: rgba(12, 24, 42, 0.88);
+      border-color: rgba(110, 231, 183, 0.85);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), 0 0 36px rgba(52, 211, 153, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    #start-audio-btn:active {
+      transform: scale(0.97);
+    }
+
+    .start-audio-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .start-audio-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
     @media (max-width: 720px) {
       #controls {
         gap: 5px;
@@ -396,10 +461,17 @@
 <body>
   <canvas id="stage" aria-label="Change Guard for Jira Cloud animated product film"></canvas>
 
+  <div id="start-overlay">
+    <button id="start-audio-btn" type="button" aria-label="Watch with Voice and Music">
+      <span class="start-audio-title">▶ Watch with Voice &amp; Music</span>
+      <span class="start-audio-sub">60s Narrated Overview · Dreamwave Score</span>
+    </button>
+  </div>
+
   <div id="hud">
     <div id="subtitle-pill" role="status" aria-live="polite">
       <span id="subtitle-dot"></span>
-      <span id="subtitle-text">Change Guard for Jira Cloud — Tamper-evident change compliance.</span>
+      <span id="subtitle-text">When a surprise audit hits, teams burn weeks digging through messy tickets.</span>
     </div>
 
     <div id="controls" role="toolbar" aria-label="Cinema playback controls">
@@ -452,65 +524,65 @@
     // 1. CONSTANTS, CHAPTERS, SUBTITLES & FACT DATA
     // =========================================================================
     const DURATION = 60.0;
-    const VO_WINDOWS = [[0.45, 9.12], [11.45, 19.86], [23.45, 33.94], [36.45, 45.44], [47.45, 57.52]];
+    const VO_WINDOWS = [[0.45, 8.72], [11.45, 20.47], [23.45, 32.48], [36.45, 44.48], [47.45, 58.13]];
     const CHAPTERS = [
       { id: 0, start: 0,  end: 11, name: 'I · Audit Storm',        accent: '#ef4444' },
       { id: 1, start: 11, end: 23, name: 'II · SHA-256 Vault',     accent: '#10b981' },
       { id: 2, start: 23, end: 36, name: 'III · 6 Laser Gates',    accent: '#38bdf8' },
       { id: 3, start: 36, end: 47, name: 'IV · Evidence Binder',   accent: '#34d399' },
-      { id: 4, start: 47, end: 60, name: 'V · Market & ARR',       accent: '#fbbf24' }
+      { id: 4, start: 47, end: 60, name: 'V · Path to $1M ARR',    accent: '#fbbf24' }
     ];
 
     const SUBTITLES = [
       {
         start: 0.0, end: 5.5, color: '#ef4444',
-        simple: 'A 48-hour audit hits—proving who approved each release turns to chaos.',
+        simple: 'When a surprise audit hits, teams burn weeks digging through messy tickets.',
         tech: 'SOC 2 · ISO 27001 · DORA — mutable Jira logs fail audit checks'
       },
       {
         start: 5.5, end: 11.0, color: '#f59e0b',
-        simple: 'Like proving every bridge bolt was inspected before traffic crossed.',
+        simple: 'Trying to prove every software update was properly approved turns to chaos.',
         tech: 'Self-approvals and post-deploy edits break change-control compliance'
       },
       {
         start: 11.0, end: 16.5, color: '#10b981',
-        simple: 'Change Guard freezes your exact release history inside a Jira vault.',
+        simple: 'Change Guard acts like a tamper-proof flight recorder built right inside Jira.',
         tech: 'Async Forge Events lock JQL populations directly in Forge SQL'
       },
       {
         start: 16.5, end: 23.0, color: '#fbbf24',
-        simple: 'Every ticket gets a tamper-proof seal—zero data leaves Jira.',
+        simple: 'It automatically locks every release record the moment it happens.',
         tech: 'RFC-8785 SHA-256 hash-chain · 100% Runs on Atlassian'
       },
       {
         start: 23.0, end: 29.2, color: '#ef4444',
-        simple: 'Six automated gates catch rogue self-approved releases instantly.',
+        simple: 'Six automatic checkpoints catch risky, self-approved changes instantly.',
         tech: 'Control 1 (SoD) blocks Approver == Implementer and quarantines'
       },
       {
         start: 29.2, end: 36.0, color: '#38bdf8',
-        simple: 'Compliant releases glide cleanly through all six verification gates.',
+        simple: 'Compliant updates pass right through with zero extra busywork for engineers.',
         tech: '6 Controls: SoD · Pre-Deploy · Workflow · PR · Rollback · Lock'
       },
       {
         start: 36.0, end: 42.2, color: '#34d399',
-        simple: 'Six auditor-ready files fold automatically into one verified binder.',
+        simple: 'Runs entirely inside Atlassian—zero servers to babysit and high margins.',
         tech: 'Formula-safe CSVs · HTML Exec Report · JSON · manifest.sha256'
       },
       {
         start: 42.2, end: 47.0, color: '#10b981',
-        simple: 'Auditors prove zero tampering in one click—days cut to seconds.',
+        simple: 'One-click audit proof plus built-in Atlassian billing out of the box.',
         tech: '1-click Verify Manifest UI + deterministic Random Sample Generator'
       },
       {
         start: 47.0, end: 54.0, color: '#fbbf24',
-        simple: 'Built for Jira Cloud teams scaling from startups to global enterprises.',
-        tech: 'Atlassian Marketplace ($2.25 → $0.20/user/mo) · 1.5× multi-instance'
+        simple: 'Atlassian bills up to $2.25 per user—averaging ~$675 a month per firm.',
+        tech: 'Atlassian Billing ($2.25 → $0.20/user) · ~$675/mo avg · $0 servers'
       },
       {
         start: 54.0, end: 60.0, color: '#34d399',
-        simple: 'Change Guard turns audit fear into a $2.5M+ ARR growth engine.',
-        tech: '25 → 100 → 350 Enterprise Orgs · $2.5M+ ARR trajectory'
+        simple: 'Just 125 mid-size firms reach $1.0M ARR within 24 months.',
+        tech: '15 → 55 → 125 orgs (M6/M12/M24) · Verified $1.0M ARR roadmap'
       }
     ];
 
@@ -1970,143 +2042,95 @@
     }
 
     // =========================================================================
-    // 9. ACT IV — ORIGAMI EVIDENCE BINDER (36.0s – 47.0s)
+    // 9. ACT IV — VERIFIED EVIDENCE BINDER & PURE FORGE MARGIN (36.0s – 47.0s)
     // =========================================================================
-    function drawOrigamiSheet(sh, idx, local, cx, cy) {
-      // Phase 1 (0..4.2s): 6 sheets soar in and fan gracefully in 3D space
-      // Phase 2 (4.2..7.0s): Origami fold inward along 3D axes into central core
-      const enter = easeOutBack(invLerp(0.2 + idx * 0.28, 1.45 + idx * 0.28, local), 1.35);
-      const fold = easeInOutCubic(invLerp(4.2 + idx * 0.16, 6.45 + idx * 0.12, local));
-      if (enter <= 0.01 || fold >= 0.995) return;
-
-      const fanRadius = 435 * S;
-      const fanAng = sh.angle * (1 - fold);
-      const targetX = cx + Math.sin(fanAng) * fanRadius * (1 - fold);
-      const targetY = cy + (Math.cos(fanAng) - 0.80) * -135 * S * (1 - fold) + Math.sin(local * 2.2 + idx) * 7 * S * (1 - fold);
-
-      const startY = cy + 360 * S;
-      const x = lerp(cx + (idx - 2.5) * 140 * S, targetX, clamp(enter, 0, 1));
-      const y = lerp(startY, targetY, clamp(enter, 0, 1));
-
-      // 3D foreshortening as each sheet folds like origami
-      const yaw = sh.angle * 0.48 + fold * (idx % 2 === 0 ? 1.42 : -1.42);
-      const scaleX = Math.max(0.08, Math.cos(yaw));
-      const tilt = sh.angle * 0.22 * (1 - fold) + fold * (idx - 2.5) * 0.28;
-      const alpha = clamp(enter, 0, 1) * (1 - smoothstep(0.78, 1.0, fold));
-
-      const w = 138 * S;
-      const h = 178 * S;
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(tilt);
-      ctx.scale(scaleX * (1 - fold * 0.45), 1 - fold * 0.35);
-      ctx.globalAlpha = alpha;
-
-      // Translucent luminous sheet body
-      roundRectPath(-w * 0.5, -h * 0.5, w, h, 12 * S);
-      const grad = ctx.createLinearGradient(-w * 0.5, -h * 0.5, w * 0.5, h * 0.5);
-      grad.addColorStop(0, 'rgba(13, 25, 42, 0.88)');
-      grad.addColorStop(1, 'rgba(7, 15, 28, 0.80)');
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // Golden fold crease sheen
-      ctx.lineWidth = (1.8 + fold * 2.2) * S;
-      ctx.strokeStyle = fold > 0.35 ? '#fbbf24' : sh.color;
-      ctx.stroke();
-
-      // Diagonal origami crease line
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.12 + fold * 0.35})`;
-      ctx.lineWidth = 1 * S;
-      ctx.beginPath();
-      ctx.moveTo(-w * 0.5, -h * 0.15);
-      ctx.lineTo(w * 0.5, h * 0.25);
-      ctx.stroke();
-
-      // Crisp sheet filename & minimalist geometric data glyph
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = `700 ${Math.round(10.5 * S)}px ${FONT_MONO}`;
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillText(sh.title, 0, -h * 0.22);
-
-      // Luminous abstract rows
-      for (let r = 0; r < 4; r++) {
-        const ry = h * (-0.02 + r * 0.09);
-        const rw = w * (0.68 - (r % 3) * 0.14);
-        ctx.fillStyle = r === 0 ? sh.color : 'rgba(148, 163, 184, 0.28)';
-        ctx.globalAlpha = alpha * (r === 0 ? 0.72 : 0.45);
-        ctx.fillRect(-w * 0.35, ry, rw, 3.2 * S);
-      }
-
-      ctx.restore();
-    }
-
     function drawVerifiedEmblem(cx, cy, local) {
-      const pop = easeSpring(invLerp(6.2, 7.6, local));
+      const pop = easeSpring(invLerp(0.2, 1.45, local));
       if (pop <= 0.01) return;
 
-      // Tilt into horizontal floor disc during final transition (local = 9.8..11.0)
-      const tiltP = easeInOutCubic(invLerp(9.8, 11.0, local));
-      const scaleY = lerp(1.0, 0.30, tiltP);
-      const shiftY = lerp(0, 155 * S, tiltP);
-      const fade = 1 - smoothstep(10.5, 11.0, local);
+      // Tilt into subtle perspective only at the very end of Act IV (local = 10.1..11.0)
+      const tiltP = easeInOutCubic(invLerp(10.1, 11.0, local));
+      const scaleY = lerp(1.0, 0.35, tiltP);
+      const shiftY = lerp(0, 120 * S, tiltP);
+      const fade = 1 - smoothstep(10.45, 11.0, local);
+      const pulse = 1 + Math.sin(local * 2.6) * 0.025;
 
-      // 3 concentric emerald shockwaves on seal lock
-      const lockAge = local - 6.35;
-      if (lockAge > 0) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        for (let w = 0; w < 3; w++) {
-          const p = invLerp(w * 0.38, w * 0.38 + 2.2, lockAge);
-          if (p <= 0 || p >= 1) continue;
-          const r = (55 + easeOutCubic(p) * 440) * S;
-          ctx.strokeStyle = w === 1
-            ? `rgba(251, 191, 36, ${(1 - p) * 0.55 * fade})`
-            : `rgba(52, 211, 153, ${(1 - p) * 0.65 * fade})`;
-          ctx.lineWidth = (3.4 - p * 2.5) * S;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy + shiftY, r, r * scaleY, 0, 0, TAU);
-          ctx.stroke();
-        }
-        ctx.restore();
+      // Periodic luminous emerald & gold verification shockwaves
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let w = 0; w < 3; w++) {
+        const p = ((local * 0.36 + w / 3) % 1);
+        const r = (92 + easeOutCubic(p) * 320) * S;
+        ctx.strokeStyle = w === 1
+          ? `rgba(251, 191, 36, ${(1 - p) * 0.42 * fade * pop})`
+          : `rgba(52, 211, 153, ${(1 - p) * 0.52 * fade * pop})`;
+        ctx.lineWidth = (2.6 - p * 1.8) * S;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + shiftY, r, r * scaleY, 0, 0, TAU);
+        ctx.stroke();
       }
 
-      drawGlow(GLOW.emerald, cx, cy + shiftY, 240 * S * pop, 0.68 * fade);
-      drawGlow(GLOW.gold, cx, cy + shiftY, 130 * S * pop, 0.45 * fade);
+      // 6 sleek radial proof beams converging from orbital nodes into the central seal
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU + local * 0.24;
+        const orbR = 232 * S;
+        const nx = cx + Math.cos(a) * orbR;
+        const ny = cy + shiftY + Math.sin(a) * orbR * 0.72 * scaleY;
+        const beamGrad = ctx.createLinearGradient(nx, ny, cx, cy + shiftY);
+        beamGrad.addColorStop(0, i % 2 === 0 ? 'rgba(56, 189, 248, 0.0)' : 'rgba(251, 191, 36, 0.0)');
+        beamGrad.addColorStop(0.55, i % 2 === 0 ? `rgba(52, 211, 153, ${0.42 * fade * pop})` : `rgba(251, 191, 36, ${0.38 * fade * pop})`);
+        beamGrad.addColorStop(1, `rgba(167, 243, 208, ${0.72 * fade * pop})`);
+        ctx.strokeStyle = beamGrad;
+        ctx.lineWidth = 1.8 * S;
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.lineTo(cx, cy + shiftY);
+        ctx.stroke();
+
+        // Luminous orbital proof node
+        drawGlow(i % 2 === 0 ? GLOW.cyan : GLOW.gold, nx, ny, 22 * S * pop, 0.65 * fade);
+        ctx.fillStyle = i % 2 === 0 ? '#7dd3fc' : '#fde68a';
+        ctx.beginPath();
+        ctx.arc(nx, ny, 4.2 * S * pop, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Rich layered volumetric aura behind central binder seal
+      drawGlow(GLOW.emerald, cx, cy + shiftY, 285 * S * pop * pulse, 0.72 * fade);
+      drawGlow(GLOW.gold, cx, cy + shiftY, 165 * S * pop * pulse, 0.44 * fade);
 
       ctx.save();
       ctx.translate(cx, cy + shiftY);
-      ctx.scale(pop, pop * scaleY);
+      ctx.scale(pop * pulse, pop * pulse * scaleY);
       ctx.globalAlpha = fade;
 
       // Outer rotating gold verification ring
       ctx.save();
-      ctx.rotate(local * 0.65);
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
-      ctx.lineWidth = 2.6 * S;
-      ctx.setLineDash([14 * S, 8 * S]);
+      ctx.rotate(local * 0.52);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.88)';
+      ctx.lineWidth = 3 * S;
+      ctx.setLineDash([18 * S, 9 * S]);
       ctx.beginPath();
-      ctx.arc(0, 0, 118 * S, 0, TAU);
+      ctx.arc(0, 0, 146 * S, 0, TAU);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
 
       // Inner counter-rotating emerald precision ring
       ctx.save();
-      ctx.rotate(-local * 0.9);
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.72)';
-      ctx.lineWidth = 2 * S;
-      ctx.setLineDash([4 * S, 6 * S]);
+      ctx.rotate(-local * 0.78);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.78)';
+      ctx.lineWidth = 2.2 * S;
+      ctx.setLineDash([5 * S, 7 * S]);
       ctx.beginPath();
-      ctx.arc(0, 0, 100 * S, 0, TAU);
+      ctx.arc(0, 0, 124 * S, 0, TAU);
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
 
-      // Hexagonal cryptographic shield
-      const hr = 82 * S;
+      // Bold luminous hexagonal Verified Evidence Binder shield
+      const hr = 102 * S;
       ctx.beginPath();
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * TAU - Math.PI / 2;
@@ -2115,26 +2139,41 @@
       }
       ctx.closePath();
       const sGrad = ctx.createLinearGradient(-hr, -hr, hr, hr);
-      sGrad.addColorStop(0, '#072a23');
-      sGrad.addColorStop(0.55, '#0b1929');
-      sGrad.addColorStop(1, '#092e26');
+      sGrad.addColorStop(0, '#09382e');
+      sGrad.addColorStop(0.5, '#0b1e30');
+      sGrad.addColorStop(1, '#083a2d');
       ctx.fillStyle = sGrad;
       ctx.fill();
-      ctx.lineWidth = 3.2 * S;
+      ctx.lineWidth = 3.8 * S;
       ctx.strokeStyle = '#34d399';
       ctx.stroke();
 
-      // Animated checkmark draw-on
-      const chk = easeOutCubic(invLerp(6.55, 7.25, local));
+      // Subtle inner gold hex rim
+      const ir = 84 * S;
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * TAU - Math.PI / 2;
+        if (k === 0) ctx.moveTo(Math.cos(a) * ir, Math.sin(a) * ir);
+        else ctx.lineTo(Math.cos(a) * ir, Math.sin(a) * ir);
+      }
+      ctx.closePath();
+      ctx.lineWidth = 1.4 * S;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.stroke();
+
+      // Animated bold checkmark draw-on (completes cleanly by local = 1.3s)
+      const chk = easeOutCubic(invLerp(0.55, 1.35, local));
       if (chk > 0.01) {
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 7 * S;
+        ctx.shadowColor = '#34d399';
+        ctx.shadowBlur = 16 * S;
+        ctx.lineWidth = 8.5 * S;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.beginPath();
-        const p0x = -26 * S, p0y = 2 * S;
-        const p1x = -7 * S,  p1y = 22 * S;
-        const p2x = 30 * S,  p2y = -20 * S;
+        const p0x = -30 * S, p0y = -4 * S;
+        const p1x = -8 * S,  p1y = 18 * S;
+        const p2x = 34 * S,  p2y = -28 * S;
         if (chk < 0.42) {
           const u = chk / 0.42;
           ctx.moveTo(p0x, p0y);
@@ -2146,23 +2185,35 @@
           ctx.lineTo(lerp(p1x, p2x, u), lerp(p1y, p2y, u));
         }
         ctx.stroke();
+        ctx.shadowBlur = 0;
       }
+
+      // Micro-stamp inside lower shield
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `800 ${Math.round(11 * S)}px ${FONT_MONO}`;
+      ctx.fillStyle = '#fbbf24';
+      drawTrackedText('SEALED · SHA-256', 0, 44 * S, 1.6 * S, 'center');
       ctx.restore();
 
-      // Kinetic stamp beneath emblem
-      const labelA = smoothstep(7.0, 7.6, local) * (1 - smoothstep(9.6, 10.3, local));
+      // Bold centered callouts cleanly below the Verified Evidence Binder seal
+      const labelA = smoothstep(0.65, 1.4, local) * (1 - smoothstep(9.9, 10.6, local));
       if (labelA > 0.01) {
         ctx.save();
         ctx.globalAlpha = labelA;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `900 ${Math.round(32 * S)}px ${FONT_SANS}`;
-        ctx.fillStyle = '#ecfdf5';
-        drawTrackedText('VERIFIED · ZERO TAMPERING', cx, cy + 158 * S, 1.5 * S, 'center');
 
-        ctx.font = `700 ${Math.round(11.5 * S)}px ${FONT_MONO}`;
+        ctx.font = `900 ${Math.round(31 * S)}px ${FONT_SANS}`;
+        ctx.fillStyle = '#ecfdf5';
+        ctx.shadowColor = 'rgba(52, 211, 153, 0.45)';
+        ctx.shadowBlur = 18 * S;
+        drawTrackedText('1-CLICK AUDIT PROOF', cx, cy + 168 * S, 1.6 * S, 'center');
+        ctx.shadowBlur = 0;
+
+        ctx.font = `800 ${Math.round(15 * S)}px ${FONT_MONO}`;
         ctx.fillStyle = '#fbbf24';
-        drawTrackedText('1-CLICK MANIFEST PROOF', cx, cy + 188 * S, 2.0 * S, 'center');
+        drawTrackedText('$0 SERVERS · HIGH MARGIN', cx, cy + 204 * S, 2.2 * S, 'center');
         ctx.restore();
       }
     }
@@ -2170,37 +2221,32 @@
     function renderAct4(t) {
       const local = t - 36.0; // 0..11.0
       const cx = W * 0.5;
-      const cy = (H - 54) * 0.50;
+      const cy = (H - 54) * 0.46;
 
-      // Soft radial fold flash as all 6 sheets lock together at local = 6.2
-      const flash = Math.exp(-Math.pow((local - 6.3) * 3.4, 2));
+      // Soft entrance flash when seal locks in at local = 0.8s
+      const flash = Math.exp(-Math.pow((local - 0.85) * 3.0, 2));
       if (flash > 0.01) {
-        drawGlow(GLOW.emerald, cx, cy, 380 * S * flash, 0.72 * flash);
-        drawGlow(GLOW.white, cx, cy, 190 * S * flash, 0.65 * flash);
+        drawGlow(GLOW.emerald, cx, cy, 360 * S * flash, 0.65 * flash);
+        drawGlow(GLOW.white, cx, cy, 180 * S * flash, 0.55 * flash);
       }
 
-      // Draw all 6 luminous origami sheets
-      for (let i = 0; i < SHEETS.length; i++) {
-        drawOrigamiSheet(SHEETS[i], i, local, cx, cy + 16 * S);
-      }
+      // Bold centered luminous Verified Evidence Binder seal
+      drawVerifiedEmblem(cx, cy, local);
 
-      // Verified cryptographic emblem
-      drawVerifiedEmblem(cx, cy - 12 * S, local);
-
-      // Act IV Kinetic Title (clean, calm keynote framing)
+      // Act IV Kinetic Title
       drawKineticTitle({
-        eyebrow: 'ACT IV · 6-FILE ARCHIVE',
-        title: local < 6.2 ? 'ORIGAMI EVIDENCE BINDER' : 'CRYPTOGRAPHICALLY SEALED',
-        y: H * 0.14,
-        enter: invLerp(0.3, 1.3, local),
+        eyebrow: 'ACT IV · PURE FORGE ECONOMICS',
+        title: 'VERIFIED EVIDENCE BINDER',
+        y: H * 0.135,
+        enter: invLerp(0.15, 1.05, local),
         exit: invLerp(9.9, 10.7, local),
         accent: '#34d399',
-        titleSize: 50
+        titleSize: 48
       });
     }
 
     // =========================================================================
-    // 10. ACT V — MARKET & REVENUE SURGE (47.0s – 60.0s)
+    // 10. ACT V — VERIFIED PATH TO $1M ARR (47.0s – 60.0s)
     // =========================================================================
     function draw3DGlassBar(x, baseY, w, h, colorTop, colorBot, labelTop, labelBot, alpha) {
       if (h < 2 || alpha <= 0.01) return;
@@ -2255,14 +2301,14 @@
       // Top milestone figure cleanly clear above top face & ARR ribbon
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `900 ${Math.round(24 * S)}px ${FONT_SANS}`;
+      ctx.font = `900 ${Math.round(21 * S)}px ${FONT_SANS}`;
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(labelTop, x + w * 0.5 + depthX * 0.45, baseY - h - 42 * S);
+      ctx.fillText(labelTop, x + w * 0.5 + depthX * 0.45, baseY - h - 40 * S);
 
       // Bottom milestone label
-      ctx.font = `700 ${Math.round(11.5 * S)}px ${FONT_MONO}`;
+      ctx.font = `700 ${Math.round(12 * S)}px ${FONT_MONO}`;
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillText(labelBot, x + w * 0.5, baseY + 24 * S);
+      ctx.fillText(labelBot, x + w * 0.5, baseY + 22 * S);
 
       ctx.restore();
     }
@@ -2270,12 +2316,12 @@
     function renderAct5(t) {
       const local = t - 47.0; // 0..13.0
       const cx = W * 0.5;
-      const horizonY = (H - 54) * 0.74;
-      const chartFade = 1 - smoothstep(8.6, 9.8, local);
+      const horizonY = (H - 54) * 0.75;
+      const chartFade = 1 - smoothstep(12.2, 13.0, local);
 
       // Sweeping perspective ground grid
       ctx.save();
-      ctx.globalAlpha = 0.52 * (0.4 + 0.6 * chartFade);
+      ctx.globalAlpha = 0.48 * chartFade;
       for (let i = -8; i <= 8; i++) {
         ctx.strokeStyle = 'rgba(16, 185, 129, 0.22)';
         ctx.lineWidth = 1.2 * S;
@@ -2295,34 +2341,34 @@
       }
       ctx.restore();
 
-      // Main volumetric growth stage (local = 0.0 .. 9.8)
+      // Verified $1M ARR roadmap — fully visible cleanly by t = 50s (local = 3.0) and holding through t = 60s
       if (chartFade > 0.01) {
-        const leftX = cx - 340 * S;
-        const midX = cx - 48 * S;
-        const rightX = cx + 244 * S;
+        const leftX = cx - 355 * S;
+        const midX = cx - 46 * S;
+        const rightX = cx + 260 * S;
         const barW = 92 * S;
 
-        const b1 = easeSpring(invLerp(0.8, 2.2, local));
-        const b2 = easeSpring(invLerp(1.6, 3.0, local));
-        const b3 = easeSpring(invLerp(2.4, 3.9, local));
+        const b1 = easeSpring(invLerp(0.3, 1.3, local));
+        const b2 = easeSpring(invLerp(0.75, 1.8, local));
+        const b3 = easeSpring(invLerp(1.2, 2.3, local));
 
-        const h1 = 88 * S * b1;
-        const h2 = 164 * S * b2;
-        const h3 = 258 * S * b3;
+        const h1 = 76 * S * b1;
+        const h2 = 152 * S * b2;
+        const h3 = 236 * S * b3;
 
-        draw3DGlassBar(leftX,  horizonY, barW, h1, 'rgba(56, 189, 248, 0.78)', 'rgba(14, 116, 144, 0.30)', '$250K',  '25 ORGS',  chartFade);
-        draw3DGlassBar(midX,   horizonY, barW, h2, 'rgba(16, 185, 129, 0.85)', 'rgba(6, 95, 70, 0.34)',   '$900K',  '100 ORGS', chartFade);
-        draw3DGlassBar(rightX, horizonY, barW, h3, 'rgba(251, 191, 36, 0.90)', 'rgba(16, 185, 129, 0.38)', '$2.5M+', '350 ORGS', chartFade);
+        draw3DGlassBar(leftX,  horizonY, barW, h1, 'rgba(56, 189, 248, 0.78)', 'rgba(14, 116, 144, 0.30)', 'M6 · $120K',  '15 ORGS',  chartFade);
+        draw3DGlassBar(midX,   horizonY, barW, h2, 'rgba(16, 185, 129, 0.85)', 'rgba(6, 95, 70, 0.34)',   'M12 · $450K', '55 ORGS',  chartFade);
+        draw3DGlassBar(rightX, horizonY, barW, h3, 'rgba(251, 191, 36, 0.90)', 'rgba(16, 185, 129, 0.38)', 'M24 · $1.0M', '125 ORGS', chartFade);
 
-        // Volumetric light-ribbon ARR curve sweeping across the 3 bars
-        const curveP = easeOutCubic(invLerp(1.0, 5.0, local));
+        // Volumetric light-ribbon ARR curve sweeping across the 3 milestones (complete by local = 2.5s / t = 49.5s)
+        const curveP = easeOutCubic(invLerp(0.4, 2.5, local));
         if (curveP > 0.01) {
           const pts = [];
           const segs = 60;
-          const p0x = leftX - 110 * S, p0y = horizonY - 12 * S;
-          const p1x = leftX + barW * 0.5 + 8 * S, p1y = horizonY - 94 * S;
-          const p2x = midX + barW * 0.5 + 8 * S, p2y = horizonY - 170 * S;
-          const p3x = rightX + barW * 0.5 + 12 * S, p3y = horizonY - 266 * S;
+          const p0x = leftX - 105 * S, p0y = horizonY - 10 * S;
+          const p1x = leftX + barW * 0.5 + 8 * S, p1y = horizonY - 82 * S;
+          const p2x = midX + barW * 0.5 + 8 * S, p2y = horizonY - 158 * S;
+          const p3x = rightX + barW * 0.5 + 12 * S, p3y = horizonY - 244 * S;
 
           for (let i = 0; i <= segs * curveP; i++) {
             const u = i / segs;
@@ -2335,8 +2381,7 @@
           if (pts.length > 1) {
             ctx.save();
             ctx.globalAlpha = chartFade;
-            // Volumetric ribbon fill under curve
-            const areaGrad = ctx.createLinearGradient(0, horizonY - 280 * S, 0, horizonY);
+            const areaGrad = ctx.createLinearGradient(0, horizonY - 260 * S, 0, horizonY);
             areaGrad.addColorStop(0, 'rgba(52, 211, 153, 0.36)');
             areaGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
             areaGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
@@ -2348,7 +2393,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Glowing additive spline ribbon
             ctx.globalCompositeOperation = 'lighter';
             const lineGrad = ctx.createLinearGradient(p0x, p0y, p3x, p3y);
             lineGrad.addColorStop(0, '#38bdf8');
@@ -2364,127 +2408,64 @@
             }
             ctx.stroke();
 
-            // Leading flare comet at curve tip
             const tip = pts[pts.length - 1];
-            drawGlow(GLOW.gold, tip.x, tip.y, 68 * S, 0.9 * chartFade);
-            drawGlow(GLOW.white, tip.x, tip.y, 26 * S, 0.95 * chartFade);
+            drawGlow(GLOW.gold, tip.x, tip.y, 64 * S, 0.9 * chartFade);
+            drawGlow(GLOW.white, tip.x, tip.y, 24 * S, 0.95 * chartFade);
             ctx.restore();
           }
         }
 
-        // Rolling Kinetic Hero Odometer Counters (upper-left studio framing)
-        const countP = easeOutExpo(invLerp(1.2, 5.4, local));
-        const orgsVal = Math.round(lerp(25, 350, countP));
-        const arrVal = lerp(0.18, 2.50, countP);
+        // Big Hero Callout (upper-left studio framing, cleanly clear of all 3 bars)
+        const countP = easeOutExpo(invLerp(0.4, 2.3, local));
+        const arrVal = lerp(0.12, 1.0, countP);
 
         ctx.save();
-        ctx.globalAlpha = smoothstep(0.6, 1.4, local) * chartFade;
+        ctx.globalAlpha = smoothstep(0.25, 0.95, local) * chartFade;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        const statX = cx - 445 * S;
-        const statY = H * 0.34;
+        const statX = cx - 475 * S;
+        const statY = H * 0.305;
 
         ctx.font = `700 ${Math.round(11.5 * S)}px ${FONT_MONO}`;
         ctx.fillStyle = '#38bdf8';
-        drawTrackedText('ENTERPRISE TRAJECTORY', statX, statY - 36 * S, 2.4 * S, 'left');
+        drawTrackedText('VERIFIED MILESTONE ROADMAP', statX, statY - 34 * S, 2.2 * S, 'left');
 
-        ctx.font = `900 ${Math.round(58 * S)}px ${FONT_SANS}`;
-        const arrGrad = ctx.createLinearGradient(statX, statY - 25 * S, statX + 260 * S, statY + 25 * S);
+        ctx.font = `900 ${Math.round(46 * S)}px ${FONT_SANS}`;
+        const arrGrad = ctx.createLinearGradient(statX, statY - 22 * S, statX + 380 * S, statY + 22 * S);
         arrGrad.addColorStop(0, '#ffffff');
         arrGrad.addColorStop(0.55, '#6ee7b7');
         arrGrad.addColorStop(1, '#fbbf24');
         ctx.fillStyle = arrGrad;
-        ctx.fillText(`$${arrVal.toFixed(2)}M+`, statX, statY + 12 * S);
+        ctx.fillText(`$${arrVal.toFixed(1)}M ARR · 24 MO`, statX, statY + 8 * S);
 
-        ctx.font = `800 ${Math.round(16 * S)}px ${FONT_MONO}`;
+        ctx.font = `800 ${Math.round(14 * S)}px ${FONT_MONO}`;
         ctx.fillStyle = '#a7f3d0';
-        ctx.fillText(`ARR · ${orgsVal} ENTERPRISE ORGS`, statX, statY + 56 * S);
+        ctx.fillText('CHANGE GUARD · 125 MID-SIZE FIRMS', statX, statY + 46 * S);
         ctx.restore();
 
-        // Minimal clean pricing footer line (replaces crowded dual pill strip)
-        const priceA = smoothstep(2.0, 3.0, local) * chartFade;
+        // Bottom economics summary line (cleanly clear above subtitle pill & dock)
+        const priceA = smoothstep(0.9, 1.8, local) * chartFade;
         if (priceA > 0.01) {
           ctx.save();
-          ctx.globalAlpha = priceA * 0.85;
-          ctx.font = `700 ${Math.round(12 * S)}px ${FONT_MONO}`;
-          ctx.fillStyle = '#94a3b8';
+          ctx.globalAlpha = priceA * 0.92;
+          ctx.font = `700 ${Math.round(12.5 * S)}px ${FONT_MONO}`;
+          ctx.fillStyle = '#cbd5e1';
           ctx.textAlign = 'center';
-          drawTrackedText('$2.25 → $0.20 / USER · ATLASSIAN MARKETPLACE', cx, horizonY + 56 * S, 1.8 * S, 'center');
+          drawTrackedText('$2.25→$0.20/USER (~$675/MO AVG) · $0 SERVERS · ATLASSIAN BILLING', cx, horizonY + 52 * S, 1.3 * S, 'center');
           ctx.restore();
         }
       }
 
-      // Act V Header (fades cleanly before final End Slate)
+      // Act V Header (holds cleanly across full Act V)
       drawKineticTitle({
         eyebrow: 'ACT V · MARKETPLACE SCALE',
-        title: 'MARKET & ARR SURGE',
-        y: H * 0.14,
-        enter: invLerp(0.3, 1.3, local),
-        exit: invLerp(8.3, 9.2, local),
+        title: 'PATH TO $1M ARR',
+        y: H * 0.135,
+        enter: invLerp(0.15, 0.95, local),
+        exit: invLerp(12.1, 12.9, local),
         accent: '#fbbf24',
-        titleSize: 50
+        titleSize: 48
       });
-
-      // MAJESTIC FINAL END-SLATE LOCKUP (local = 9.2 .. 12.8)
-      const endEnter = easeOutExpo(invLerp(9.2, 10.4, local));
-      const endExit = smoothstep(12.2, 13.0, local);
-      const endVis = endEnter * (1 - endExit);
-      if (endVis > 0.01) {
-        const ey = (H - 54) * 0.45;
-        drawGlow(GLOW.emerald, cx, ey, 340 * S, 0.5 * endVis);
-        drawGlow(GLOW.gold, cx, ey - 45 * S, 160 * S, 0.32 * endVis);
-
-        ctx.save();
-        ctx.globalAlpha = endVis;
-        ctx.translate(cx, ey);
-        const sc = lerp(0.92, 1.0, endEnter);
-        ctx.scale(sc, sc);
-
-        // Iconic glowing Change Guard Hex Shield Mark
-        ctx.save();
-        ctx.translate(0, -86 * S);
-        const hr = 42 * S;
-        ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = (k / 6) * TAU - Math.PI / 2;
-          if (k === 0) ctx.moveTo(Math.cos(a) * hr, Math.sin(a) * hr);
-          else ctx.lineTo(Math.cos(a) * hr, Math.sin(a) * hr);
-        }
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(6, 32, 26, 0.92)';
-        ctx.fill();
-        ctx.lineWidth = 2.8 * S;
-        ctx.strokeStyle = '#34d399';
-        ctx.stroke();
-
-        // Checkmark inside hex
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 4.2 * S;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-14 * S, 1 * S);
-        ctx.lineTo(-4 * S, 12 * S);
-        ctx.lineTo(16 * S, -11 * S);
-        ctx.stroke();
-        ctx.restore();
-
-        // Brand Wordmark
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `900 ${Math.round(64 * S)}px ${FONT_SANS}`;
-        const wg = ctx.createLinearGradient(-260 * S, -20 * S, 260 * S, 20 * S);
-        wg.addColorStop(0, '#ffffff');
-        wg.addColorStop(0.55, '#a7f3d0');
-        wg.addColorStop(1, '#fbbf24');
-        ctx.fillStyle = wg;
-        drawTrackedText('CHANGE GUARD', 0, 2 * S, 1.8 * S, 'center');
-
-        ctx.font = `700 ${Math.round(14.5 * S)}px ${FONT_MONO}`;
-        ctx.fillStyle = '#38bdf8';
-        drawTrackedText('FOR JIRA CLOUD · RUNS ON ATLASSIAN · $2.5M+ ARR', 0, 56 * S, 2.6 * S, 'center');
-        ctx.restore();
-      }
     }
 
     // =========================================================================
@@ -2982,6 +2963,19 @@
     const subtitlePill = document.getElementById('subtitle-pill');
     const subtitleDot = document.getElementById('subtitle-dot');
     const subtitleText = document.getElementById('subtitle-text');
+    const startOverlay = document.getElementById('start-overlay');
+    const startAudioBtn = document.getElementById('start-audio-btn');
+
+    function dismissStartOverlay() {
+      if (!startOverlay || startOverlay.classList.contains('is-hidden')) return;
+      startOverlay.classList.add('is-hidden');
+      startOverlay.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        if (startOverlay.classList.contains('is-hidden')) {
+          startOverlay.style.display = 'none';
+        }
+      }, 220);
+    }
 
     // Create 5 clickable chapter dots on timeline
     const chapterDots = CHAPTERS.map(ch => {
@@ -3077,6 +3071,7 @@
     }
 
     function toggleVoice() {
+      dismissStartOverlay();
       const next = !audio.voiceOn;
       audio.setVoice(next, currentTime, isPlaying && !isScrubbing, speed);
       voiceBtn.classList.toggle('active', next);
@@ -3084,10 +3079,33 @@
     }
 
     function toggleMusic() {
+      dismissStartOverlay();
       const next = !audio.musicOn;
       audio.setMusic(next, currentTime, isPlaying && !isScrubbing, speed);
       musicBtn.classList.toggle('active', next);
       musicBtn.setAttribute('aria-pressed', String(next));
+    }
+
+    function startWithVoiceAndMusic(e) {
+      if (e) e.stopPropagation();
+      dismissStartOverlay();
+      currentTime = 0;
+      isPlaying = true;
+      lastStamp = performance.now();
+      syncPlayIcon();
+      audio.setVoice(true, 0, true, speed);
+      audio.setMusic(true, 0, true, speed);
+      voiceBtn.classList.add('active');
+      voiceBtn.setAttribute('aria-pressed', 'true');
+      musicBtn.classList.add('active');
+      musicBtn.setAttribute('aria-pressed', 'true');
+      audio.seek(0, true);
+      updateHUD(0);
+      render(0);
+    }
+
+    if (startAudioBtn) {
+      startAudioBtn.addEventListener('click', startWithVoiceAndMusic);
     }
 
     function toggleFullscreen() {
