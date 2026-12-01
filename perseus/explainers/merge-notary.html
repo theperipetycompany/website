@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src 'self';" />
-<title>MergeNotary — AI-PR Segregation of Duties &amp; External Cryptographic Notary | Cinematic Product Film</title>
+<title>MergeNotary [Paused] — AI-PR Segregation of Duties &amp; External Signed Log | Archived Explainer</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -409,9 +409,9 @@
     },
     {
       id: 2, start: 23, end: 36, code: '03',
-      title: 'ZERO-CODE NOTARY LOG',
-      simple: 'Zero source code or passwords ever leave — every merge gets a tamper-proof notary stamp.',
-      tech: 'HTTP 422 zero-code/secret firewall · Ed25519 + RFC-3161 TSA append-only transparency log.'
+      title: 'ZERO-CODE SIGNED LOG',
+      simple: 'Zero source code or passwords ever leave — every merge gets a cryptographically signed receipt.',
+      tech: 'HTTP 422 zero-code/secret firewall · Ed25519 signed append-only transparency log.'
     },
     {
       id: 3, start: 36, end: 47, code: '04',
@@ -737,7 +737,7 @@
     ctx.fillStyle = '#e2e8f0';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('MERGENOTARY', padX + 12, topY + 0.5);
+    ctx.fillText('MERGENOTARY  ·  PAUSED', padX + 12, topY + 0.5);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#94a3b8';
@@ -1009,7 +1009,7 @@
     ctx.textBaseline = 'top';
     ctx.font = `800 ${Math.round(clamp(W * 0.030, 26, 40))}px ${FONT_SANS}`;
     ctx.fillStyle = '#f8fafc';
-    ctx.fillText('Tamper-Proof Notary.', hx, hy);
+    ctx.fillText('Signed Audit Log.', hx, hy);
     ctx.font = `700 11.5px ${FONT_MONO}`;
     ctx.fillStyle = '#34d399';
     ctx.fillText('ZERO CODE STORED  ·  ZERO SECRETS STORED', hx + 2, hy + clamp(W * 0.036, 34, 48));

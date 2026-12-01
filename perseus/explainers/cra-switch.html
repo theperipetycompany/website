@@ -541,7 +541,7 @@
         <button class="chapter-dot active" data-act="0" data-time="0" data-label="I · 24h Cliff" style="left:0%" type="button" aria-label="Act 1"></button>
         <button class="chapter-dot" data-act="1" data-time="11" data-label="II · Flip Switch" style="left:18.33%" type="button" aria-label="Act 2"></button>
         <button class="chapter-dot" data-act="2" data-time="22" data-label="III · 15m Radar" style="left:36.67%" type="button" aria-label="Act 3"></button>
-        <button class="chapter-dot" data-act="3" data-time="36" data-label="IV · Vault & x402" style="left:60%" type="button" aria-label="Act 4"></button>
+        <button class="chapter-dot" data-act="3" data-time="36" data-label="IV · S3 WORM Vault" style="left:60%" type="button" aria-label="Act 4"></button>
         <button class="chapter-dot" data-act="4" data-time="47" data-label="V · $1M ARR" style="left:78.33%" type="button" aria-label="Act 5"></button>
         <div class="timeline-thumb" id="timelineThumb"></div>
       </div>
@@ -585,7 +585,7 @@
     { id: 0, start: 0,  end: 11, roman: 'ACT I',   title: '24H STATUTORY CLIFF', accent: '#ff2e55', tagClass: 'danger' },
     { id: 1, start: 11, end: 22, roman: 'ACT II',  title: 'FLIP THE SWITCH',     accent: '#10b981', tagClass: '' },
     { id: 2, start: 22, end: 36, roman: 'ACT III', title: '15-MIN RADAR',        accent: '#38bdf8', tagClass: 'cyan' },
-    { id: 3, start: 36, end: 47, roman: 'ACT IV',  title: 'VAULT & x402',        accent: '#34d399', tagClass: '' },
+    { id: 3, start: 36, end: 47, roman: 'ACT IV',  title: 'DOSSIER & S3 WORM',   accent: '#34d399', tagClass: '' },
     { id: 4, start: 47, end: 60, roman: 'ACT V',   title: 'PATH TO $1M ARR',     accent: '#fbbf24', tagClass: '' },
   ];
 
@@ -628,12 +628,12 @@
     {
       t0: 36, t1: 41.5, act: 3,
       simple: 'It runs on ultra-cheap cloud infrastructure for pennies per customer.',
-      tech: 'ENISA SRP JSON/XML/MD + 10-Yr WORM R2/S3 Lock & RFC-3161 TSA'
+      tech: 'ENISA SRP JSON/XML/MD + Customer-Owned AWS S3 Object Lock (WORM)'
     },
     {
       t0: 41.5, t1: 47, act: 3,
       simple: 'Turning a mandatory EU legal headache into high-margin recurring revenue.',
-      tech: 'HTTP 402 → $0.03 Base USDC (eip155:8453) → 200 OK x402 attestation'
+      tech: 'Signed Ed25519 OpenVEX attestation live at /.well-known/vex.json'
     },
     {
       t0: 47, t1: 53.5, act: 4,
@@ -1314,8 +1314,8 @@
         this.tone(587.33, 0.45, 'sine', 0.07, 0.06);
       });
 
-      // Act IV: x402 USDC Micro-payment Bolt & 200 OK
-      triggerOnce('x402_bolt', 43.0, () => {
+      // Act IV: Signed OpenVEX Verification Bolt & 200 OK
+      triggerOnce('vex_bolt', 43.0, () => {
         this.tone(420, 0.14, 'sawtooth', 0.07, 0, 1480);
         this.tone(880, 0.35, 'sine', 0.09, 0.16);
         this.tone(1318.5, 0.45, 'sine', 0.08, 0.24);
@@ -2616,7 +2616,7 @@
   }
 
   // =========================================================================
-  // 11. ACT IV (36–47s) — INSTANT DOSSIER, WORM VAULT & x402 RAIL
+  // 11. ACT IV (36–47s) — INSTANT DOSSIER, CUSTOMER S3 WORM & OPENVEX RAIL
   // =========================================================================
   function drawAct4(ctx, t, opacity) {
     if (opacity <= 0.005) return;
@@ -2626,10 +2626,10 @@
 
     // Beats:
     // 0.0 - 4.5s: Holographic ENISA SRP Dossier (left) explodes into 3 glowing isometric layers
-    // 1.8 - 6.0s: 10-Year WORM Evidence Vault (right) rises & locks immutable crystal
-    // 5.2 - 11.0s (t=41.2s - 47.0s): Autonomous AI Agent fires HTTP x402 $0.03 Base USDC lightning bolt!
+    // 1.8 - 6.0s: Customer-Owned AWS S3 Object Lock (WORM) Vault (right) rises & locks crystal
+    // 5.2 - 11.0s (t=41.2s - 47.0s): Buyer audit verifies signed Ed25519 OpenVEX attestation!
     const vaultP = easeOutCubic(invLerp(1.6, 3.4, localT));
-    const x402P = easeOutCubic(invLerp(5.0, 6.1, localT));
+    const vexRailP = easeOutCubic(invLerp(5.0, 6.1, localT));
     const boltFire = invLerp(6.7, 7.45, localT); // lightning crosses at t=42.7 - 43.45s
     const verifiedP = smoothstep(7.4, 8.1, localT);
 
@@ -2637,7 +2637,7 @@
     ctx.globalAlpha = opacity * (1 - exitP * 0.25);
 
     // Top Editorial Header
-    drawKineticLabel(ctx, 'DOSSIER · WORM VAULT · x402', VW * 0.5, 142, {
+    drawKineticLabel(ctx, 'DOSSIER · CUSTOMER S3 WORM', VW * 0.5, 142, {
       font: '900 48px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
       color: '#ffffff',
       glowColor: 'rgba(52, 211, 153, 0.45)',
@@ -2820,20 +2820,20 @@
       ctx.fillText('10 YR', vaultCX, vy - 8);
       ctx.font = '700 13px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#fbbf24';
-      ctx.fillText('WORM LOCK', vaultCX, vy + 24);
+      ctx.fillText('AWS S3 WORM', vaultCX, vy + 24);
       ctx.restore();
     }
 
     // -----------------------------------------------------------------------
-    // D) LOWER STAGE: Autonomous AI Agent -> HTTP x402 USDC Micro-Payment Bolt
+    // D) LOWER STAGE: Buyer Audit -> Signed Ed25519 OpenVEX Verification Bolt
     // -----------------------------------------------------------------------
-    if (x402P > 0.01) {
+    if (vexRailP > 0.01) {
       const railY = 805;
       const agentX = 365;
       const gateX = 1495;
 
       ctx.save();
-      ctx.globalAlpha = x402P;
+      ctx.globalAlpha = vexRailP;
 
       // Subtle glowing rail conduit
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
@@ -2843,8 +2843,8 @@
       ctx.lineTo(gateX - 82, railY);
       ctx.stroke();
 
-      // Left Node: Autonomous AI Procurement Agent
-      drawGlow(ctx, 'blue', agentX, railY, 85, 0.45 * x402P);
+      // Left Node: Buyer Audit Client
+      drawGlow(ctx, 'blue', agentX, railY, 85, 0.45 * vexRailP);
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * TAU - Math.PI / 6;
@@ -2868,12 +2868,12 @@
       ctx.font = '800 14px "SF Mono", ui-monospace, Menlo, Consolas, monospace';
       ctx.fillStyle = '#e0f2fe';
       ctx.textAlign = 'center';
-      ctx.fillText('AI AGENT', agentX, railY + 74);
+      ctx.fillText('BUYER AUDIT', agentX, railY + 74);
 
-      // Right Node: CRA Switch x402 Attestation Gate
+      // Right Node: CRA Switch Signed OpenVEX Gate
       const gateGlow = verifiedP > 0.2 ? 'mint' : 'amber';
       const gateCol = verifiedP > 0.2 ? '#34d399' : '#ffb020';
-      drawGlow(ctx, gateGlow, gateX, railY, 96, (0.42 + verifiedP * 0.45) * x402P);
+      drawGlow(ctx, gateGlow, gateX, railY, 96, (0.42 + verifiedP * 0.45) * vexRailP);
 
       ctx.beginPath();
       ctx.arc(gateX, railY, 52, 0, TAU);
@@ -2887,9 +2887,9 @@
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(verifiedP > 0.35 ? '200 OK' : '402', gateX, railY);
+      ctx.fillText(verifiedP > 0.35 ? '200 OK' : 'VEX', gateX, railY);
 
-      // Lightning-fast HTTP x402 $0.03 Base USDC Bolt!
+      // Lightning-fast Signed OpenVEX Verification Bolt!
       if (boltFire > 0 && boltFire < 1.35) {
         const bEnd = lerp(agentX + 58, gateX - 58, clamp(boltFire, 0, 1));
         const bStart = lerp(agentX + 58, gateX - 58, clamp(boltFire - 0.38, 0, 1));
@@ -2937,17 +2937,17 @@
         ctx.stroke();
       }
 
-      // Crisp floating center badge over the x402 rail
+      // Crisp floating center badge over the OpenVEX verification rail
       drawPillBadge(
         ctx,
-        verifiedP > 0.35 ? '$0.03 USDC · x402 VERIFIED' : 'HTTP x402 · $0.03 USDC',
+        verifiedP > 0.35 ? 'Ed25519 OPENVEX VERIFIED' : 'SIGNED OPENVEX · /.well-known/vex.json',
         VW * 0.5,
         railY - 46,
         {
           accent: verifiedP > 0.35 ? '#34d399' : '#38bdf8',
           bg: 'rgba(6, 15, 28, 0.88)',
           textColor: '#f8fafc',
-          alpha: x402P,
+          alpha: vexRailP,
           fontSize: 14,
         }
       );

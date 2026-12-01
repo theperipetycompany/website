@@ -265,6 +265,27 @@
       width: calc(100% + 0.025rem);
     }
 
+    .site-footer {
+      margin-top: 4.5rem !important;
+      color: #888888;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.5em;
+      line-height: 1.6;
+      font-weight: 300;
+      letter-spacing: 0.025rem;
+    }
+
+    .site-footer a {
+      color: #A8A8A8;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover,
+    .site-footer a:focus-visible {
+      text-decoration: underline;
+      outline: none;
+    }
+
     /* Exact responsive scale matching Carrd breakpoints */
     @media (max-width: 1680px) {
       html {
@@ -397,11 +418,24 @@
               <p class="project-item">WCR</p>
 
               <ul class="project-link-list">
-                <li><a href="https://docs.theperipetycompany.com/">PERSEUS INITIATIVE</a></li>
+                <li><a href="https://craswitch.dev/">CRA SWITCH</a></li>
+              </ul>
+
+              <ul class="project-link-list">
+                <li><a href="https://docs.theperipetycompany.com/">ENTERPRISE SOFTWARE</a></li>
               </ul>
             </div>
           </div>
         </div>
+
+        <footer class="site-footer" role="contentinfo">
+          <p>&copy; The Peripety Company, LLC (a Maine limited liability company)</p>
+          <p>
+            <a href="https://docs.theperipetycompany.com/">Documentation</a> &middot;
+            <a href="https://craswitch.dev/">CRA Switch</a> &middot;
+            <a href="mailto:support@theperipetycompany.com">support@theperipetycompany.com</a>
+          </p>
+        </footer>
       </div>
     </main>
   </div>

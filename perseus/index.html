@@ -35,10 +35,9 @@
 
       <h1 class="gate-title">Operator Authentication</h1>
       <p class="muted gate-desc">
-        Unified control plane for <strong>Change Guard</strong>, <strong>Limit Guard</strong>,
-        <strong>CRA Switch</strong>, <strong>NHI As Code</strong> (with Agentic CI Detonation),
-        <strong>MergeNotary</strong>, and <strong>Blastdrum</strong>. Sign in with your master
-        Perseus operator token to open a revocable server-side session.
+        Internal control plane for active products <strong>CRA Switch</strong> (Primary) and
+        <strong>Change Guard</strong> (Passive Option), plus status tracking for paused/archived
+        apps. Sign in with your master operator token to open a revocable server-side session.
       </p>
 
       <div id="gate-banner" class="ops-banner hidden" role="alert"></div>
@@ -92,38 +91,38 @@
         </div>
       </div>
 
-      <!-- Distinct 6-App Tab Bar -->
+      <!-- Path A Portfolio Tab Bar (2 Active + Paused / Archived) -->
       <nav class="tab-bar" aria-label="Perseus Initiative Applications">
         <div class="container tab-bar-inner" id="app-tablist" role="tablist">
-          <button type="button" role="tab" class="app-tab" data-tab="change-guard" aria-selected="false">
-            <span class="dot dot-muted" data-tab-dot="change-guard"></span>
-            <span class="tab-label">Change Guard</span>
-            <span class="tab-tag mono">Forge</span>
-          </button>
-          <button type="button" role="tab" class="app-tab" data-tab="limit-guard" aria-selected="false">
-            <span class="dot dot-muted" data-tab-dot="limit-guard"></span>
-            <span class="tab-label">Limit Guard</span>
-            <span class="tab-tag mono">Forge</span>
-          </button>
           <button type="button" role="tab" class="app-tab" data-tab="cra-switch" aria-selected="false">
             <span class="dot dot-muted" data-tab-dot="cra-switch"></span>
             <span class="tab-label">CRA Switch</span>
-            <span class="tab-tag mono">EU CRA</span>
+            <span class="tab-tag mono">Active</span>
           </button>
-          <button type="button" role="tab" class="app-tab" data-tab="nhi-as-code" aria-selected="false">
-            <span class="dot dot-muted" data-tab-dot="nhi-as-code"></span>
-            <span class="tab-label">NHI As Code</span>
-            <span class="tab-tag mono">NHI · CI</span>
+          <button type="button" role="tab" class="app-tab" data-tab="change-guard" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="change-guard"></span>
+            <span class="tab-label">Change Guard</span>
+            <span class="tab-tag mono">Passive</span>
           </button>
           <button type="button" role="tab" class="app-tab" data-tab="merge-notary" aria-selected="false">
             <span class="dot dot-muted" data-tab-dot="merge-notary"></span>
             <span class="tab-label">MergeNotary</span>
-            <span class="tab-tag mono">AI SoD</span>
+            <span class="tab-tag mono">Paused</span>
+          </button>
+          <button type="button" role="tab" class="app-tab" data-tab="limit-guard" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="limit-guard"></span>
+            <span class="tab-label">Limit Guard</span>
+            <span class="tab-tag mono">Archived</span>
+          </button>
+          <button type="button" role="tab" class="app-tab" data-tab="nhi-as-code" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="nhi-as-code"></span>
+            <span class="tab-label">NHI As Code</span>
+            <span class="tab-tag mono">Archived</span>
           </button>
           <button type="button" role="tab" class="app-tab" data-tab="blastdrum" aria-selected="false">
             <span class="dot dot-muted" data-tab-dot="blastdrum"></span>
             <span class="tab-label">Blastdrum</span>
-            <span class="tab-tag mono">DAG</span>
+            <span class="tab-tag mono">Archived</span>
           </button>
         </div>
       </nav>
@@ -138,16 +137,16 @@
           <article class="card">
             <div class="kpi-label">Combined Perseus MRR</div>
             <div id="pf-mrr" class="kpi-value kpi-emerald">$0</div>
-            <div id="pf-arr" class="kpi-sub mono">ARR $0 across 6 apps</div>
+            <div id="pf-arr" class="kpi-sub mono">ARR $0 across 2 active apps</div>
           </article>
           <article class="card">
             <div class="kpi-label">Active Installs &amp; Accounts</div>
             <div id="pf-units" class="kpi-value">0</div>
-            <div id="pf-units-sub" class="kpi-sub mono">Forge + GitHub + Paid API</div>
+            <div id="pf-units-sub" class="kpi-sub mono">CRA Switch + Change Guard</div>
           </article>
           <article class="card">
-            <div class="kpi-label">Initiative Health</div>
-            <div id="pf-health" class="kpi-value kpi-cyan">0 / 6</div>
+            <div class="kpi-label">Active App Health</div>
+            <div id="pf-health" class="kpi-value kpi-cyan">0 / 2</div>
             <div id="pf-health-sub" class="kpi-sub mono">Live gateway rollup</div>
           </article>
           <article class="card">

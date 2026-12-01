@@ -4,7 +4,15 @@
   const DEFAULT_GATEWAY = 'https://perseus-admin-gateway.theperipetycompany.workers.dev';
   const STORAGE_TOKEN = 'perseus_session_token';
   const STORAGE_GATEWAY = 'perseus_gateway_url';
-  const TABS = ['change-guard', 'limit-guard', 'cra-switch', 'nhi-as-code', 'merge-notary', 'blastdrum'];
+  const TABS = ['cra-switch', 'change-guard', 'merge-notary', 'limit-guard', 'nhi-as-code', 'blastdrum'];
+  const APP_LIFECYCLE = Object.freeze({
+    'cra-switch': { status: 'active', label: 'Active · Primary (85–90%)', note: 'Primary Path A focus: EU CRA Article 14 compliance rail on Cloudflare Workers.' },
+    'change-guard': { status: 'active', label: 'Active · Passive Option', note: 'Passive Atlassian Marketplace option (≤1-day submit, then 0% dev; renaming off ChangeGuard collision).' },
+    'merge-notary': { status: 'paused', label: 'Paused', note: 'Paused under Path A Executive Board directive (2026-12-01). No active polling or dev cycles.' },
+    'limit-guard': { status: 'archived', label: 'Decommissioned / Archived', note: 'Killed / decommissioned under Path A Executive Board directive (2026-12-01). No live polling.' },
+    'nhi-as-code': { status: 'archived', label: 'Decommissioned / Archived', note: 'Commercial SaaS killed / archived under Path A Executive Board directive (2026-12-01). Fusepin was previously merged here; no live polling.' },
+    blastdrum: { status: 'archived', label: 'Decommissioned / Archived', note: 'Killed / decommissioned under Path A Executive Board directive (2026-12-01). Infrastructure (peripety-detonation-api, blastdrum-web, detonation-admin-db) deleted.' },
+  });
   // Keep Loop A social drafts hidden until traction warrants social posting (D1 & cron remain intact)
   const SHOW_LOOP_A_SOCIAL = false;
 
@@ -39,27 +47,22 @@
     'cra-switch': {
       path: './explainers/cra-switch.html',
       title: 'CRA Switch · Interactive Explainer',
-      tagline: 'EU Cyber Resilience Act Article 14 compliance rail · KEV/EUVD telemetry, 10-year WORM & ARR engine',
+      tagline: 'EU Cyber Resilience Act Article 14 compliance rail · KEV/EUVD telemetry, Customer-Owned AWS S3 Object Lock (WORM) & Path to $1M ARR',
     },
     'nhi-as-code': {
       path: './explainers/nhi-as-code.html',
-      title: 'NHI As Code · Interactive Explainer',
-      tagline: 'Zero-secret CI/CD NHI governance & Agentic CI runtime detonation · Auto-OIDC PRs, 10 CVE probes, Ed25519 audit chain & Starter–Scale tiers',
+      title: 'NHI As Code · Archived Explainer',
+      tagline: 'Archived commercial SaaS explainer (decommissioned under Path A).',
     },
     'merge-notary': {
       path: './explainers/merge-notary.html',
-      title: 'MergeNotary · Interactive Explainer',
-      tagline: 'AI-PR Segregation of Duties & External Cryptographic Notary · Dual attribution, zero-code firewall, Ed25519/RFC-3161 & path to $1M ARR',
-    },
-    fusepin: {
-      path: './explainers/fusepin.html',
-      title: 'Fusepin · Interactive Explainer',
-      tagline: 'Agentic CI/CD & repo-config adversarial detonation · 10 synthetic drills, 3 safety oracles & SaaS tiers',
+      title: 'MergeNotary · Paused Explainer',
+      tagline: 'Paused AI-PR Segregation of Duties & signed audit log explainer.',
     },
     blastdrum: {
       path: './explainers/blastdrum.html',
-      title: 'Blastdrum · Interactive Explainer',
-      tagline: 'Offline n8n & Dify visual workflow lethal-trifecta detonation · 6 AST/DAG engines & SaaS tiers',
+      title: 'Blastdrum · Archived Explainer',
+      tagline: 'Archived n8n & Dify workflow scanner explainer (decommissioned under Path A).',
     },
   });
 
@@ -188,16 +191,12 @@
       body: 'Zero-secret CI/CD non-human identity control plane on Cloudflare Workers. Audits GitHub Actions for static credentials, runs folded-in Agentic CI runtime detonation (3 oracles, 10 CVE probes), opens automated StringEquals AWS OIDC & SHA-pinning PRs, serves /llms.txt + SKILL.md, and signs Ed25519 SOC 2 / ISO 27001 evidence.',
     },
     'merge-notary': {
-      title: 'MergeNotary · AI-PR SoD & External Cryptographic Notary (v0.1.1)',
-      body: 'Git-native AI-PR Segregation-of-Duties (SoD) gate & external Ed25519 + RFC-3161 transparency log on Cloudflare Workers + D1 + R2. Closes the bot-proxy self-approval loophole (SOC 2 CC8.1, ISO 27001 A.8.32, ISO 42001, HIPAA, DORA) with zero source code or secrets ever stored.',
-    },
-    fusepin: {
-      title: 'Fusepin · Agentic CI/CD Detonation',
-      body: 'Offline adversarial CI/CD & repo-config security drill CLI (npx fusepin) & GitHub Action. Detonates synthetic CLAUDE.md, .mcp.json, and Actions Cache prompt-injection probes against 3 safety oracles using brand-isolated fp_live_ API keys.',
+      title: 'MergeNotary · Paused',
+      body: 'Paused under Path A Executive Board directive (2026-12-01). No live polling.',
     },
     blastdrum: {
-      title: 'Blastdrum · n8n & Dify DAG Detonation',
-      body: 'Offline visual workflow security scanner (npx blastdrum) for n8n and Dify exports. Detects Lethal-Trifecta taint paths, 2-turn AI memory sleepers, expression injection, and JS/Python Code-node AST sinks using brand-isolated bd_live_ API keys.',
+      title: 'Blastdrum · Archived',
+      body: 'Decommissioned under Path A Executive Board directive (2026-12-01). Infrastructure deleted; zero live polling.',
     },
   });
 
@@ -896,8 +895,7 @@
 
   function resolveInitialTab() {
     const raw = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
-    if (raw === 'fusepin') return 'nhi-as-code';
-    return TABS.includes(raw) ? raw : 'change-guard';
+    return TABS.includes(raw) ? raw : 'cra-switch';
   }
 
   function getGatewayUrl() {
@@ -1044,7 +1042,9 @@
               ? 'dot dot-emerald'
               : app.status === 'attention'
                 ? 'dot dot-crimson'
-                : 'dot dot-amber';
+                : app.status === 'paused' || app.status === 'archived'
+                  ? 'dot dot-muted'
+                  : 'dot dot-amber';
         }
       }
     } catch (err) {
@@ -1062,8 +1062,7 @@
   }
 
   async function selectTab(tabId, forceReload) {
-    if (tabId === 'fusepin') tabId = 'nhi-as-code';
-    if (!TABS.includes(tabId)) tabId = 'change-guard';
+    if (!TABS.includes(tabId)) tabId = 'cra-switch';
     state.activeTab = tabId;
     if (window.location.hash !== `#${tabId}`) {
       window.history.replaceState(null, '', `#${tabId}`);
@@ -1072,11 +1071,67 @@
     await loadAndRenderActiveTab(Boolean(forceReload));
   }
 
+  function renderLifecycleNoticeTab(viewport, tab, life) {
+    const isPaused = life.status === 'paused';
+    const titleMap = {
+      'merge-notary': 'MergeNotary',
+      'limit-guard': 'Limit Guard',
+      'nhi-as-code': 'NHI As Code',
+      blastdrum: 'Blastdrum',
+    };
+    const appName = titleMap[tab] || tab;
+    viewport.appendChild(
+      el('div', { className: 'app-hero' }, [
+        el('div', null, [
+          el('div', { className: 'row-actions', style: { marginBottom: '0.35rem' } }, [
+            el('h1', { text: `${appName} · ${life.label}` }),
+            pill(isPaused ? 'PAUSED' : 'ARCHIVED', isPaused ? 'amber' : ''),
+          ]),
+          el('div', { className: 'muted', text: life.note }),
+        ]),
+        el('div', { className: 'app-hero-actions' }, [
+          el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-sm',
+            text: 'Go to CRA Switch (Active)',
+            onClick: () => selectTab('cra-switch', false),
+          }),
+        ]),
+      ]),
+    );
+    viewport.appendChild(
+      buildSectionPanel(
+        'Path A Portfolio Status',
+        'Executive Board Directive (2026-12-01) — Zero dead polling against paused/decommissioned workers',
+        pill('0% Dev Allocation', isPaused ? 'amber' : ''),
+        [
+          el('div', {
+            className: 'ops-banner',
+            text: isPaused
+              ? `${appName} is currently paused. Live telemetry polling is disabled to conserve focus and resources on CRA Switch (primary) and Change Guard (passive option).`
+              : `${appName} has been decommissioned and archived. No upstream worker requests or cron jobs run for this product.`,
+          }),
+        ],
+      ),
+    );
+    const exp = EXPLAINER_CONFIG[tab];
+    if (exp) {
+      viewport.appendChild(buildExplainerCinemaPanel(tab, exp.title, exp.tagline));
+    }
+  }
+
   async function loadAndRenderActiveTab(forceReload, opts) {
     const tab = state.activeTab;
     const preserveScroll = Boolean(opts && opts.preserveScroll);
     const viewport = document.getElementById('tab-viewport');
     const savedScrollY = preserveScroll ? window.scrollY : 0;
+
+    const life = APP_LIFECYCLE[tab];
+    if (life && life.status !== 'active') {
+      clearEl(viewport);
+      renderLifecycleNoticeTab(viewport, tab, life);
+      return;
+    }
 
     if (!preserveScroll) {
       clearEl(viewport);
@@ -1088,26 +1143,16 @@
     try {
       let data = state.tabData[tab];
       if (!data || forceReload) {
-        if (tab === 'nhi-as-code') {
-          data = await apiFetch(`/api/apps/nhi-as-code/summary?page=${state.nhiPage}`);
-        } else {
-          data = await apiFetch(`/api/apps/${tab}/summary`);
-        }
+        data = await apiFetch(`/api/apps/${tab}/summary`);
         state.tabData[tab] = data;
       }
 
       const preRenderScrollY = preserveScroll ? window.scrollY : savedScrollY;
       clearEl(viewport);
-      if (tab === 'change-guard' || tab === 'limit-guard') {
+      if (tab === 'change-guard') {
         renderForgeTab(viewport, tab, data);
       } else if (tab === 'cra-switch') {
         renderCraSwitchTab(viewport, data);
-      } else if (tab === 'nhi-as-code') {
-        renderNhiAsCodeTab(viewport, data);
-      } else if (tab === 'merge-notary') {
-        renderMergeNotaryTab(viewport, data);
-      } else if (tab === 'fusepin' || tab === 'blastdrum') {
-        renderDetonationTab(viewport, tab, data);
       }
       if (preserveScroll) {
         window.requestAnimationFrame(() => window.scrollTo(0, preRenderScrollY));
