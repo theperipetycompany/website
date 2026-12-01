@@ -5,6 +5,8 @@
   const STORAGE_TOKEN = 'perseus_session_token';
   const STORAGE_GATEWAY = 'perseus_gateway_url';
   const TABS = ['change-guard', 'limit-guard', 'cra-switch', 'nhi-as-code', 'blastdrum'];
+  // Keep Loop A social drafts hidden until traction warrants social posting (D1 & cron remain intact)
+  const SHOW_LOOP_A_SOCIAL = false;
 
   const state = {
     activeTab: resolveInitialTab(),
@@ -1710,14 +1712,15 @@
       }
     }
 
+    const distCards = [
+      buildKpiCard('Published Advisories', data.advisoryCount || 0, 'kpi-cyan', 'Live /feed'),
+      activePreviewsCard,
+      ...(SHOW_LOOP_A_SOCIAL ? [loopAPendingCard] : []),
+      loopBQueuedCard,
+      suppressionCard,
+    ];
     viewport.appendChild(
-      el('section', { className: 'grid-5' }, [
-        buildKpiCard('Published Advisories', data.advisoryCount || 0, 'kpi-cyan', 'Live /feed'),
-        activePreviewsCard,
-        loopAPendingCard,
-        loopBQueuedCard,
-        suppressionCard,
-      ]),
+      el('section', { className: SHOW_LOOP_A_SOCIAL ? 'grid-5' : 'grid-4' }, distCards),
     );
 
     // Checklist + Milestones & Links
@@ -2063,25 +2066,27 @@
       }
     }
 
-    renderLoopAContents();
+    if (SHOW_LOOP_A_SOCIAL) {
+      renderLoopAContents();
 
-    viewport.appendChild(
-      buildSectionPanel(
-        'Loop A — Supply-Chain Advisory Drafts (gtm_advisory_drafts)',
-        'Deterministic classification · Manual social publishing only',
-        loopAHeaderPill,
-        [
-          buildApprovalGuide([
-            { label: 'Approve', detail: 'Marks draft founder-approved and moves it to Approved. Does NOT auto-post to X, Bluesky, or LinkedIn — copy & post manually.' },
-            { label: 'Mark Published', detail: 'Records the draft as posted and clears it into Published history.' },
-            { label: 'Discard', detail: 'Removes the draft from active review into Discarded history.' },
-          ]),
-          loopAFilterBar,
-          loopAStatusBar,
-          loopAListContainer,
-        ],
-      ),
-    );
+      viewport.appendChild(
+        buildSectionPanel(
+          'Loop A — Supply-Chain Advisory Drafts (gtm_advisory_drafts)',
+          'Deterministic classification · Manual social publishing only',
+          loopAHeaderPill,
+          [
+            buildApprovalGuide([
+              { label: 'Approve', detail: 'Marks draft founder-approved and moves it to Approved. Does NOT auto-post to X, Bluesky, or LinkedIn — copy & post manually.' },
+              { label: 'Mark Published', detail: 'Records the draft as posted and clears it into Published history.' },
+              { label: 'Discard', detail: 'Removes the draft from active review into Discarded history.' },
+            ]),
+            loopAFilterBar,
+            loopAStatusBar,
+            loopAListContainer,
+          ],
+        ),
+      );
+    }
 
     // Loop B — US & UK Corporate Prospect Queue (explicit action guide, category filters, in-place clear/re-categorize)
     const loopBHeaderSupPill = pill(`Suppressed: ${data.gtmSuppressionCount || 0}`, 'crimson');
