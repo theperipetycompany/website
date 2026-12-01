@@ -36,9 +36,9 @@
       <h1 class="gate-title">Operator Authentication</h1>
       <p class="muted gate-desc">
         Unified control plane for <strong>Change Guard</strong>, <strong>Limit Guard</strong>,
-        <strong>CRA Switch</strong>, <strong>NHI As Code</strong> (with Agentic CI Detonation), and
-        <strong>Blastdrum</strong>. Sign in with your master Perseus operator token to open a
-        revocable server-side session.
+        <strong>CRA Switch</strong>, <strong>NHI As Code</strong> (with Agentic CI Detonation),
+        <strong>MergeNotary</strong>, and <strong>Blastdrum</strong>. Sign in with your master
+        Perseus operator token to open a revocable server-side session.
       </p>
 
       <div id="gate-banner" class="ops-banner hidden" role="alert"></div>
@@ -67,7 +67,7 @@
     </section>
   </div>
 
-  <!-- Authenticated 5-App Unified Command Platform (Fusepin consolidated into NHI As Code v1.1.0) -->
+  <!-- Authenticated 6-App Unified Command Platform -->
   <div id="command-app" class="app-shell hidden">
     <header class="top-header">
       <div class="container top-header-inner">
@@ -92,7 +92,7 @@
         </div>
       </div>
 
-      <!-- Distinct 5-App Tab Bar -->
+      <!-- Distinct 6-App Tab Bar -->
       <nav class="tab-bar" aria-label="Perseus Initiative Applications">
         <div class="container tab-bar-inner" id="app-tablist" role="tablist">
           <button type="button" role="tab" class="app-tab" data-tab="change-guard" aria-selected="false">
@@ -115,6 +115,11 @@
             <span class="tab-label">NHI As Code</span>
             <span class="tab-tag mono">NHI · CI</span>
           </button>
+          <button type="button" role="tab" class="app-tab" data-tab="merge-notary" aria-selected="false">
+            <span class="dot dot-muted" data-tab-dot="merge-notary"></span>
+            <span class="tab-label">MergeNotary</span>
+            <span class="tab-tag mono">AI SoD</span>
+          </button>
           <button type="button" role="tab" class="app-tab" data-tab="blastdrum" aria-selected="false">
             <span class="dot dot-muted" data-tab-dot="blastdrum"></span>
             <span class="tab-label">Blastdrum</span>
@@ -133,7 +138,7 @@
           <article class="card">
             <div class="kpi-label">Combined Perseus MRR</div>
             <div id="pf-mrr" class="kpi-value kpi-emerald">$0</div>
-            <div id="pf-arr" class="kpi-sub mono">ARR $0 across 5 apps</div>
+            <div id="pf-arr" class="kpi-sub mono">ARR $0 across 6 apps</div>
           </article>
           <article class="card">
             <div class="kpi-label">Active Installs &amp; Accounts</div>
@@ -142,7 +147,7 @@
           </article>
           <article class="card">
             <div class="kpi-label">Initiative Health</div>
-            <div id="pf-health" class="kpi-value kpi-cyan">0 / 5</div>
+            <div id="pf-health" class="kpi-value kpi-cyan">0 / 6</div>
             <div id="pf-health-sub" class="kpi-sub mono">Live gateway rollup</div>
           </article>
           <article class="card">
@@ -164,7 +169,7 @@
       <div class="section-top">
         <div>
           <h2>Unified Perseus Operator Audit Log</h2>
-          <div class="subtle">Append-only control-plane ledger across all 5 apps (<code>perseus_audit_log</code>)</div>
+          <div class="subtle">Append-only control-plane ledger across all 6 apps (<code>perseus_audit_log</code>)</div>
         </div>
         <button type="button" id="close-audit-btn" class="btn btn-sm">Close</button>
       </div>

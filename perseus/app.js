@@ -4,7 +4,7 @@
   const DEFAULT_GATEWAY = 'https://perseus-admin-gateway.theperipetycompany.workers.dev';
   const STORAGE_TOKEN = 'perseus_session_token';
   const STORAGE_GATEWAY = 'perseus_gateway_url';
-  const TABS = ['change-guard', 'limit-guard', 'cra-switch', 'nhi-as-code', 'blastdrum'];
+  const TABS = ['change-guard', 'limit-guard', 'cra-switch', 'nhi-as-code', 'merge-notary', 'blastdrum'];
   // Keep Loop A social drafts hidden until traction warrants social posting (D1 & cron remain intact)
   const SHOW_LOOP_A_SOCIAL = false;
 
@@ -182,6 +182,10 @@
       title: 'NHI As Code · NHI Governance & Agentic CI Detonation (v1.1.0)',
       body: 'Zero-secret CI/CD non-human identity control plane on Cloudflare Workers. Audits GitHub Actions for static credentials, runs folded-in Agentic CI runtime detonation (3 oracles, 10 CVE probes), opens automated StringEquals AWS OIDC & SHA-pinning PRs, serves /llms.txt + SKILL.md, and signs Ed25519 SOC 2 / ISO 27001 evidence.',
     },
+    'merge-notary': {
+      title: 'MergeNotary · AI-PR SoD & External Cryptographic Notary (v0.1.1)',
+      body: 'Git-native AI-PR Segregation-of-Duties (SoD) gate & external Ed25519 + RFC-3161 transparency log on Cloudflare Workers + D1 + R2. Closes the bot-proxy self-approval loophole (SOC 2 CC8.1, ISO 27001 A.8.32, ISO 42001, HIPAA, DORA) with zero source code or secrets ever stored.',
+    },
     fusepin: {
       title: 'Fusepin · Agentic CI/CD Detonation',
       body: 'Offline adversarial CI/CD & repo-config security drill CLI (npx fusepin) & GitHub Action. Detonates synthetic CLAUDE.md, .mcp.json, and Actions Cache prompt-injection probes against 3 safety oracles using brand-isolated fp_live_ API keys.',
@@ -212,6 +216,9 @@
     'Orgs & GitHub Installs': 'Total organizations tracked in NHI As Code and active GitHub App installations authorized to run zero-secret OIDC scans and remediation PRs.',
     'NHI Posture & Remediation': 'Total discovered Non-Human Identities (service accounts, static keys, tokens), open/critical security findings, and automated OIDC/SHA-pinning PRs opened vs. merged.',
     'Integrity & Canary': 'Health of the Ed25519 hash-chained compliance audit log (VERIFIED means zero tampering across checkpoints), latest synthetic canary status, and public /trust portals.',
+    Organizations: 'Customer organizations registered in MergeNotary D1, along with the count of public /trust/<slug> and SVG SoD posture badges currently enabled.',
+    'Transparency Log Receipts': 'Total Ed25519 + RFC-3161 notarized AI-PR SoD receipts sealed in the append-only external transparency log, plus non-compliant SoD findings flagged.',
+    'Integrity & Notary Canary': 'Live verification of MergeNotary’s per-org hash-chained transparency log, Ed25519 signing key readiness, and 6-step synthetic security canary.',
     'Fusepin MRR': 'Monthly Recurring Revenue strictly isolated to brand="fusepin" Pro ($49) and Team ($199) subscribers.',
     'Blastdrum MRR': 'Monthly Recurring Revenue strictly isolated to brand="blastdrum" Pro ($49) and Team ($199) subscribers.',
     'Active Subscribers': 'Currently active paying accounts for this specific brand (strictly isolated — Fusepin and Blastdrum accounts never mix).',
@@ -263,6 +270,10 @@
     ['3 Orthogonal Safety Oracles', 'The 3 independent runtime invariants Fusepin enforces during drills (zero canary persistence, taint-on-read detection, and local egress interception) without ever touching real production secrets.'],
     ['Blastdrum Index Live Benchmark Telemetry', 'Aggregated vulnerability prevalence across audited open-source n8n & Dify workflows (MIT/Apache-2.0 only) powering Blastdrum’s public research index.'],
     ['6 Offline DAG Detection Engines', 'The 6 static & 2-turn mocked-runtime engines inside npx blastdrum (Lethal Trifecta DAG taint, JS/Python Code AST sinks, AI memory sleepers, opaque sinks, expression injection, canary leak oracle).'],
+    ['6 Deterministic AI-PR SoD Rules', 'The 6 Segregation-of-Duties controls (MN-SOD-001..MN-SOD-006) MergeNotary enforces across GitHub bot-triggered PRs and local AI agent sessions before sealing Ed25519 + RFC-3161 receipts.'],
+    ['Pricing Tiers & Zero-Auth AX CLI Runbook', 'Self-serve Polar.sh subscription plans (Free OSS $0 / Starter $49 / Growth $199), pinned GitHub Action SHA, and copy-paste @mergenotary/cli commands.'],
+    ['Organizations & Public Trust Badges', 'Registered MergeNotary organizations with live 1-click toggles to publish or hide each org’s public /trust/<slug> portal and /badge/<slug>.svg SoD badge.'],
+    ['Notary Milestones & Operator Links', 'Auto-computed MergeNotary launch, billing, signing-key, and transparency-log milestones alongside 1-click links to mergenotary.dev, JWKS, /llms.txt, SKILL.md, npm, and GitHub Marketplace.'],
     ['Founder Execution Checklist', 'Your prioritized launch, security, growth, and billing tasks persisted live in Cloudflare D1. Completing launch items automatically unlocks your Launch Ready milestones.'],
     ['Growth & Governance Milestones', 'Auto-computed strategic inflection points (First Paying Customer, 100 Installs Verified Publisher, MRR legal/SOC 2 gates, and Bet #2 triggers) plus quick operator links.'],
     ['Vendor Milestones & Operator Links', 'Auto-computed Atlassian Marketplace growth milestones alongside 1-click links to your Atlassian Developer Console, Vendor Portal, Docs, Legal pages, and GitHub repo.'],
@@ -421,7 +432,7 @@
     // Top header controls
     applyTip(
       document.getElementById('global-status-pill'),
-      'Aggregate real-time health badge across all 5 Perseus Initiative apps. Turns green when every app is reachable and open alerts/tickets are zero.',
+      'Aggregate real-time health badge across all 6 Perseus Initiative apps. Turns green when every app is reachable and open alerts/tickets are zero.',
       'Initiative Status',
     );
     applyTip(
@@ -431,12 +442,12 @@
     );
     applyTip(
       document.getElementById('refresh-all-btn'),
-      'Re-fetches live telemetry across all 5 apps and refreshes the active tab in place without resetting your scroll position.',
+      'Re-fetches live telemetry across all 6 apps and refreshes the active tab in place without resetting your scroll position.',
       'Refresh Telemetry',
     );
     applyTip(
       document.getElementById('open-audit-btn'),
-      'Opens the unified append-only control-plane audit log (perseus_audit_log) recording every operator action across all 5 apps.',
+      'Opens the unified append-only control-plane audit log (perseus_audit_log) recording every operator action across all 6 apps.',
       'Unified Audit Log',
     );
     applyTip(
@@ -461,10 +472,10 @@
     // Global Portfolio Strip cards
     const pfCards = document.querySelectorAll('.portfolio-strip .card');
     const pfTips = [
-      { title: 'Combined Perseus MRR', body: 'Sum of Monthly Recurring Revenue across all 5 active apps (Change Guard + Limit Guard + CRA Switch + NHI As Code [incl. Agentic CI Detonation] + Blastdrum). ARR = Combined MRR × 12.' },
-      { title: 'Active Installs & Accounts', body: 'Combined active Atlassian Jira sites, GitHub App organizations, and paying Blastdrum API subscriber accounts.' },
-      { title: 'Initiative Health', body: 'Count of apps currently reporting nominal health out of 5 active Perseus Initiative products.' },
-      { title: 'Open Alerts & Tickets', body: 'Combined count of open CRA Switch KEV alerts, NHI critical findings, and open Atlassian Forge support tickets requiring attention.' },
+      { title: 'Combined Perseus MRR', body: 'Sum of Monthly Recurring Revenue across all 6 active apps (Change Guard + Limit Guard + CRA Switch + NHI As Code [incl. Agentic CI Detonation] + MergeNotary + Blastdrum). ARR = Combined MRR × 12.' },
+      { title: 'Active Installs & Accounts', body: 'Combined active Atlassian Jira sites, GitHub App organizations, MergeNotary orgs, and paying Blastdrum API subscriber accounts.' },
+      { title: 'Initiative Health', body: 'Count of apps currently reporting nominal health out of 6 active Perseus Initiative products.' },
+      { title: 'Open Alerts & Tickets', body: 'Combined count of open CRA Switch KEV alerts, NHI & MergeNotary critical findings, and open Atlassian Forge support tickets requiring attention.' },
     ];
     pfCards.forEach((card, i) => {
       const info = pfTips[i];
@@ -1088,6 +1099,8 @@
         renderCraSwitchTab(viewport, data);
       } else if (tab === 'nhi-as-code') {
         renderNhiAsCodeTab(viewport, data);
+      } else if (tab === 'merge-notary') {
+        renderMergeNotaryTab(viewport, data);
       } else if (tab === 'fusepin' || tab === 'blastdrum') {
         renderDetonationTab(viewport, tab, data);
       }
@@ -3177,6 +3190,399 @@
   }
 
   // -------------------------------------------------------------------------
+  // Tab 5: MergeNotary (AI-PR SoD & External Cryptographic Notary)
+  // -------------------------------------------------------------------------
+
+  function renderMergeNotaryTab(viewport, data) {
+    const k = data.kpis || {};
+    const checklist = data.checklist || [];
+    const orgs = data.orgs || [];
+    const canaryRuns = data.canaryRuns || [];
+    const cat = data.notaryCatalog || {};
+
+    const latestCanary = canaryRuns[0] || null;
+    let canarySteps = [];
+    if (latestCanary && latestCanary.steps_json) {
+      try {
+        const parsed = JSON.parse(latestCanary.steps_json);
+        if (Array.isArray(parsed)) canarySteps = parsed;
+      } catch {}
+    }
+
+    const base = (data.appBaseUrl || 'https://mergenotary.dev').replace(/\/+$/, '');
+    const mrrUsd = Number(k.mrrCents || 0) / 100;
+    const arrUsd = mrrUsd * 12;
+    const anyBroken = Number(k.brokenCheckpointsCount || 0) > 0;
+    const canaryFailed = Boolean(latestCanary && latestCanary.ok !== 1);
+    const signingReady = Boolean(k.signingKeyReady);
+    const publicTrustCount = orgs.filter((o) => o.trust_badge_public === 1).length;
+    const chainBanner = anyBroken ? 'ALERT' : signingReady && latestCanary && latestCanary.ok === 1 ? 'VERIFIED' : 'PENDING';
+
+    const statusPill =
+      canaryFailed || anyBroken || !signingReady
+        ? pill(
+            `Attention (${canaryFailed ? 'Canary Fail' : anyBroken ? 'Chain Alert' : 'Key Unconfigured'})`,
+            'crimson',
+            true,
+          )
+        : !latestCanary
+          ? pill('Awaiting Canary', 'amber', true)
+          : pill('All Systems Nominal', 'emerald', true);
+
+    const canaryBtn = applyTip(
+      el('button', {
+        type: 'button',
+        className: 'btn btn-primary btn-sm',
+        text: 'Run Canary Now',
+        onClick: async () => {
+          canaryBtn.disabled = true;
+          canaryBtn.textContent = 'Running...';
+          try {
+            const res = await apiFetch('/api/apps/merge-notary/canary', { method: 'POST', body: '{}' });
+            showToast(`MergeNotary synthetic canary ${res.ok ? 'PASSED' : 'FAILED'}.`, !res.ok);
+            await Promise.all([refreshPortfolio(), loadAndRenderActiveTab(true, { preserveScroll: true })]);
+          } catch (err) {
+            showToast(`MergeNotary canary failed: ${err.message}`, true);
+          } finally {
+            canaryBtn.disabled = false;
+            canaryBtn.textContent = 'Run Canary Now';
+          }
+        },
+      }),
+      'Runs the 6-step MergeNotary synthetic canary verifying housekeeping, Ed25519 receipt signing, HTTP 422 zero-code/zero-secret firewall, RFC-3161 DER, R2 artifact storage, and transparency-log hash chains.',
+      'Run MergeNotary Canary',
+    );
+
+    viewport.appendChild(
+      el('div', { className: 'app-hero' }, [
+        el('div', null, [
+          el('div', { className: 'row-actions', style: { marginBottom: '0.35rem' } }, [
+            el('h1', { text: 'MergeNotary · AI-PR SoD & Cryptographic Notary' }),
+            pill(`v${cat.version || '0.1.1'}`, 'cyan'),
+            pill('Ed25519 + RFC-3161', 'violet'),
+            statusPill,
+          ]),
+          el('div', {
+            className: 'muted',
+            text: `Zero-code / zero-secret SoD telemetry from ${base} · SOC 2 CC8.1 · ISO 27001 A.8.32 · ISO 42001 · Snapshot ${shortTime(data.generatedAt)}`,
+          }),
+        ]),
+        el('div', { className: 'app-hero-actions' }, [
+          canaryBtn,
+          el('button', {
+            type: 'button',
+            className: 'btn btn-sm',
+            text: 'Refresh',
+            onClick: () => loadAndRenderActiveTab(true, { preserveScroll: true }),
+          }),
+        ]),
+      ]),
+    );
+
+    // Executive KPI Strip
+    viewport.appendChild(
+      el('section', { className: 'grid-4' }, [
+        buildKpiCard(
+          'Estimated MRR',
+          formatUsd(mrrUsd),
+          'kpi-emerald',
+          `${k.paidSubscriptionsCount || 0} active Polar sub(s) · ARR ${formatUsd(arrUsd)}`,
+        ),
+        buildKpiCard(
+          'Organizations',
+          `${k.totalOrgs || 0} orgs`,
+          '',
+          `${publicTrustCount} public /trust badge(s) · Zero code/diffs stored`,
+        ),
+        buildKpiCard(
+          'Transparency Log Receipts',
+          `${k.totalReceiptsCount || 0} sealed`,
+          Number(k.criticalFindingsCount || 0) > 0 ? 'kpi-crimson' : 'kpi-cyan',
+          `${k.criticalFindingsCount || 0} SoD violation(s) flagged · Append-only hash chain`,
+        ),
+        buildKpiCard(
+          'Integrity & Notary Canary',
+          chainBanner,
+          anyBroken || canaryFailed || !signingReady ? 'kpi-crimson' : chainBanner === 'VERIFIED' ? 'kpi-emerald' : 'kpi-amber',
+          `Signing Key: ${signingReady ? 'READY' : 'MISSING'} · Canary: ${latestCanary ? `${latestCanary.ok === 1 ? 'PASS' : 'FAIL'} (${latestCanary.checks_passed}/${latestCanary.checks_passed + latestCanary.checks_failed})` : 'NONE'}`,
+          el('div', {
+            className: 'subtle mono',
+            style: { marginTop: '0.2rem' },
+            text: `Broken chains: ${k.brokenCheckpointsCount || 0} · Latest: ${latestCanary ? shortTime(latestCanary.finished_at) : '—'}`,
+          }),
+        ),
+      ]),
+    );
+
+    // Checklist + Notary Milestones & Operator Links
+    const launchDone = checklist.filter((c) => c.category === 'launch' && c.done).length;
+    const launchTotal = checklist.filter((c) => c.category === 'launch').length;
+    const mnMilestones = [
+      {
+        title: 'Launch & Distribution Live',
+        reached: launchTotal > 0 && launchDone === launchTotal,
+        badge: launchDone === launchTotal && launchTotal > 0 ? 'READY' : `${launchDone}/${launchTotal} Launch`,
+        detail: `${cat.npmPackage || '@mergenotary/cli@0.1.1'} on npm, GitHub Action v1.0.1 & /llms.txt + SKILL.md.`,
+      },
+      {
+        title: 'First Paying Polar Org',
+        reached: Number(k.paidSubscriptionsCount || 0) >= 1,
+        badge: Number(k.paidSubscriptionsCount || 0) >= 1 ? 'UNLOCKED' : '0 PAID',
+        detail: `${k.paidSubscriptionsCount || 0} active sub(s) across Starter ($49/mo) & Growth ($199/mo).`,
+      },
+      {
+        title: 'Ed25519 Signing & JWKS Active',
+        reached: signingReady,
+        badge: signingReady ? 'ACTIVE' : 'MISSING',
+        detail: 'External Ed25519 receipt signatures + RFC-3161 TSA anchoring ready.',
+      },
+      {
+        title: 'Daily Canary & Log Chains',
+        reached: !anyBroken && Boolean(latestCanary && latestCanary.ok === 1),
+        badge: latestCanary && latestCanary.ok === 1 && !anyBroken ? 'NOMINAL' : chainBanner,
+        detail: `${k.totalReceiptsCount || 0} append-only receipt(s) · ${k.brokenCheckpointsCount || 0} broken chain(s).`,
+      },
+    ];
+
+    const mnLinks = [
+      { label: 'MergeNotary Landing', href: `${base}/` },
+      { label: 'Docs & Recipes', href: `${base}/docs` },
+      { label: 'Zero-Code Security', href: `${base}/security` },
+      { label: 'Live /api/health', href: `${base}/api/health` },
+      { label: 'Ed25519 JWKS', href: cat.jwksUrl || `${base}/.well-known/jwks.json` },
+      { label: 'Agent /llms.txt', href: cat.llmsTxtUrl || `${base}/llms.txt` },
+      { label: 'Agent SKILL.md', href: cat.skillMdUrl || `${base}/SKILL.md` },
+      { label: 'security.txt', href: `${base}/.well-known/security.txt` },
+      { label: 'GitHub App Install', href: 'https://github.com/apps/mergenotary/installations/new' },
+      { label: 'GitHub Marketplace Action', href: cat.marketplaceUrl || 'https://github.com/marketplace/actions/mergenotary-ai-pr-sod-gate-cryptographic-notary' },
+      { label: 'npm @mergenotary/cli', href: 'https://www.npmjs.com/package/@mergenotary/cli' },
+      { label: 'Polar Dashboard', href: 'https://polar.sh/dashboard/the-peripety-company-llc' },
+      { label: 'GitHub Monorepo', href: 'https://github.com/theperipetycompany/merge-notary' },
+      { label: 'GitHub Action Repo', href: 'https://github.com/theperipetycompany/merge-notary-action' },
+    ];
+
+    viewport.appendChild(
+      el('section', { className: 'grid-2' }, [
+        buildChecklistPanel(
+          'Founder Execution Checklist',
+          'Persisted live in MergeNotary Cloudflare D1 (admin_checklist)',
+          checklist,
+          (id, done) =>
+            apiFetch('/api/apps/merge-notary/checklist/toggle', {
+              method: 'POST',
+              body: JSON.stringify({ id, done }),
+            }),
+        ),
+        buildMilestonesAndLinksPanel(
+          'Notary Milestones & Operator Links',
+          'Auto-computed from MergeNotary D1 orgs, Polar billing, JWKS & canary telemetry',
+          pill(signingReady ? 'JWKS READY' : 'KEY MISSING', signingReady ? 'emerald' : 'crimson'),
+          mnMilestones,
+          mnLinks,
+        ),
+      ]),
+    );
+
+    // 6 Deterministic AI-PR SoD Rules + Pricing Tiers & Zero-Auth AX CLI Runbook
+    const actionPin = cat.actionSha
+      ? `theperipetycompany/merge-notary-action@${cat.actionSha}`
+      : 'theperipetycompany/merge-notary-action@v1';
+    const copyActionBtn = el('button', {
+      type: 'button',
+      className: 'btn btn-sm',
+      text: 'Copy',
+      onClick: () => copyWithFeedback(`uses: ${actionPin}`, copyActionBtn),
+    });
+
+    viewport.appendChild(
+      el('section', { className: 'grid-2' }, [
+        buildSectionPanel(
+          '6 Deterministic AI-PR SoD Rules',
+          'Closes the GitHub bot-proxy self-approval loophole across Claude Code, Codex, Copilot & local agent sessions',
+          pill(`${(cat.sodRules || []).length || 6} rules`, 'amber'),
+          buildTable(
+            ['Rule ID', 'Severity', 'Enforcement Invariant'],
+            (cat.sodRules || []).map((r) => [
+              el('strong', { className: 'mono', text: r.id }),
+              pill(
+                String(r.severity || 'high').toUpperCase(),
+                r.severity === 'critical' ? 'crimson' : r.severity === 'high' ? 'amber' : 'cyan',
+              ),
+              el('span', { className: 'subtle', text: r.detail }),
+            ]),
+            'No SoD rules loaded.',
+          ),
+        ),
+        buildSectionPanel(
+          'Pricing Tiers & Zero-Auth AX CLI Runbook',
+          `Polar.sh Merchant of Record · ${cat.npmPackage || '@mergenotary/cli@0.1.1'} (zero dependencies)`,
+          pill('Zero Auth Audit', 'emerald'),
+          [
+            buildTable(
+              ['Tier', 'Repos', 'Retention & Compliance'],
+              (cat.pricingTiers || []).map((t) => [
+                el('strong', { text: t.label }),
+                el('span', { className: 'mono', text: t.repos }),
+                el('span', { className: 'subtle', text: t.retention }),
+              ]),
+            ),
+            el('div', { className: 'divider-top' }, [
+              el('div', {
+                className: 'kpi-label',
+                style: { marginBottom: '0.5rem' },
+                text: 'Pinned GitHub Action & Zero-Auth CLI Commands',
+              }),
+              buildTable(
+                ['Action', 'Command / Reference', 'Copy'],
+                [
+                  [
+                    el('strong', { text: 'Pin GitHub Action (SHA)' }),
+                    el('code', { className: 'subtle wrap-anywhere', text: `uses: ${actionPin}` }),
+                    copyActionBtn,
+                  ],
+                  ...(cat.cliCommands || []).map((cmd) => {
+                    const cb = el('button', {
+                      type: 'button',
+                      className: 'btn btn-sm',
+                      text: 'Copy',
+                      onClick: () => copyWithFeedback(cmd.command, cb),
+                    });
+                    return [
+                      el('strong', { text: cmd.label }),
+                      el('code', { className: 'subtle wrap-anywhere', text: cmd.command }),
+                      cb,
+                    ];
+                  }),
+                ],
+              ),
+            ]),
+          ],
+        ),
+      ]),
+    );
+
+    // Daily Synthetic Canary & Organizations with In-Place Public Trust Toggle
+    const orgTrustStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
+    const orgRows = orgs.map((org) => {
+      const slugRow = el('div', { className: 'row-actions mono subtle' });
+      function syncSlugRow() {
+        clearEl(slugRow);
+        slugRow.appendChild(el('span', { text: org.slug }));
+        if (org.trust_badge_public === 1) {
+          slugRow.appendChild(extLink('/trust ↗', `${base}/trust/${encodeURIComponent(org.slug)}`));
+          slugRow.appendChild(extLink('badge.svg ↗', `${base}/badge/${encodeURIComponent(org.slug)}.svg`));
+        }
+      }
+      syncSlugRow();
+
+      const toggleBtn = applyTip(
+        el('button', {
+          type: 'button',
+          className: 'btn btn-sm',
+          text: org.trust_badge_public === 1 ? 'Disable Public Trust' : 'Enable Public Trust',
+          onClick: async () => {
+            const nextEnable = org.trust_badge_public !== 1;
+            toggleBtn.disabled = true;
+            toggleBtn.textContent = 'Saving...';
+            try {
+              await apiFetch('/api/apps/merge-notary/orgs/toggle-trust', {
+                method: 'POST',
+                body: JSON.stringify({ orgId: org.id, enable: nextEnable }),
+              });
+              org.trust_badge_public = nextEnable ? 1 : 0;
+              toggleBtn.textContent = nextEnable ? 'Disable Public Trust' : 'Enable Public Trust';
+              syncSlugRow();
+              const msg = `${org.slug}: Public Trust Portal & SVG badge ${nextEnable ? 'enabled' : 'disabled'} live in D1.`;
+              setSectionStatus(orgTrustStatusBar, msg, false);
+              showToast(msg, false);
+            } catch (err) {
+              const errMsg = `Trust toggle failed for ${org.slug}: ${err.message}`;
+              setSectionStatus(orgTrustStatusBar, errMsg, true);
+              showToast(errMsg, true);
+              toggleBtn.textContent = org.trust_badge_public === 1 ? 'Disable Public Trust' : 'Enable Public Trust';
+            } finally {
+              toggleBtn.disabled = false;
+            }
+          },
+        }),
+        'Immediately publishes or hides this organization’s public /trust/<slug> portal and /badge/<slug>.svg SoD badge in D1 without reloading the screen.',
+        'Toggle Public Trust',
+      );
+
+      return [
+        el('div', null, [
+          el('strong', { text: org.name || org.slug }),
+          slugRow,
+        ]),
+        pill(
+          org.plan_tier || 'free',
+          org.plan_tier === 'growth' ? 'cyan' : org.plan_tier === 'starter' ? 'emerald' : '',
+        ),
+        pill(org.active === 1 ? 'ACTIVE' : 'INACTIVE', org.active === 1 ? 'emerald' : 'crimson'),
+        el('span', { className: 'mono subtle', text: shortTime(org.created_at) }),
+        toggleBtn,
+      ];
+    });
+
+    viewport.appendChild(
+      el('section', { className: 'grid-2' }, [
+        buildSectionPanel(
+          'Daily Synthetic Canary',
+          latestCanary
+            ? `Latest Run ${latestCanary.id} · Finished ${shortTime(latestCanary.finished_at)}`
+            : '03:00 UTC + 6h housekeeping cron',
+          latestCanary
+            ? pill(latestCanary.ok === 1 ? 'PASS' : 'FAIL', latestCanary.ok === 1 ? 'emerald' : 'crimson', true)
+            : pill('NONE', 'amber'),
+          [
+            buildTable(
+              ['Step', 'Status', 'Detail'],
+              canarySteps.map((s) => [
+                el('span', { className: 'mono', text: s.name }),
+                pill(s.ok ? 'PASS' : 'FAIL', s.ok ? 'emerald' : 'crimson'),
+                el('span', { className: 'subtle wrap-anywhere', text: s.detail || '—' }),
+              ]),
+              'No canary steps recorded yet.',
+            ),
+            el('div', { style: { marginTop: '0.85rem' } }, [
+              el('div', { className: 'kpi-label', style: { marginBottom: '0.4rem' }, text: 'Recent Canary Runs' }),
+              buildTable(
+                ['Run ID', 'Status', 'Checks', 'Finished'],
+                canaryRuns.map((r) => [
+                  el('span', { className: 'mono', text: r.id }),
+                  pill(r.ok === 1 ? 'PASS' : 'FAIL', r.ok === 1 ? 'emerald' : 'crimson'),
+                  el('span', { className: 'mono', text: `${r.checks_passed} pass / ${r.checks_failed} fail` }),
+                  el('span', { className: 'mono subtle', text: shortTime(r.finished_at) }),
+                ]),
+                'No canary history yet.',
+              ),
+            ]),
+          ],
+        ),
+        buildSectionPanel(
+          'Organizations & Public Trust Badges',
+          'Live MergeNotary D1 organizations with 1-click public /trust & /badge.svg toggle',
+          pill(`${orgs.length} shown / ${k.totalOrgs || 0} total`),
+          [
+            buildApprovalGuide([
+              {
+                label: 'Enable / Disable Public Trust',
+                detail: 'Publishes or hides the organization’s public /trust/<slug> posture portal and embeddable SoD SVG badge in D1.',
+              },
+            ]),
+            orgTrustStatusBar,
+            buildTable(
+              ['Organization', 'Plan', 'Status', 'Created', 'Public Trust'],
+              orgRows,
+              'No customer organizations registered yet (public showcase runs at /trust/acme-ai-eng).',
+            ),
+          ],
+        ),
+      ]),
+    );
+  }
+
+  // -------------------------------------------------------------------------
   // Tabs 5 & 6: Fusepin & Blastdrum (Brand-Isolated Detonation Plane)
   // -------------------------------------------------------------------------
 
@@ -3814,7 +4220,7 @@
 
     // Wire header controls
     document.getElementById('refresh-all-btn').addEventListener('click', async function () {
-      showToast('Refreshing live telemetry across all 5 Perseus apps...', false);
+      showToast('Refreshing live telemetry across all 6 Perseus apps...', false);
       await Promise.all([refreshPortfolio(), loadAndRenderActiveTab(true, { preserveScroll: true })]);
       showToast('Telemetry refreshed.', false);
     });
