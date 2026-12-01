@@ -244,13 +244,14 @@
     ['Exploit Feed Sync Health', 'Health of CRA-Switch’s 15-minute cron that pulls CISA KEV, ENISA EUVD, and OSV/GHSA advisories and checks SHA-256 feed checksums for changes.'],
     ['Daily Synthetic Canary', 'Automated 03:00 UTC end-to-end self-test verifying lockfile parsing, D1 indexing, KEV/VEX matching, ENISA schema validation, Ed25519 signing, and R2 artifact round-trip.'],
     ['Connected Installations', 'GitHub/GitLab organizations that installed CRA-Switch, showing their current billing plan (Free OSS / Team $49 / Scale $149 / Org $399), repo count, and open alerts.'],
-    ['Recent Billing Events', 'Immutable webhook ledger recording Polar.sh Merchant-of-Record subscriptions, GitHub Marketplace events, and optional x402 USDC micro-payments.'],
+    ['Recent Billing Events', 'Immutable webhook ledger recording Polar.sh Merchant-of-Record subscriptions (monthly & annual) and GitHub Marketplace events.'],
     ['Loop A — Supply-Chain Advisory Drafts', 'Event-driven supply-chain CVE social drafts auto-generated from live KEV/EUVD/OSV feeds. Reviewing here moves drafts between Pending, Approved, Published, and Discarded — never auto-posts.'],
     ['Loop B — US & UK Corporate Prospect Queue', 'Compliant outbound lead queue strictly gated to US corporate and UK Ltd/PLC software vendors with verified EU commercial signals. Approve marks leads ready for CSV export (never auto-sends emails).'],
+    ['MCP Specifier Channel — Kill-Switch Telemetry', 'Tracks Option 3 Remote Streamable HTTP MCP adoption (mcp.craswitch.dev/mcp) against Board Day-30 (>=100 unique free callers), Day-60 (>=5 OAuth workspace linkings), and Day-90 (>=2 MCP-attributed paid conversions) gates. Zero raw IP storage (daily salted hashes only).'],
     ['Phase 2 Demand — CRA-File Early Access', 'Tracks real buyer demand for Phase 2 CRA-File (Dec 2027 Annex VII Technical File compiler) from the landing page and /tools/cra-yaml-builder before building Phase 2 backend infrastructure.'],
     ['Mint 7-Day Clean Buyer-Proof Preview', 'Creates a temporary, non-indexable (noindex, nofollow) clean OpenVEX preview URL valid for 1–7 days to share safely with prospective buyers — strictly blocked from exposing active exploit alerts.'],
     ['HITL Social & Advisory Approval Queue', 'Legacy v2 human-in-the-loop social draft queue. Shown only when non-empty; zero autonomous posting without founder approval.'],
-    ['Customer-Owned Evidence Exports', 'Audit log of signed Ed25519 / RFC-3161 10-year WORM evidence bundles exported directly to customers’ own GitHub Releases/Repos or AWS S3/R2 Object Lock buckets.'],
+    ['Customer-Owned Evidence Exports', 'Audit log of signed Ed25519 / RFC-3161 10-year WORM evidence bundles exported directly to customers’ own GitHub Releases/Repos or Customer-Owned AWS S3 Object Lock buckets.'],
     ['Open Article 14 KEV Alerts', 'Active KEV matches across monitored repos. Raw lockfile hits start in TRIAGE 4H (internal reachability SLA) and only enter CONFIRMED 24H (statutory ENISA reporting clock) after vendor confirmation.'],
     ['Production Configuration Readiness', 'Live boolean check of required Cloudflare Workers bindings and secrets (e.g., D1, Ed25519 keys, GitHub App, Polar, Resend) — never renders actual secret values.'],
     ['Organizations & Posture', 'Customer organizations onboarded to NHI As Code, showing their latest posture score/grade, Ed25519 audit-chain checkpoint status, and 1-click Public Trust Portal toggle.'],
@@ -1708,6 +1709,8 @@
     );
     viewport.appendChild(opsBanner);
 
+    const mcpAttr = data.mcpAttribution || {};
+
     // Executive KPI Strip
     viewport.appendChild(
       el('section', { className: 'grid-4' }, [
@@ -1716,7 +1719,7 @@
           formatUsd(k.mrrUsd || 0),
           'kpi-emerald',
           `Team×${k.teamPlanCount || 0} · Scale×${k.scalePlanCount || 0} · Org×${k.orgPlanCount || 0}`,
-          el('div', { className: 'subtle mono', style: { marginTop: '0.2rem' }, text: `ARR ${formatUsd(k.arrUsd || 0)} · x402: ${formatUsd(k.x402TotalVolumeUsd || 0)} (${k.x402TotalPayments || 0} tx)` }),
+          el('div', { className: 'subtle mono', style: { marginTop: '0.2rem' }, text: `ARR ${formatUsd(k.arrUsd || 0)} · EU Residency (D1 + R2)` }),
         ),
         buildKpiCard(
           'Total Installations',
@@ -1815,10 +1818,10 @@
         detail: 'Trigger formal EU CRA counsel & E&O insurance policy.',
       },
       {
-        title: 'x402 M2M Attestation Toggle',
-        reached: Boolean(data.x402Enabled),
-        badge: data.x402Enabled ? 'LIVE' : 'STANDBY',
-        detail: `${k.x402TotalPayments || 0} paid queries (${formatUsd(k.x402TotalVolumeUsd || 0)} USDC).`,
+        title: 'MCP Specifier Day-30 Gate (100+ Callers)',
+        reached: Number(mcpAttr.uniqueFreeCallers30d || 0) >= 100,
+        badge: `${Number(mcpAttr.uniqueFreeCallers30d || 0)}/100`,
+        detail: `${mcpAttr.totalFreeCalls || 0} free calls · ${mcpAttr.oauthLinkings60d || 0} OAuth linkings · ${mcpAttr.paidConversions90d || 0} MCP conversions.`,
       },
       {
         title: 'Bet #2 · C2PA Clone Trigger',
@@ -1835,7 +1838,9 @@
       { label: 'ENISA SRP Builder', href: `${base}/tools/enisa-srp-builder` },
       { label: 'CRA Scope Check', href: `${base}/tools/cra-scope-check` },
       { label: 'cra.yaml Builder', href: `${base}/tools/cra-yaml-builder` },
-      { label: 'API / MCP / x402 Docs', href: `${base}/docs/api-x402` },
+      { label: 'Remote MCP Docs', href: `${base}/docs/mcp` },
+      { label: 'CLI & API Docs', href: `${base}/docs/api` },
+      { label: 'Glama MCP Listing', href: 'https://glama.ai/mcp/connectors/dev.craswitch/mcp-server' },
       { label: 'Live /api/health', href: `${base}/api/health` },
       { label: 'Polar Dashboard', href: 'https://polar.sh/dashboard/the-peripety-company-llc' },
       { label: 'GitHub App Settings', href: 'https://github.com/settings/apps/cra-switch/advanced' },
@@ -1856,8 +1861,8 @@
         ),
         buildMilestonesAndLinksPanel(
           'Growth & Governance Milestones',
-          'Auto-computed from live D1 installations, billing & config',
-          pill(`x402: ${data.x402Enabled ? 'ON' : 'OFF'}`, data.x402Enabled ? 'cyan' : ''),
+          'Auto-computed from live EU D1 installations, billing & MCP telemetry',
+          pill('EU D1 + R2 · MCP LIVE', 'emerald'),
           craMilestones,
           craLinks,
         ),
@@ -1929,7 +1934,7 @@
         ),
         buildSectionPanel(
           'Recent Billing Events',
-          'Polar.sh MoR, GitHub Marketplace & x402 USDC ledger',
+          'Polar.sh MoR (Monthly & Annual) & GitHub Marketplace ledger',
           pill(`${billingEvents.length} shown`),
           buildTable(
             ['Provider', 'Event', 'Plan', 'Amount', 'Received'],
@@ -2348,6 +2353,64 @@
           loopBFilterBar,
           loopBStatusBar,
           loopBTableContainer,
+        ],
+      ),
+    );
+
+    // MCP Specifier Channel — Kill-Switch Telemetry (Day 30 / 60 / 90)
+    const mcpFreeCallers = Number(mcpAttr.uniqueFreeCallers30d || 0);
+    const mcpOAuthLinks = Number(mcpAttr.oauthLinkings60d || 0);
+    const mcpPaidConv = Number(mcpAttr.paidConversions90d || 0);
+    const mcpFreePct = Math.min(100, Math.round((mcpFreeCallers / 100) * 100));
+    const mcpOAuthPct = Math.min(100, Math.round((mcpOAuthLinks / 5) * 100));
+    const mcpConvPct = Math.min(100, Math.round((mcpPaidConv / 2) * 100));
+    const mcpByToolEntries = Object.entries(mcpAttr.byTool || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
+
+    viewport.appendChild(
+      buildSectionPanel(
+        'MCP Specifier Channel — Kill-Switch Telemetry',
+        'Remote Streamable HTTP MCP (mcp.craswitch.dev/mcp) funnel vs Day-30 (>=100 callers), Day-60 (>=5 OAuth), Day-90 (>=2 paid) gates',
+        el('div', { className: 'row-actions' }, [
+          pill(`30d: ${mcpFreeCallers}/100`, mcpFreeCallers >= 100 ? 'emerald' : 'cyan'),
+          pill(`60d: ${mcpOAuthLinks}/5`, mcpOAuthLinks >= 5 ? 'emerald' : 'amber'),
+          pill(`90d: ${mcpPaidConv}/2`, mcpPaidConv >= 2 ? 'emerald' : ''),
+        ]),
+        [
+          el('div', { className: 'grid-4', style: { marginBottom: '0.85rem' } }, [
+            buildKpiCard(
+              'Unique Free MCP Callers (30d)',
+              `${mcpFreeCallers} / 100`,
+              mcpFreeCallers >= 100 ? 'kpi-emerald' : 'kpi-cyan',
+              `${mcpFreePct}% of Day-30 gate · ${mcpAttr.totalFreeCalls || 0} total calls`,
+              buildProgressTrack(mcpFreePct),
+            ),
+            buildKpiCard(
+              'MCP OAuth Linkings (60d)',
+              `${mcpOAuthLinks} / 5`,
+              mcpOAuthLinks >= 5 ? 'kpi-emerald' : 'kpi-amber',
+              `${mcpOAuthPct}% of Day-60 gate · ${mcpAttr.paidToolCalls || 0} Tier B calls`,
+              buildProgressTrack(mcpOAuthPct),
+            ),
+            buildKpiCard(
+              'MCP Paid Conversions (90d)',
+              `${mcpPaidConv} / 2`,
+              mcpPaidConv >= 2 ? 'kpi-emerald' : '',
+              `${mcpConvPct}% of Day-90 gate · ${mcpAttr.mcpCheckoutClicks || 0} ?ref=mcp clicks`,
+              buildProgressTrack(mcpConvPct),
+            ),
+            buildKpiCard(
+              'Remote MCP Endpoints',
+              'LIVE',
+              'kpi-emerald',
+              'mcp.craswitch.dev/mcp · Official Registry 2.1.0 + Glama',
+            ),
+          ]),
+          el('div', { className: 'row-actions' }, [
+            el('span', { className: 'kpi-label', text: 'Calls by Tool:' }),
+            ...(mcpByToolEntries.length > 0
+              ? mcpByToolEntries.map(([tool, count]) => pill(`${tool}: ${count}`, 'cyan'))
+              : [el('span', { className: 'subtle mono', text: 'No MCP tool calls recorded yet.' })]),
+          ]),
         ],
       ),
     );
