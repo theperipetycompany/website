@@ -2456,8 +2456,8 @@
       ),
     );
 
-    // Legacy HITL Queue (if non-empty) — explicit action guide, category filters, in-place clear/re-categorize (zero reload/scroll jump)
-    if (hitlQueue.length > 0) {
+    // Legacy HITL Queue (hidden alongside Loop A while SHOW_LOOP_A_SOCIAL is false)
+    if (SHOW_LOOP_A_SOCIAL && hitlQueue.length > 0) {
       const hitlPendingInit = hitlQueue.filter((x) => x.status === 'pending').length;
       const hitlHeaderPill = pill(`${hitlPendingInit} pending`, hitlPendingInit > 0 ? 'amber' : 'emerald');
       const hitlStatusBar = el('div', { className: 'section-status-bar hidden', role: 'status' });
