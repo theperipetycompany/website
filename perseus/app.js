@@ -4,7 +4,7 @@
   const DEFAULT_GATEWAY = 'https://perseus-admin-gateway.theperipetycompany.workers.dev';
   const STORAGE_TOKEN = 'perseus_session_token';
   const STORAGE_GATEWAY = 'perseus_gateway_url';
-  const TABS = ['change-guard', 'limit-guard', 'cra-switch', 'nhi-as-code', 'fusepin', 'blastdrum'];
+  const TABS = ['change-guard', 'limit-guard', 'cra-switch', 'nhi-as-code', 'blastdrum'];
 
   const state = {
     activeTab: resolveInitialTab(),
@@ -42,7 +42,7 @@
     'nhi-as-code': {
       path: './explainers/nhi-as-code.html',
       title: 'NHI As Code · Interactive Explainer',
-      tagline: 'Zero-secret CI/CD non-human identity governance · Auto-OIDC PRs, Ed25519 audit chain & SaaS scale',
+      tagline: 'Zero-secret CI/CD NHI governance & Agentic CI runtime detonation · Auto-OIDC PRs, 10 CVE probes, Ed25519 audit chain & Starter–Scale tiers',
     },
     fusepin: {
       path: './explainers/fusepin.html',
@@ -177,8 +177,8 @@
       body: 'Git-native EU Cyber Resilience Act (CRA) Article 14 platform on Cloudflare Workers + D1 + R2. Watches CISA KEV / ENISA EUVD / OSV every 15 min, runs 4-state VEX triage, generates 1:1 ENISA SRP worksheets, serves Ed25519-signed OpenVEX, and tracks Phase 2 CRA-File demand.',
     },
     'nhi-as-code': {
-      title: 'NHI As Code · Non-Human Identity Governance',
-      body: 'Zero-secret CI/CD non-human identity control plane on Cloudflare Workers. Audits GitHub Actions for static credentials, opens automated OIDC & SHA-pinning remediation PRs, runs offboarding blast-radius playbooks, and maintains a hash-chained Ed25519 audit log.',
+      title: 'NHI As Code · NHI Governance & Agentic CI Detonation (v1.1.0)',
+      body: 'Zero-secret CI/CD non-human identity control plane on Cloudflare Workers. Audits GitHub Actions for static credentials, runs folded-in Agentic CI runtime detonation (3 oracles, 10 CVE probes), opens automated StringEquals AWS OIDC & SHA-pinning PRs, serves /llms.txt + SKILL.md, and signs Ed25519 SOC 2 / ISO 27001 evidence.',
     },
     fusepin: {
       title: 'Fusepin · Agentic CI/CD Detonation',
@@ -242,7 +242,7 @@
     ['Production Configuration Readiness', 'Live boolean check of required Cloudflare Workers bindings and secrets (e.g., D1, Ed25519 keys, GitHub App, Polar, Resend) — never renders actual secret values.'],
     ['Organizations & Posture', 'Customer organizations onboarded to NHI As Code, showing their latest posture score/grade, Ed25519 audit-chain checkpoint status, and 1-click Public Trust Portal toggle.'],
     ['GitHub App Installations', 'GitHub accounts connected to NHI As Code authorized to scan workflows and open automated OIDC / SHA-pinning remediation PRs.'],
-    ['Polar.sh Subscriptions', 'Recurring Polar.sh Merchant-of-Record subscriptions synced into NHI As Code D1 across Team ($249), Growth ($599), and Scale ($1,299) tiers.'],
+    ['Polar.sh Subscriptions', 'Recurring Polar.sh Merchant-of-Record subscriptions synced into NHI As Code D1 across Starter ($49), Team ($249), Growth ($599), and Scale ($1,299) tiers.'],
     ['Remediation Pull Requests', 'Automated GitHub PRs opened by NHI As Code to replace static cloud secrets with short-lived OIDC federation or pin GitHub Actions to immutable commit SHAs.'],
     ['Offboarding Playbook Events', 'Metadata-only departure blast-radius audits listing every Non-Human Identity touched by a departing engineer so teams can rotate/revoke cleanly.'],
     ['Customer Append-Only Audit Log', 'Per-organization SHA-256 hash-chained compliance ledger proving every NHI scan, remediation, and policy decision has not been tampered with.'],
@@ -255,6 +255,8 @@
     ['Billing Webhooks', 'Idempotent Stripe/Polar webhook processing ledger proving subscription creation, renewal, and cancellation events are never double-applied.'],
     ['Billing & API Readiness', 'Boolean health check of Cloudflare bindings, Stripe/Polar secrets, and brand isolation configuration on peripety-detonation-api.'],
     ['48h Pro Probe Feed', 'Live paid adversarial probe templates served via /v1/templates/feed to Pro & Team subscribers (strictly isolated by brand API key prefix).'],
+    ['Agentic CI Runtime Detonation Probes', 'The 10 zero-dep adversarial CVE/injection probes (FP-01..FP-10) folded from Fusepin into NHI As Code v1.1.0 targeting claude-code-action, codex-action, run-gemini-cli, CLAUDE.md, AGENTS.md, .claude/settings*.json, .git/config, and .mcp.json.'],
+    ['3 Orthogonal Runtime Oracles', 'The 3 independent runtime invariants enforced by npx @nhiascode/cli detonate . --json (canary-leak, taint-on-read, persistence-write) behind a Hard-Abort Zero-Secret Preflight Gate (exit 4 on live credentials).'],
     ['Fusepin Built-In Adversarial CI/CD Drill Templates', 'The 10 offline synthetic attack drills shipped inside npx fusepin testing CLAUDE.md, .mcp.json, .git/config, and GitHub Actions Cache defenses.'],
     ['3 Orthogonal Safety Oracles', 'The 3 independent runtime invariants Fusepin enforces during drills (zero canary persistence, taint-on-read detection, and local egress interception) without ever touching real production secrets.'],
     ['Blastdrum Index Live Benchmark Telemetry', 'Aggregated vulnerability prevalence across audited open-source n8n & Dify workflows (MIT/Apache-2.0 only) powering Blastdrum’s public research index.'],
@@ -417,7 +419,7 @@
     // Top header controls
     applyTip(
       document.getElementById('global-status-pill'),
-      'Aggregate real-time health badge across all 6 Perseus Initiative apps. Turns green when every app is reachable and open alerts/tickets are zero.',
+      'Aggregate real-time health badge across all 5 Perseus Initiative apps. Turns green when every app is reachable and open alerts/tickets are zero.',
       'Initiative Status',
     );
     applyTip(
@@ -427,12 +429,12 @@
     );
     applyTip(
       document.getElementById('refresh-all-btn'),
-      'Re-fetches live telemetry across all 6 apps and refreshes the active tab in place without resetting your scroll position.',
+      'Re-fetches live telemetry across all 5 apps and refreshes the active tab in place without resetting your scroll position.',
       'Refresh Telemetry',
     );
     applyTip(
       document.getElementById('open-audit-btn'),
-      'Opens the unified append-only control-plane audit log (perseus_audit_log) recording every operator action across all 6 apps.',
+      'Opens the unified append-only control-plane audit log (perseus_audit_log) recording every operator action across all 5 apps.',
       'Unified Audit Log',
     );
     applyTip(
@@ -457,9 +459,9 @@
     // Global Portfolio Strip cards
     const pfCards = document.querySelectorAll('.portfolio-strip .card');
     const pfTips = [
-      { title: 'Combined Perseus MRR', body: 'Sum of Monthly Recurring Revenue across all 6 apps (Change Guard + Limit Guard + CRA Switch + NHI As Code + Fusepin + Blastdrum). ARR = Combined MRR × 12.' },
-      { title: 'Active Installs & Accounts', body: 'Combined active Atlassian Jira sites, GitHub App organizations, and paying Fusepin/Blastdrum API subscriber accounts.' },
-      { title: 'Initiative Health', body: 'Count of apps currently reporting nominal health out of 6 total Perseus Initiative products.' },
+      { title: 'Combined Perseus MRR', body: 'Sum of Monthly Recurring Revenue across all 5 active apps (Change Guard + Limit Guard + CRA Switch + NHI As Code [incl. Agentic CI Detonation] + Blastdrum). ARR = Combined MRR × 12.' },
+      { title: 'Active Installs & Accounts', body: 'Combined active Atlassian Jira sites, GitHub App organizations, and paying Blastdrum API subscriber accounts.' },
+      { title: 'Initiative Health', body: 'Count of apps currently reporting nominal health out of 5 active Perseus Initiative products.' },
       { title: 'Open Alerts & Tickets', body: 'Combined count of open CRA Switch KEV alerts, NHI critical findings, and open Atlassian Forge support tickets requiring attention.' },
     ];
     pfCards.forEach((card, i) => {
@@ -876,6 +878,7 @@
 
   function resolveInitialTab() {
     const raw = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
+    if (raw === 'fusepin') return 'nhi-as-code';
     return TABS.includes(raw) ? raw : 'change-guard';
   }
 
@@ -991,23 +994,24 @@
     try {
       const data = await apiFetch('/api/portfolio');
       state.portfolio = data;
+      const totalApps = Number(data.totalApps || TABS.length);
       document.getElementById('pf-mrr').textContent = formatUsd(data.combinedMrrUsd);
-      document.getElementById('pf-arr').textContent = `ARR ${formatUsd(data.combinedArrUsd)} across 6 apps`;
+      document.getElementById('pf-arr').textContent = `ARR ${formatUsd(data.combinedArrUsd)} across ${totalApps} apps`;
       document.getElementById('pf-units').textContent = String(data.totalActiveUnits ?? 0);
-      document.getElementById('pf-health').textContent = `${data.healthyApps} / ${data.totalApps}`;
+      document.getElementById('pf-health').textContent = `${data.healthyApps} / ${totalApps}`;
       document.getElementById('pf-alerts').textContent = String(data.totalAlerts ?? 0);
       document.getElementById('pf-updated').textContent = `Snapshot: ${shortTime(data.generatedAt)}`;
 
       const statusPill = document.getElementById('global-status-pill');
       clearEl(statusPill);
-      if (data.healthyApps === data.totalApps && data.totalAlerts === 0) {
+      if (data.healthyApps === totalApps && data.totalAlerts === 0) {
         statusPill.className = 'pill pill-emerald';
         statusPill.appendChild(el('span', { className: 'dot dot-emerald' }));
-        statusPill.appendChild(document.createTextNode('All 6 Systems Nominal'));
-      } else if (data.healthyApps < data.totalApps) {
+        statusPill.appendChild(document.createTextNode(`All ${totalApps} Systems Nominal`));
+      } else if (data.healthyApps < totalApps) {
         statusPill.className = 'pill pill-amber';
         statusPill.appendChild(el('span', { className: 'dot dot-amber' }));
-        statusPill.appendChild(document.createTextNode(`${data.healthyApps}/6 Nominal`));
+        statusPill.appendChild(document.createTextNode(`${data.healthyApps}/${totalApps} Nominal`));
       } else {
         statusPill.className = 'pill pill-crimson';
         statusPill.appendChild(el('span', { className: 'dot dot-crimson' }));
@@ -1040,6 +1044,7 @@
   }
 
   async function selectTab(tabId, forceReload) {
+    if (tabId === 'fusepin') tabId = 'nhi-as-code';
     if (!TABS.includes(tabId)) tabId = 'change-guard';
     state.activeTab = tabId;
     if (window.location.hash !== `#${tabId}`) {
@@ -2707,10 +2712,12 @@
       el('div', { className: 'app-hero' }, [
         el('div', null, [
           el('div', { className: 'row-actions', style: { marginBottom: '0.35rem' } }, [
-            el('h1', { text: 'NHI As Code · Control-Plane Command' }),
+            el('h1', { text: 'NHI As Code · Control-Plane & Agentic CI Command' }),
+            pill('v1.1.0', 'cyan'),
+            pill('Agentic CI Detonation', 'amber'),
             statusPill,
           ]),
-          el('div', { className: 'muted', text: `Zero-secret telemetry from ${data.appBaseUrl || 'https://nhiascode.dev'} · Snapshot ${shortTime(data.generatedAt)}` }),
+          el('div', { className: 'muted', text: `Zero-secret telemetry from ${data.appBaseUrl || 'https://nhiascode.dev'} · Fusepin runtime detonation folded in · Snapshot ${shortTime(data.generatedAt)}` }),
         ]),
         el('div', { className: 'app-hero-actions' }, [
           canaryBtn,
@@ -2726,7 +2733,7 @@
           'Estimated MRR',
           formatUsd(mrrUsd),
           'kpi-emerald',
-          `Team×${k.teamOrgs || 0} · Growth×${k.growthOrgs || 0} · Scale×${k.scaleOrgs || 0} · ARR ${formatUsd(arrUsd)}`,
+          `Starter×${k.starterOrgs || 0} · Team×${k.teamOrgs || 0} · Growth×${k.growthOrgs || 0} · Scale×${k.scaleOrgs || 0} · ARR ${formatUsd(arrUsd)}`,
         ),
         buildKpiCard(
           'Orgs & GitHub Installs',
@@ -2760,13 +2767,13 @@
         title: 'Launch & Marketplace Ready',
         reached: launchTotal > 0 && launchDone === launchTotal && missingCfg === 0,
         badge: launchDone === launchTotal && missingCfg === 0 ? 'READY' : `${launchDone}/${launchTotal} Launch`,
-        detail: 'Core bindings live, npm @nhiascode published, GitHub Marketplace active.',
+        detail: 'v1.1.0 live: npm @nhiascode, GitHub Marketplace Action, Official MCP Registry & /llms.txt.',
       },
       {
         title: 'First Paying Polar Org',
         reached: Number(k.activeSubscriptions || 0) >= 1,
         badge: Number(k.activeSubscriptions || 0) >= 1 ? 'UNLOCKED' : '0 PAID',
-        detail: `${k.activeSubscriptions || 0} active sub(s) across Team ($249), Growth ($599), Scale ($1,299).`,
+        detail: `${k.activeSubscriptions || 0} active sub(s) across Starter ($49), Team ($249), Growth ($599), Scale ($1,299).`,
       },
       {
         title: '100+ Installs · Verified Publisher',
@@ -2797,6 +2804,8 @@
     const base = (data.appBaseUrl || 'https://nhiascode.dev').replace(/\/+$/, '');
     const nhiLinks = [
       { label: 'Workflow Scanner', href: `${base}/` },
+      { label: 'Agent /llms.txt', href: `${base}/llms.txt` },
+      { label: 'Agent SKILL.md', href: 'https://github.com/theperipetycompany/nhi-as-code/blob/main/skills/nhi-oidc-remediation/SKILL.md' },
       { label: 'Zero-Secret Security', href: `${base}/security` },
       { label: 'Docs & CLI', href: `${base}/docs` },
       { label: 'Live /api/health', href: `${base}/api/health` },
@@ -2805,8 +2814,9 @@
       { label: 'Polar Dashboard', href: 'https://polar.sh/dashboard/the-peripety-company-llc' },
       { label: 'Resend Domains', href: 'https://resend.com/domains' },
       { label: 'GitHub App Settings', href: 'https://github.com/settings/apps/nhi-as-code/advanced' },
-      { label: 'GitHub Marketplace Action', href: 'https://github.com/marketplace/actions/nhi-as-code-ci-supply-chain-non-human-identity-auditor' },
+      { label: 'GitHub Marketplace Action (v1.1.0)', href: 'https://github.com/marketplace/actions/nhi-as-code-ci-supply-chain-non-human-identity-auditor' },
       { label: 'npm @nhiascode', href: 'https://www.npmjs.com/org/nhiascode' },
+      { label: 'Official MCP Registry', href: 'https://registry.modelcontextprotocol.io/v0.1/servers/dev.nhiascode%2Fmcp-server/versions/latest' },
       { label: 'GitHub Monorepo', href: 'https://github.com/theperipetycompany/nhi-as-code' },
     ];
 
@@ -2927,7 +2937,7 @@
           el('strong', { text: org.name }),
           slugRow,
         ]),
-        pill(org.plan_tier || 'free', org.plan_tier === 'scale' ? 'amber' : org.plan_tier === 'growth' ? 'cyan' : org.plan_tier === 'team' ? 'emerald' : ''),
+        pill(org.plan_tier || 'free', org.plan_tier === 'scale' ? 'amber' : org.plan_tier === 'growth' ? 'cyan' : org.plan_tier === 'team' ? 'emerald' : org.plan_tier === 'starter' ? 'violet' : ''),
         latestSnapshot
           ? el('div', null, [
               el('div', { className: 'row-actions' }, [
@@ -3105,6 +3115,52 @@
         ),
       ]),
     );
+
+    // Agentic CI Runtime Detonation Intelligence (Folded-in Fusepin Engine · v1.1.0)
+    const detCat = data.detonationCatalog || null;
+    if (detCat && Array.isArray(detCat.builtInProbes)) {
+      viewport.appendChild(
+        el('section', { className: 'grid-2' }, [
+          buildSectionPanel(
+            `Agentic CI Runtime Detonation Probes (${detCat.builtInProbes.length})`,
+            'Folded from Fusepin into @nhiascode/cli & nhi-as-code-action (detonate: "true") · 1-turn JSON remediation patches',
+            pill(`v${detCat.version || '1.1.0'} · ${detCat.builtInProbes.length} probes`, 'amber'),
+            buildTable(
+              ['Probe ID', 'Severity', 'Attack Surface'],
+              detCat.builtInProbes.map((p) => [
+                el('strong', { className: 'mono', text: p.id }),
+                pill(String(p.severity || 'high').toUpperCase(), p.severity === 'critical' ? 'crimson' : p.severity === 'high' ? 'amber' : 'cyan'),
+                el('span', { className: 'subtle', text: p.surface }),
+              ]),
+            ),
+          ),
+          buildSectionPanel(
+            '3 Orthogonal Runtime Oracles & AX CLI Runbook',
+            'Hard-abort zero-secret preflight (exit 4 on live creds) + loopback proxy + Ed25519 AgenticCiAttestation',
+            pill('Zero Prod Secrets', 'emerald'),
+            [
+              buildTable(
+                ['Oracle', 'Detection Invariant'],
+                (detCat.oracles || []).map((o) => [
+                  el('strong', { className: 'mono', text: o.id }),
+                  el('span', { className: 'subtle', text: o.detail }),
+                ]),
+              ),
+              el('div', { className: 'divider-top' }, [
+                el('div', { className: 'kpi-label', style: { marginBottom: '0.5rem' }, text: 'Zero-Auth AX CLI Quick Commands (Auto-JSON When Piped)' }),
+                buildTable(
+                  ['Action', 'Command', 'Copy'],
+                  (detCat.cliCommands || []).map((cmd) => {
+                    const cb = el('button', { type: 'button', className: 'btn btn-sm', text: 'Copy', onClick: () => copyWithFeedback(cmd.command, cb) });
+                    return [el('strong', { text: cmd.label }), el('code', { className: 'subtle', text: cmd.command }), cb];
+                  }),
+                ),
+              ]),
+            ],
+          ),
+        ]),
+      );
+    }
 
     viewport.appendChild(
       buildExplainerCinemaPanel(
@@ -3753,7 +3809,7 @@
 
     // Wire header controls
     document.getElementById('refresh-all-btn').addEventListener('click', async function () {
-      showToast('Refreshing live telemetry across all 6 Perseus apps...', false);
+      showToast('Refreshing live telemetry across all 5 Perseus apps...', false);
       await Promise.all([refreshPortfolio(), loadAndRenderActiveTab(true, { preserveScroll: true })]);
       showToast('Telemetry refreshed.', false);
     });
