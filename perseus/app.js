@@ -46,6 +46,11 @@
       title: 'NHI As Code · Interactive Explainer',
       tagline: 'Zero-secret CI/CD NHI governance & Agentic CI runtime detonation · Auto-OIDC PRs, 10 CVE probes, Ed25519 audit chain & Starter–Scale tiers',
     },
+    'merge-notary': {
+      path: './explainers/merge-notary.html',
+      title: 'MergeNotary · Interactive Explainer',
+      tagline: 'AI-PR Segregation of Duties & External Cryptographic Notary · Dual attribution, zero-code firewall, Ed25519/RFC-3161 & path to $1M ARR',
+    },
     fusepin: {
       path: './explainers/fusepin.html',
       title: 'Fusepin · Interactive Explainer',
@@ -3579,6 +3584,14 @@
           ],
         ),
       ]),
+    );
+
+    viewport.appendChild(
+      buildExplainerCinemaPanel(
+        'merge-notary',
+        EXPLAINER_CONFIG['merge-notary'].title,
+        EXPLAINER_CONFIG['merge-notary'].tagline,
+      ),
     );
   }
 

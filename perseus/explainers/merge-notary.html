@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src 'self';" />
+<title>MergeNotary — AI-PR Segregation of Duties &amp; External Cryptographic Notary | Cinematic Product Film</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #05070e;
+    --indigo: #818cf8;
+    --violet: #a78bfa;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --crimson: #f43f5e;
+    --glass: rgba(8, 12, 24, 0.74);
+    --glass-border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    cursor: pointer;
+  }
+
+  /* Minimal Single-Line Subtitle Pill */
+  #subtitle-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 60px;
+    transform: translateX(-50%);
+    max-width: min(90vw, 880px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+    z-index: 20;
+    transition: opacity 0.25s ease;
+  }
+  .sub-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(7, 10, 22, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.44);
+    max-width: 100%;
+    min-width: 0;
+  }
+  .sub-tag {
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    line-height: 1.3;
+  }
+  .sub-pill.simple .sub-tag {
+    color: #c4b5fd;
+    background: rgba(129, 140, 248, 0.16);
+    border: 1px solid rgba(129, 140, 248, 0.40);
+  }
+  .sub-pill.tech .sub-tag {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .sub-text {
+    font-size: 13px;
+    line-height: 1.3;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+  }
+  .sub-pill.tech .sub-text {
+    font-family: var(--mono);
+    font-size: 11.2px;
+    color: #cbd5e1;
+  }
+  .hidden { display: none !important; }
+
+  /* 1-Click Narrated Start Overlay */
+  #start-overlay {
+    position: fixed;
+    left: 50%;
+    bottom: 118px;
+    transform: translateX(-50%);
+    z-index: 26;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+  }
+  #start-overlay.dismissed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(8px) scale(0.97);
+  }
+  .start-btn {
+    appearance: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: rgba(8, 12, 28, 0.84);
+    border: 1px solid rgba(129, 140, 248, 0.56);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.58), 0 0 28px rgba(129, 140, 248, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .start-btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    background: rgba(13, 20, 44, 0.92);
+    border-color: rgba(167, 139, 250, 0.85);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.64), 0 0 34px rgba(129, 140, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .start-btn:active { transform: scale(0.98); }
+  .start-btn-main {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .start-btn-main .play-ico { color: #a78bfa; font-size: 13px; }
+  .start-btn-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+  }
+
+  /* Floating Translucent Cinema Control Bar */
+  #controls {
+    position: fixed;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    width: min(95vw, 1140px);
+    height: 40px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    z-index: 30;
+  }
+  .ctrl-btn {
+    appearance: none;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(15, 23, 42, 0.65);
+    color: #e2e8f0;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+  .ctrl-btn:hover {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(129, 140, 248, 0.5);
+    color: #ffffff;
+  }
+  .ctrl-btn:active { transform: scale(0.96); }
+  .ctrl-btn.primary {
+    width: 30px;
+    padding: 0;
+    background: rgba(129, 140, 248, 0.20);
+    border-color: rgba(129, 140, 248, 0.52);
+    color: #c4b5fd;
+  }
+  .ctrl-btn.primary:hover {
+    background: rgba(129, 140, 248, 0.34);
+    color: #ede9fe;
+  }
+  .ctrl-btn.icon-only { width: 28px; padding: 0; }
+  .ctrl-btn.active {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(16, 185, 129, 0.58);
+    color: #6ee7b7;
+  }
+  .ctrl-btn.voice-active {
+    background: rgba(129, 140, 248, 0.24);
+    border-color: rgba(129, 140, 248, 0.65);
+    color: #c4b5fd;
+  }
+
+  #timeline-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 120px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  #timeline-track {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22);
+    overflow: visible;
+  }
+  #timeline-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #818cf8, #10b981);
+    box-shadow: 0 0 12px rgba(129, 140, 248, 0.65);
+  }
+  #timeline-head {
+    position: absolute;
+    top: 50%; left: 0%;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #818cf8;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(167, 139, 250, 0.9);
+    pointer-events: none;
+  }
+  .chapter-dot {
+    position: absolute;
+    top: 50%;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #0f172a;
+    border: 1.5px solid rgba(148, 163, 184, 0.55);
+    cursor: pointer;
+    z-index: 2;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .chapter-dot:hover { transform: translate(-50%, -50%) scale(1.35); border-color: #a78bfa; }
+  .chapter-dot.passed { background: #10b981; border-color: #6ee7b7; }
+  .chapter-dot.current {
+    background: #818cf8;
+    border-color: #ffffff;
+    box-shadow: 0 0 10px rgba(129, 140, 248, 0.9);
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+
+  #timecode {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-width: 78px;
+    text-align: center;
+  }
+  .seg-group {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .seg-btn:hover { color: #e2e8f0; }
+  .seg-btn.active { background: rgba(129, 140, 248, 0.24); color: #c4b5fd; }
+
+  @media (max-width: 860px) {
+    .sub-text { font-size: 11.5px; }
+    #timecode { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="MergeNotary Cinematic Product Film"></canvas>
+<audio id="bgm" src="./audio/merge-notary.mp3" loop preload="metadata" muted></audio>
+<audio id="vo" src="./audio/merge-notary-vo.mp3" loop preload="metadata" muted></audio>
+
+<div id="start-overlay">
+  <button id="btn-start-audio" class="start-btn" type="button" aria-label="Watch with Voice and Music">
+    <span class="start-btn-main"><span class="play-ico" aria-hidden="true">▶</span>Watch with Voice &amp; Music</span>
+    <span class="start-btn-sub">60s Narrated Overview · Dreamwave Score</span>
+  </button>
+</div>
+
+<div id="subtitle-dock" aria-live="polite">
+  <div id="pill-caption" class="sub-pill simple">
+    <span id="sub-tag" class="sub-tag">Simple</span>
+    <span id="sub-text" class="sub-text"></span>
+  </div>
+</div>
+
+<div id="controls" role="toolbar" aria-label="Cinema Playback Controls">
+  <button id="btn-play" class="ctrl-btn primary" title="Play / Pause (Space)" aria-label="Play or Pause">❚❚</button>
+  <button id="btn-restart" class="ctrl-btn icon-only" title="Restart (R)" aria-label="Restart">↺</button>
+
+  <div id="timeline-wrap" title="Click or drag to scrub">
+    <div id="timeline-track">
+      <div id="timeline-fill"></div>
+      <div id="timeline-head"></div>
+    </div>
+  </div>
+
+  <div id="timecode">00:00 / 01:00</div>
+
+  <div class="seg-group" role="group" aria-label="Caption Mode">
+    <button class="seg-btn active" data-mode="simple">Simple</button>
+    <button class="seg-btn" data-mode="tech">Tech</button>
+    <button class="seg-btn" data-mode="off">Off</button>
+  </div>
+
+  <button id="btn-voice" class="ctrl-btn" title="Toggle Keynote Narration (V)" aria-label="Toggle Voice Narration" aria-pressed="false">🎙 Voice</button>
+  <button id="btn-music" class="ctrl-btn" title="Toggle Dreamwave Soundtrack (M)" aria-label="Toggle Music Soundtrack" aria-pressed="false">♫ Music</button>
+  <button id="btn-speed" class="ctrl-btn" title="Playback Speed">1×</button>
+  <button id="btn-fs" class="ctrl-btn icon-only" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DURATION = 60.0;
+  const VO_WINDOWS = [[0.45, 9.68], [11.45, 21.23], [23.45, 33.93], [36.45, 45.66], [47.45, 58.92]];
+  const ACTS = [
+    {
+      id: 0, start: 0, end: 11, code: '01',
+      title: 'THE AI SELF-APPROVAL LOOPHOLE',
+      simple: 'An engineer prompts an AI bot to open a change, then approves it themselves — GitHub misses it.',
+      tech: 'GitHub checks approver (Human A) != author (bot) → silent SOC 2 CC8.1 / ISO 27001 violation.'
+    },
+    {
+      id: 1, start: 11, end: 23, code: '02',
+      title: 'DUAL ATTRIBUTION GATE',
+      simple: 'MergeNotary traces who triggered the AI, blocks self-approvals, and requires a real second reviewer.',
+      tech: '6 deterministic SoD rules (MN-SOD-001..006): trigger_actor != approver_actor & HEAD SHA lock.'
+    },
+    {
+      id: 2, start: 23, end: 36, code: '03',
+      title: 'ZERO-CODE NOTARY LOG',
+      simple: 'Zero source code or passwords ever leave — every merge gets a tamper-proof notary stamp.',
+      tech: 'HTTP 422 zero-code/secret firewall · Ed25519 + RFC-3161 TSA append-only transparency log.'
+    },
+    {
+      id: 3, start: 36, end: 47, code: '04',
+      title: 'BUILT FOR HIGH LEVERAGE',
+      simple: 'Free developer CLI drives organic growth on pennies-per-month cloud servers with Vanta & Drata sync.',
+      tech: 'npx @mergenotary/cli + GitHub Action · Cloudflare Workers D1/R2 · native Vanta/Drata push.'
+    },
+    {
+      id: 4, start: 47, end: 60, code: '05',
+      title: 'PATH TO $1M ARR',
+      simple: 'Self-serve Starter ($49) and Growth ($199) plans reach $1M ARR with 650 companies in 24 months.',
+      tech: 'Starter $49 (10 repos) · Growth $199 (Unlimited + Vanta/Drata) · ~$130/mo avg · 650 orgs = $1.0M ARR.'
+    }
+  ];
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const invLerp = (a, b, v) => clamp01((v - a) / (b - a));
+  const smoothstep = (a, b, v) => { const t = invLerp(a, b, v); return t * t * (3 - 2 * t); };
+  const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp01(t)));
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+  const easeOutQuint = (t) => 1 - Math.pow(1 - clamp01(t), 5);
+  const easeOutBack = (t) => {
+    const x = clamp01(t), c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+
+  const FONT_SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  const FONT_MONO = '"SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+  function makeGlowSprite(rgb, size) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    const r = size * 0.5;
+    const grad = g.createRadialGradient(r, r, 0, r, r, r);
+    grad.addColorStop(0.0, 'rgba(255,255,255,0.95)');
+    grad.addColorStop(0.18, `rgba(${rgb},0.78)`);
+    grad.addColorStop(0.46, `rgba(${rgb},0.22)`);
+    grad.addColorStop(1.0, `rgba(${rgb},0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  const GLOW = {
+    indigo:  makeGlowSprite('129,140,248', 160),
+    violet:  makeGlowSprite('167,139,250', 160),
+    emerald: makeGlowSprite('16,185,129', 160),
+    amber:   makeGlowSprite('245,158,11', 160),
+    crimson: makeGlowSprite('244,63,94', 160),
+    cyan:    makeGlowSprite('56,189,248', 160),
+    white:   makeGlowSprite('241,245,249', 160)
+  };
+
+  function drawGlow(ctx, sprite, x, y, radius, alpha) {
+    if (alpha <= 0.005 || radius <= 0) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = clamp01(alpha);
+    ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawPill(ctx, x, y, w, h, text, opts) {
+    ctx.save();
+    roundRectPath(ctx, x - w * 0.5, y - h * 0.5, w, h, h * 0.5);
+    ctx.fillStyle = opts.bg || 'rgba(10, 16, 34, 0.90)';
+    ctx.fill();
+    ctx.strokeStyle = opts.border || 'rgba(129, 140, 248, 0.65)';
+    ctx.lineWidth = opts.lw || 1.4;
+    ctx.stroke();
+    ctx.font = opts.font || `800 11.5px ${FONT_MONO}`;
+    ctx.fillStyle = opts.color || '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+    ctx.restore();
+  }
+
+  const rand = mulberry32(20261201);
+  const STARS = Array.from({ length: 64 }, () => ({
+    x: rand(), y: rand(), z: 0.25 + rand() * 0.75,
+    r: 0.7 + rand() * 1.4, phase: rand() * Math.PI * 2,
+    hue: rand() < 0.5 ? 'indigo' : (rand() < 0.8 ? 'emerald' : 'white')
+  }));
+
+  const ACT3_PROJECTILES = [
+    { t0: 24.0, hit: 25.6, yFrac: 0.34, label: 'SOURCE DIFF', blocked: true },
+    { t0: 25.2, hit: 26.9, yFrac: 0.52, label: 'PR METADATA', blocked: false },
+    { t0: 26.6, hit: 28.1, yFrac: 0.66, label: 'API SECRET',  blocked: true },
+    { t0: 28.0, hit: 29.7, yFrac: 0.44, label: 'SOD RECEIPT', blocked: false },
+    { t0: 29.5, hit: 31.0, yFrac: 0.60, label: 'RAW PROMPT',  blocked: true }
+  ];
+
+  const ACT5_WAVE_DOTS = Array.from({ length: 42 }, (_, i) => ({
+    u: i / 42, phase: rand() * Math.PI * 2,
+    amp: 10 + rand() * 20, speed: 1.0 + rand() * 1.1, r: 1.3 + rand() * 2.0
+  }));
+
+  // =========================================================================
+  // Dual-Track Studio Audio Engine (#vo + #bgm + Auto-Ducking)
+  // =========================================================================
+  class NotaryAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.musicOn = false;
+      this.voiceOn = false;
+      this.bgm = document.getElementById('bgm');
+      this.vo = document.getElementById('vo');
+      this.bgmVol = 0;
+      this.voVol = 0;
+      this.musicBaseVol = 0.72;
+      this.musicDuckVol = 0.20;
+      this.voiceTargetVol = 0.96;
+      if (this.bgm) { this.bgm.volume = 0; this.bgm.muted = true; }
+      if (this.vo) { this.vo.volume = 0; this.vo.muted = true; }
+    }
+    _safePlay(el) {
+      if (!el) return;
+      const p = el.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+    _seekTrack(el, tSec, force) {
+      if (!el) return;
+      const dur = el.duration;
+      if (!isFinite(dur) || dur <= 1) return;
+      const expected = ((tSec || 0) % dur + dur) % dur;
+      const drift = Math.abs(el.currentTime - expected);
+      if (force || (drift > 0.35 && drift < dur - 0.35)) {
+        try { el.currentTime = expected; } catch (_) {}
+      }
+    }
+    setMusicEnabled(on, isPlaying, tSec, rate) {
+      this.musicOn = on;
+      if (!this.bgm) return;
+      if (on) {
+        this.bgm.muted = false;
+        try { this.bgm.playbackRate = rate || 1; } catch (_) {}
+        this._seekTrack(this.bgm, tSec, true);
+        if (isPlaying) this._safePlay(this.bgm);
+      } else {
+        this.bgmVol = 0;
+        this.bgm.volume = 0;
+        this.bgm.pause();
+        this.bgm.muted = true;
+      }
+    }
+    setVoiceEnabled(on, isPlaying, tSec, rate) {
+      this.voiceOn = on;
+      if (!this.vo) return;
+      if (on) {
+        this.vo.muted = false;
+        try { this.vo.playbackRate = rate || 1; } catch (_) {}
+        this._seekTrack(this.vo, tSec, true);
+        if (isPlaying) this._safePlay(this.vo);
+      } else {
+        this.voVol = 0;
+        this.vo.volume = 0;
+        this.vo.pause();
+        this.vo.muted = true;
+      }
+    }
+    syncPlayback(isPlaying, tSec, rate) {
+      const r = rate || 1;
+      if (this.bgm) {
+        try { this.bgm.playbackRate = r; } catch (_) {}
+        if (this.musicOn && isPlaying) {
+          this.bgm.muted = false;
+          this._seekTrack(this.bgm, tSec, this.bgm.paused);
+          if (this.bgm.paused) this._safePlay(this.bgm);
+        } else if (!this.bgm.paused) {
+          this.bgm.pause();
+        }
+      }
+      if (this.vo) {
+        try { this.vo.playbackRate = r; } catch (_) {}
+        if (this.voiceOn && isPlaying) {
+          this.vo.muted = false;
+          this._seekTrack(this.vo, tSec, this.vo.paused);
+          if (this.vo.paused) this._safePlay(this.vo);
+        } else if (!this.vo.paused) {
+          this.vo.pause();
+        }
+      }
+    }
+    syncSeek(tSec) {
+      if (this.bgm && this.musicOn) this._seekTrack(this.bgm, tSec, true);
+      if (this.vo && this.voiceOn) this._seekTrack(this.vo, tSec, true);
+    }
+    update(t, playing, dt, rate) {
+      const stepDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+      const speaking = VO_WINDOWS.some(([s, e]) => t >= (s - 0.25) && t <= (e + 0.35));
+
+      if (this.bgm) {
+        const wantMusic = this.musicOn && playing;
+        const targetBgm = wantMusic ? (this.voiceOn && speaking ? this.musicDuckVol : this.musicBaseVol) : 0;
+        const tauBgm = targetBgm < this.bgmVol ? 0.18 : 0.45;
+        this.bgmVol += (targetBgm - this.bgmVol) * (1 - Math.exp(-stepDt / tauBgm));
+        this.bgm.volume = clamp01(this.bgmVol);
+        if (wantMusic) {
+          this.bgm.muted = false;
+          if (rate && Math.abs(this.bgm.playbackRate - rate) > 0.01) {
+            try { this.bgm.playbackRate = rate; } catch (_) {}
+          }
+          if (this.bgm.paused) {
+            this._seekTrack(this.bgm, t, true);
+            this._safePlay(this.bgm);
+          } else {
+            this._seekTrack(this.bgm, t, false);
+          }
+        } else if (!this.bgm.paused && (!this.musicOn || !playing)) {
+          this.bgm.pause();
+        }
+      }
+
+      if (this.vo) {
+        const wantVoice = this.voiceOn && playing;
+        const targetVo = wantVoice ? this.voiceTargetVol : 0;
+        const tauVo = wantVoice ? 0.12 : 0.10;
+        this.voVol += (targetVo - this.voVol) * (1 - Math.exp(-stepDt / tauVo));
+        this.vo.volume = clamp01(this.voVol);
+        if (wantVoice) {
+          this.vo.muted = false;
+          if (rate && Math.abs(this.vo.playbackRate - rate) > 0.01) {
+            try { this.vo.playbackRate = rate; } catch (_) {}
+          }
+          if (this.vo.paused) {
+            this._seekTrack(this.vo, t, true);
+            this._safePlay(this.vo);
+          } else {
+            this._seekTrack(this.vo, t, false);
+          }
+        } else if (!this.vo.paused && (!this.voiceOn || !playing)) {
+          this.vo.pause();
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // Shared Backdrop & Top Cinema Watermark
+  // =========================================================================
+  function renderBackdrop(ctx, W, H, t, actId) {
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+    if (actId === 0) {
+      bg.addColorStop(0, '#120d22');
+      bg.addColorStop(0.55, '#070914');
+      bg.addColorStop(1, '#03040a');
+    } else if (actId === 2) {
+      bg.addColorStop(0, '#0a1822');
+      bg.addColorStop(0.55, '#060a15');
+      bg.addColorStop(1, '#03040a');
+    } else {
+      bg.addColorStop(0, '#0d1329');
+      bg.addColorStop(0.55, '#060914');
+      bg.addColorStop(1, '#03040a');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle deep perspective grid
+    ctx.save();
+    ctx.strokeStyle = 'rgba(129, 140, 248, 0.045)';
+    ctx.lineWidth = 1;
+    const step = 68;
+    const offY = (t * 8) % step;
+    for (let x = 0; x < W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = offY; y < H; y += step) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Minimal floating starlight
+    ctx.save();
+    for (let i = 0; i < STARS.length; i++) {
+      const s = STARS[i];
+      const sx = ((s.x + t * 0.004 * s.z) % 1) * W;
+      const sy = s.y * H;
+      const tw = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
+      ctx.fillStyle = s.hue === 'indigo'
+        ? `rgba(165,180,252,${tw})`
+        : (s.hue === 'emerald' ? `rgba(52,211,153,${tw})` : `rgba(226,232,240,${tw * 0.7})`);
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderTopHud(ctx, W, H, act) {
+    ctx.save();
+    const padX = Math.max(26, W * 0.032);
+    const topY = 24;
+    ctx.fillStyle = '#818cf8';
+    ctx.beginPath();
+    ctx.arc(padX, topY, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = `800 11px ${FONT_MONO}`;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('MERGENOTARY', padX + 12, topY + 0.5);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`ACT ${act.code}  ·  ${act.title}`, W - padX, topY + 0.5);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT I (0–11s): THE AI SELF-APPROVAL LOOPHOLE
+  // =========================================================================
+  function renderAct1(ctx, W, H, t, alpha) {
+    const lt = clamp(t, 0, 11);
+    const cy = H * 0.48;
+    const xHuman = W * 0.22;
+    const xBot = W * 0.50;
+    const xMerge = W * 0.78;
+
+    const triggerProg = easeOutCubic(invLerp(0.4, 2.4, lt));
+    const approveProg = easeOutCubic(invLerp(2.4, 4.4, lt));
+    const falsePass = smoothstep(4.2, 4.9, lt);
+    const fracture = smoothstep(5.5, 6.4, lt);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Upper-left editorial headline
+    const hx = Math.max(36, W * 0.05);
+    const hy = Math.max(60, H * 0.10);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = `800 ${Math.round(clamp(W * 0.030, 26, 40))}px ${FONT_SANS}`;
+    ctx.fillStyle = fracture > 0.35 ? '#fda4af' : '#f8fafc';
+    ctx.fillText(fracture > 0.35 ? 'Silent Self-Approval.' : 'The AI Loophole.', hx, hy);
+    ctx.font = `700 11.5px ${FONT_MONO}`;
+    ctx.fillStyle = fracture > 0.35 ? '#fb7185' : '#818cf8';
+    ctx.fillText(fracture > 0.35 ? 'SOC 2 CC8.1 · COMPLIANCE VIOLATION' : 'HUMAN TRIGGERS BOT · APPROVES OWN CODE', hx + 2, hy + clamp(W * 0.036, 34, 48));
+
+    // Track 1: Human A -> AI Bot (prompt trigger)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(129,140,248,0.28)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(xHuman, cy); ctx.lineTo(xBot, cy); ctx.stroke();
+    if (triggerProg > 0.01) {
+      const px = lerp(xHuman, xBot, triggerProg);
+      ctx.strokeStyle = '#818cf8';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(xHuman, cy); ctx.lineTo(px, cy); ctx.stroke();
+      drawGlow(ctx, GLOW.indigo, px, cy, 24, 0.75);
+    }
+
+    // Track 2: AI Bot -> PR #42 Merge Gate
+    ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(xBot, cy); ctx.lineTo(xMerge, cy); ctx.stroke();
+    if (approveProg > 0.01) {
+      const mx = lerp(xBot, xMerge, approveProg);
+      ctx.strokeStyle = fracture > 0.3 ? '#f43f5e' : '#34d399';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(xBot, cy); ctx.lineTo(mx, cy); ctx.stroke();
+      drawGlow(ctx, fracture > 0.3 ? GLOW.crimson : GLOW.emerald, mx, cy, 24, 0.72);
+    }
+
+    // Arc: Human A loops over top to APPROVE PR #42 themselves!
+    if (approveProg > 0.01) {
+      const arcY = cy - H * 0.20;
+      ctx.strokeStyle = fracture > 0.25 ? `rgba(244,63,94,${0.85 * approveProg})` : `rgba(245,158,11,${0.65 * approveProg})`;
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(xHuman, cy - 38);
+      ctx.quadraticCurveTo(xBot, arcY, lerp(xHuman, xMerge, approveProg), lerp(cy - 38, cy - 42, approveProg));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (approveProg > 0.65) {
+        drawPill(ctx, xBot, arcY + 18, 184, 26, 'SAME HUMAN APPROVES', {
+          bg: fracture > 0.3 ? 'rgba(76, 5, 25, 0.92)' : 'rgba(30, 22, 10, 0.90)',
+          border: fracture > 0.3 ? '#fb7185' : '#f59e0b',
+          color: fracture > 0.3 ? '#ffe4e6' : '#fde68a'
+        });
+      }
+    }
+    ctx.restore();
+
+    // Node 1: HUMAN A
+    drawGlow(ctx, fracture > 0.3 ? GLOW.crimson : GLOW.indigo, xHuman, cy, 56, 0.42);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(xHuman, cy, 38, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(12, 18, 38, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = fracture > 0.3 ? '#f43f5e' : '#818cf8';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.font = `800 12px ${FONT_MONO}`;
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('HUMAN A', xHuman, cy);
+    ctx.restore();
+
+    // Node 2: AI BOT (PR #42)
+    drawGlow(ctx, GLOW.violet, xBot, cy, 56, 0.42);
+    ctx.save();
+    roundRectPath(ctx, xBot - 52, cy - 32, 104, 64, 14);
+    ctx.fillStyle = 'rgba(18, 14, 42, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = '#a78bfa';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = `800 12px ${FONT_MONO}`;
+    ctx.fillStyle = '#ede9fe';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('AI BOT', xBot, cy - 8);
+    ctx.font = `600 10px ${FONT_MONO}`;
+    ctx.fillStyle = '#a5b4fc';
+    ctx.fillText('OPENS PR #42', xBot, cy + 12);
+    ctx.restore();
+
+    // Node 3: GITHUB CHECK (Green false pass -> Crimson fracture)
+    const shakeX = fracture > 0.1 && fracture < 0.9 ? Math.sin(lt * 55) * 4 * (1 - fracture) : 0;
+    const gx = xMerge + shakeX;
+    drawGlow(ctx, fracture > 0.3 ? GLOW.crimson : (falsePass > 0.2 ? GLOW.emerald : GLOW.indigo), gx, cy, 74, 0.56);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(gx, cy, 52, 0, Math.PI * 2);
+    ctx.fillStyle = fracture > 0.3 ? 'rgba(65, 8, 22, 0.95)' : (falsePass > 0.2 ? 'rgba(6, 44, 34, 0.94)' : 'rgba(12, 18, 36, 0.92)');
+    ctx.fill();
+    ctx.strokeStyle = fracture > 0.3 ? '#f43f5e' : (falsePass > 0.2 ? '#10b981' : '#64748b');
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.font = `900 12.5px ${FONT_MONO}`;
+    ctx.fillStyle = fracture > 0.3 ? '#fda4af' : (falsePass > 0.2 ? '#6ee7b7' : '#94a3b8');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(fracture > 0.3 ? '✕ VIOLATION' : (falsePass > 0.2 ? '✓ PASS?' : 'PR CHECK'), gx, cy);
+    ctx.restore();
+
+    // Shockwave ring on fracture
+    if (fracture > 0.05) {
+      const rp = clamp01((lt - 5.5) / 1.8);
+      if (rp < 1) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(244,63,94,${(1 - rp) * 0.8})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(xMerge, cy, 44 + easeOutExpo(rp) * 140, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawPill(ctx, xMerge, cy + 74, 210, 28, 'SILENT AUDIT VIOLATION', {
+        bg: 'rgba(76, 5, 25, 0.94)',
+        border: '#f43f5e',
+        color: '#ffe4e6'
+      });
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT II (11–23s): DUAL ATTRIBUTION GATE
+  // =========================================================================
+  function renderAct2(ctx, W, H, t, alpha) {
+    const lt = clamp(t - 11, 0, 12);
+    const cx = W * 0.50;
+    const cy = H * 0.50;
+    const gateRise = easeOutExpo(invLerp(0.0, 1.4, lt));
+    const blockHit = smoothstep(2.0, 3.0, lt);
+    const humanBIn = easeOutCubic(invLerp(5.4, 7.2, lt));
+    const humanBPass = smoothstep(7.2, 8.2, lt);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const hx = Math.max(36, W * 0.05);
+    const hy = Math.max(60, H * 0.10);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = `800 ${Math.round(clamp(W * 0.030, 26, 40))}px ${FONT_SANS}`;
+    ctx.fillStyle = humanBPass > 0.3 ? '#a7f3d0' : '#f8fafc';
+    ctx.fillText(humanBPass > 0.3 ? 'Real Second Eyes.' : 'Dual Attribution.', hx, hy);
+    ctx.font = `700 11.5px ${FONT_MONO}`;
+    ctx.fillStyle = humanBPass > 0.3 ? '#34d399' : '#818cf8';
+    ctx.fillText('MERGENOTARY GATE  ·  6 DETERMINISTIC RULES', hx + 2, hy + clamp(W * 0.036, 34, 48));
+
+    // Central Vertical Notary Prism Gate
+    const gateH = H * 0.50 * gateRise;
+    drawGlow(ctx, humanBPass > 0.3 ? GLOW.emerald : (blockHit > 0.3 ? GLOW.crimson : GLOW.indigo), cx, cy, 120 * gateRise, 0.42);
+    ctx.save();
+    roundRectPath(ctx, cx - 22, cy - gateH * 0.5, 44, gateH, 22);
+    ctx.fillStyle = 'rgba(10, 16, 34, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = humanBPass > 0.3 ? '#10b981' : (blockHit > 0.3 ? '#f43f5e' : '#818cf8');
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Inner prism core diamond
+    ctx.translate(cx, cy);
+    ctx.rotate(t * 0.7);
+    ctx.strokeStyle = humanBPass > 0.3 ? '#6ee7b7' : '#a5b4fc';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(-11, -11, 22, 22);
+    ctx.restore();
+
+    // Left lower beam: Human A self-approval attempt -> BLOCKED at gate
+    const ySelf = cy + H * 0.12;
+    const xLeft = W * 0.18;
+    const boltX = lerp(xLeft + 52, cx - 28, easeOutCubic(invLerp(1.2, 2.3, lt)));
+    ctx.save();
+    ctx.strokeStyle = 'rgba(244,63,94,0.82)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(xLeft + 52, ySelf); ctx.lineTo(boltX, ySelf); ctx.stroke();
+    drawGlow(ctx, GLOW.crimson, boltX, ySelf, 26, 0.75);
+    ctx.restore();
+
+    drawPill(ctx, xLeft, ySelf, 146, 34, 'HUMAN A (SELF)', {
+      bg: 'rgba(65, 8, 22, 0.92)', border: '#f43f5e', color: '#fecdd3'
+    });
+
+    if (blockHit > 0.2) {
+      drawPill(ctx, cx, cy + gateH * 0.5 + 24, 212, 28, '✕ SELF-APPROVAL BLOCKED', {
+        bg: 'rgba(76, 5, 25, 0.94)', border: '#fb7185', color: '#ffe4e6'
+      });
+    }
+
+    // Upper beam: Independent Human B Reviewer -> PASSES cleanly to right!
+    const yInd = cy - H * 0.12;
+    const xRight = W * 0.82;
+    if (humanBIn > 0.02) {
+      const bx = lerp(xLeft + 52, xRight - 56, humanBIn);
+      ctx.save();
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.moveTo(xLeft + 52, yInd); ctx.lineTo(bx, yInd); ctx.stroke();
+      drawGlow(ctx, GLOW.emerald, bx, yInd, 32, 0.85);
+      ctx.restore();
+
+      drawPill(ctx, xLeft, yInd, 166, 34, 'HUMAN B (INDEPENDENT)', {
+        bg: 'rgba(6, 44, 34, 0.92)', border: '#10b981', color: '#a7f3d0'
+      });
+    }
+
+    if (humanBPass > 0.2) {
+      drawGlow(ctx, GLOW.emerald, xRight, yInd, 58, 0.65 * humanBPass);
+      drawPill(ctx, xRight, yInd, 178, 36, '✓ MERGE APPROVED', {
+        bg: 'rgba(6, 52, 38, 0.95)', border: '#34d399', color: '#d1fae5', font: `800 12px ${FONT_MONO}`
+      });
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT III (23–36s): ZERO-CODE CRYPTOGRAPHIC NOTARY
+  // =========================================================================
+  function renderAct3(ctx, W, H, t, alpha) {
+    const lt = clamp(t - 23, 0, 13);
+    const shieldX = W * 0.36;
+    const sealX = W * 0.67;
+    const cy = H * 0.49;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const hx = Math.max(36, W * 0.05);
+    const hy = Math.max(60, H * 0.10);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = `800 ${Math.round(clamp(W * 0.030, 26, 40))}px ${FONT_SANS}`;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText('Tamper-Proof Notary.', hx, hy);
+    ctx.font = `700 11.5px ${FONT_MONO}`;
+    ctx.fillStyle = '#34d399';
+    ctx.fillText('ZERO CODE STORED  ·  ZERO SECRETS STORED', hx + 2, hy + clamp(W * 0.036, 34, 48));
+
+    // Vertical Privacy Shield (Left-Center)
+    const sTop = H * 0.23;
+    const sBot = H * 0.77;
+    drawGlow(ctx, GLOW.indigo, shieldX, cy, H * 0.28, 0.32);
+    ctx.save();
+    const sGrad = ctx.createLinearGradient(0, sTop, 0, sBot);
+    sGrad.addColorStop(0, 'rgba(129,140,248,0)');
+    sGrad.addColorStop(0.2, 'rgba(129,140,248,0.85)');
+    sGrad.addColorStop(0.8, 'rgba(16,185,129,0.85)');
+    sGrad.addColorStop(1, 'rgba(16,185,129,0)');
+    ctx.strokeStyle = sGrad;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.moveTo(shieldX, sTop); ctx.lineTo(shieldX, sBot); ctx.stroke();
+    ctx.restore();
+
+    drawPill(ctx, shieldX, sTop - 16, 174, 24, 'ZERO-CODE SHIELD', {
+      bg: 'rgba(12, 18, 42, 0.92)', border: '#818cf8', color: '#c7d2fe', font: `800 10.5px ${FONT_MONO}`
+    });
+
+    // Projectiles hitting shield (blocked) vs clean metadata passing through to Notary Seal
+    ACT3_PROJECTILES.forEach((p) => {
+      if (t < p.t0) return;
+      const py = lerp(sTop + 34, sBot - 34, (p.yFrac - 0.28) / 0.45);
+      const flight = invLerp(p.t0, p.hit, t);
+      if (p.blocked) {
+        if (t <= p.hit + 0.8) {
+          const bounced = t > p.hit;
+          const px = bounced
+            ? lerp(shieldX - 18, shieldX - 95, easeOutCubic(invLerp(p.hit, p.hit + 0.8, t)))
+            : lerp(W * 0.08, shieldX - 18, easeOutCubic(flight));
+          const a = bounced ? 1 - invLerp(p.hit, p.hit + 0.8, t) : 1;
+          ctx.save();
+          ctx.globalAlpha = a * alpha;
+          drawGlow(ctx, GLOW.crimson, px, py, 24, 0.65);
+          drawPill(ctx, px, py, 118, 24, `✕ ${p.label}`, {
+            bg: 'rgba(76, 5, 25, 0.92)', border: '#f43f5e', color: '#ffe4e6', font: `700 10px ${FONT_MONO}`
+          });
+          ctx.restore();
+        }
+      } else {
+        const through = invLerp(p.hit, p.hit + 1.5, t);
+        if (through < 1) {
+          const px = t < p.hit
+            ? lerp(W * 0.08, shieldX, easeOutCubic(flight))
+            : lerp(shieldX, sealX - 64, easeOutCubic(through));
+          drawGlow(ctx, GLOW.emerald, px, py, 22, 0.7);
+          drawPill(ctx, px, py, 118, 24, `✓ ${p.label}`, {
+            bg: 'rgba(6, 44, 34, 0.92)', border: '#10b981', color: '#a7f3d0', font: `700 10px ${FONT_MONO}`
+          });
+        }
+      }
+    });
+
+    // Rotating Faceted Emerald + Gold Notary Seal
+    const sealR = clamp(Math.min(W, H) * 0.105, 58, 82);
+    drawGlow(ctx, GLOW.emerald, sealX, cy, sealR * 2.2, 0.48);
+    drawGlow(ctx, GLOW.amber, sealX, cy, sealR * 1.15, 0.30);
+
+    ctx.save();
+    ctx.translate(sealX, cy);
+    // Outer rotating gold timestamp ring
+    ctx.save();
+    ctx.rotate(t * 0.55);
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([10, 7]);
+    ctx.beginPath(); ctx.arc(0, 0, sealR * 1.24, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // Inner octagon seal
+    ctx.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+      const vx = Math.cos(a) * sealR, vy = Math.sin(a) * sealR;
+      k === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(6, 26, 24, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    ctx.font = `900 13px ${FONT_MONO}`;
+    ctx.fillStyle = '#a7f3d0';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NOTARY SEAL', 0, -9);
+    ctx.font = `700 10px ${FONT_MONO}`;
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText('OFFLINE VERIFIABLE', 0, 12);
+    ctx.restore();
+
+    // Append-Only Receipt Chain below Seal
+    const chainY = cy + sealR + 54;
+    ['#101', '#102', '#103'].forEach((id, i) => {
+      const pop = easeOutBack(invLerp(1.8 + i * 1.4, 2.6 + i * 1.4, lt));
+      if (pop <= 0.02) return;
+      const bx = sealX + (i - 1) * 96;
+      if (i > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(16,185,129,0.65)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx - 64, chainY); ctx.lineTo(bx - 32, chainY); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.globalAlpha = pop * alpha;
+      drawPill(ctx, bx, chainY, 68, 26, `✓ ${id}`, {
+        bg: 'rgba(6, 40, 32, 0.94)', border: '#34d399', color: '#d1fae5', font: `800 11px ${FONT_MONO}`
+      });
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT IV (36–47s): WHY IT'S WORTH YOUR TIME (HIGH-LEVERAGE ENGINE)
+  // =========================================================================
+  function renderAct4(ctx, W, H, t, alpha) {
+    const lt = clamp(t - 36, 0, 11);
+    const cx = W * 0.50;
+    const cy = H * 0.52;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    const hx = Math.max(36, W * 0.05);
+    const hy = Math.max(60, H * 0.10);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = `800 ${Math.round(clamp(W * 0.030, 26, 40))}px ${FONT_SANS}`;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText('Built For Leverage.', hx, hy);
+    ctx.font = `700 11.5px ${FONT_MONO}`;
+    ctx.fillStyle = '#a78bfa';
+    ctx.fillText('ZERO AD SPEND  ·  PENNIES-PER-ORG CLOUD  ·  HIGH MARGIN', hx + 2, hy + clamp(W * 0.036, 34, 48));
+
+    const pillars = [
+      { x: W * 0.22, title: 'FREE CLI MAGNET',  sub: 'ORGANIC DEVELOPER GROWTH', color: '#818cf8', glow: GLOW.indigo,  tIn: 0.4 },
+      { x: W * 0.50, title: 'PENNIES / ORG',    sub: 'CLOUDFLARE EDGE · ~90% MARGIN', color: '#10b981', glow: GLOW.emerald, tIn: 1.6 },
+      { x: W * 0.78, title: 'VANTA & DRATA',    sub: 'PLUGS INTO AUDIT DASHBOARDS', color: '#f59e0b', glow: GLOW.amber,   tIn: 2.8 }
+    ];
+
+    // Connecting glowing energy ribbon
+    ctx.save();
+    const ribGrad = ctx.createLinearGradient(W * 0.22, cy, W * 0.78, cy);
+    ribGrad.addColorStop(0, '#818cf8');
+    ribGrad.addColorStop(0.5, '#10b981');
+    ribGrad.addColorStop(1, '#f59e0b');
+    ctx.strokeStyle = ribGrad;
+    ctx.lineWidth = 2.6;
+    ctx.globalAlpha = easeOutCubic(invLerp(0.8, 3.2, lt)) * 0.75 * alpha;
+    ctx.beginPath(); ctx.moveTo(W * 0.22, cy); ctx.lineTo(W * 0.78, cy); ctx.stroke();
+    ctx.restore();
+
+    pillars.forEach((p, idx) => {
+      const pop = easeOutBack(invLerp(p.tIn, p.tIn + 0.9, lt));
+      if (pop <= 0.02) return;
+      const pw = clamp(W * 0.23, 210, 275);
+      const ph = 112;
+      const py = cy + Math.sin(t * 1.8 + idx * 1.4) * 5;
+      drawGlow(ctx, p.glow, p.x, py, 95 * pop, 0.36);
+
+      ctx.save();
+      ctx.translate(p.x, py);
+      ctx.scale(pop, pop);
+      roundRectPath(ctx, -pw * 0.5, -ph * 0.5, pw, ph, 16);
+      ctx.fillStyle = 'rgba(9, 15, 32, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = `900 15px ${FONT_MONO}`;
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.title, 0, -12);
+
+      ctx.font = `700 10px ${FONT_MONO}`;
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.sub, 0, 16);
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT V (47–60s): VERIFIED PATH TO $1.0M ARR (HOW & WHEN)
+  // =========================================================================
+  function renderAct5(ctx, W, H, t, alpha) {
+    const lt = clamp(t - 47, 0, 13);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Subtle rising particle wave
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < ACT5_WAVE_DOTS.length; i++) {
+      const d = ACT5_WAVE_DOTS[i];
+      const u = (d.u + lt * 0.045) % 1;
+      const x = W * (0.04 + u * 0.92);
+      const y = H * (0.64 - u * 0.24) + Math.sin(u * 8 - t * d.speed + d.phase) * d.amp;
+      ctx.fillStyle = i % 2 === 0 ? `rgba(129,140,248,${0.22 + u * 0.35})` : `rgba(52,211,153,${0.18 + u * 0.35})`;
+      ctx.beginPath(); ctx.arc(x, y, d.r * (0.6 + u * 0.7), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Upper-Left Hero Lockup (fully visible by t = 48.5s)
+    const headPop = easeOutExpo(invLerp(0.15, 1.25, lt));
+    if (headPop > 0.01) {
+      const leftX = W * 0.08;
+      const topY = H * 0.135;
+      drawGlow(ctx, GLOW.indigo, leftX + 165, topY + 46, 130 * headPop, 0.34);
+
+      ctx.save();
+      ctx.globalAlpha = headPop * alpha;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+
+      ctx.font = `800 ${Math.round(clamp(W * 0.0115, 12, 15))}px ${FONT_MONO}`;
+      ctx.fillStyle = '#a78bfa';
+      ctx.fillText('PATH TO $1M ARR', leftX, topY);
+
+      const bigSize = Math.round(clamp(W * 0.040, 32, 54));
+      ctx.font = `900 ${bigSize}px ${FONT_SANS}`;
+      const aGrad = ctx.createLinearGradient(leftX, topY + 20, leftX + 420, topY + 20 + bigSize);
+      aGrad.addColorStop(0, '#c4b5fd');
+      aGrad.addColorStop(0.55, '#818cf8');
+      aGrad.addColorStop(1, '#34d399');
+      ctx.fillStyle = aGrad;
+      ctx.fillText('$1.0M ARR · 24 MO', leftX, topY + 22);
+
+      ctx.font = `700 ${Math.round(clamp(W * 0.0095, 10.5, 13))}px ${FONT_MONO}`;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('MERGENOTARY  ·  mergenotary.dev', leftX, topY + 28 + bigSize);
+      ctx.restore();
+    }
+
+    // Verified $1.0M ARR Curve (fully drawn by t = 49.6s)
+    const chartL = W * 0.10;
+    const chartR = W * 0.90;
+    const chartB = H * 0.685;
+    const chartT = H * 0.305;
+    const curveProg = easeOutQuint(invLerp(0.25, 2.5, lt));
+
+    const curvePt = (u) => {
+      const x = lerp(chartL, chartR, u);
+      const yNorm = 0.05 + 0.95 * Math.pow(u, 1.55);
+      return { x, y: lerp(chartB - 8, chartT, yNorm) };
+    };
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148,163,184,0.24)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(chartL, chartB); ctx.lineTo(chartR, chartB); ctx.stroke();
+    ctx.restore();
+
+    if (curveProg > 0.01) {
+      const steps = 80;
+      const maxIdx = Math.max(2, Math.floor(steps * curveProg));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(chartL, chartB);
+      for (let i = 0; i <= maxIdx; i++) {
+        const p = curvePt(i / steps);
+        ctx.lineTo(p.x, p.y);
+      }
+      const endP = curvePt(maxIdx / steps);
+      ctx.lineTo(endP.x, chartB);
+      ctx.closePath();
+
+      const areaGrad = ctx.createLinearGradient(chartL, chartT, chartR, chartB);
+      areaGrad.addColorStop(0, 'rgba(129, 140, 248, 0.38)');
+      areaGrad.addColorStop(0.55, 'rgba(16, 185, 129, 0.22)');
+      areaGrad.addColorStop(1, 'rgba(129, 140, 248, 0.02)');
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+
+      ctx.globalCompositeOperation = 'lighter';
+      const lineGrad = ctx.createLinearGradient(chartL, chartB, chartR, chartT);
+      lineGrad.addColorStop(0, '#818cf8');
+      lineGrad.addColorStop(0.55, '#34d399');
+      lineGrad.addColorStop(1, '#a7f3d0');
+
+      ctx.strokeStyle = 'rgba(129,140,248,0.45)';
+      ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= maxIdx; i++) {
+        const p = curvePt(i / steps);
+        i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 3.8;
+      ctx.stroke();
+      ctx.restore();
+
+      drawGlow(ctx, GLOW.emerald, endP.x, endP.y, 40, 0.85);
+      drawGlow(ctx, GLOW.white, endP.x, endP.y, 15, 0.9);
+    }
+
+    const milestones = [
+      { u: 0.24, label: 'M6 · $115K',  sub: '75 orgs',  hero: false },
+      { u: 0.58, label: 'M12 · $450K', sub: '290 orgs', hero: false },
+      { u: 0.90, label: 'M24 · $1.0M', sub: '650 orgs', hero: true  }
+    ];
+
+    milestones.forEach((m) => {
+      if (curveProg < m.u - 0.04) return;
+      const mPop = easeOutBack(invLerp(m.u - 0.04, Math.min(1, m.u + 0.12), curveProg));
+      const p = curvePt(m.u);
+
+      ctx.save();
+      const pilGrad = ctx.createLinearGradient(p.x, p.y, p.x, chartB);
+      pilGrad.addColorStop(0, m.hero ? 'rgba(52,211,153,0.92)' : 'rgba(129,140,248,0.72)');
+      pilGrad.addColorStop(1, 'rgba(129,140,248,0.06)');
+      ctx.strokeStyle = pilGrad;
+      ctx.lineWidth = m.hero ? 2.6 : 1.6;
+      ctx.setLineDash(m.hero ? [] : [4, 4]);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, chartB); ctx.stroke();
+      ctx.restore();
+
+      drawGlow(ctx, m.hero ? GLOW.emerald : GLOW.indigo, p.x, p.y, m.hero ? 42 : 22, 0.85 * mPop);
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, (m.hero ? 7 : 5) * mPop, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = m.hero ? '#34d399' : '#818cf8';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.font = `800 ${m.hero ? 13 : 11.5}px ${FONT_MONO}`;
+      ctx.fillStyle = m.hero ? '#6ee7b7' : '#cbd5e1';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(m.sub, p.x, chartB + 10);
+
+      const pw = m.hero ? 148 : 132;
+      const ph = m.hero ? 32 : 28;
+      const py = p.y - (m.hero ? 34 : 28);
+      drawPill(ctx, p.x, py, pw, ph, m.label, {
+        bg: m.hero ? 'rgba(6, 46, 36, 0.94)' : 'rgba(12, 18, 42, 0.92)',
+        border: m.hero ? '#34d399' : 'rgba(129, 140, 248, 0.72)',
+        color: m.hero ? '#a7f3d0' : '#e0e7ff',
+        font: `800 ${m.hero ? 13.5 : 12}px ${FONT_MONO}`,
+        lw: m.hero ? 1.8 : 1.3
+      });
+      ctx.restore();
+    });
+
+    // Bottom Verified Economics Strip
+    const footPop = easeOutExpo(invLerp(1.0, 2.2, lt));
+    if (footPop > 0.01) {
+      const footText = 'FREE CLI → STARTER $49 · GROWTH $199 (UNLIMITED) · ~$130/MO AVG · ZERO CODE STORED';
+      const footY = Math.min(H - 134, chartB + 56);
+      ctx.save();
+      ctx.globalAlpha = footPop * alpha;
+      const fontSize = Math.round(clamp(W * 0.0096, 10.5, 12.8));
+      ctx.font = `700 ${fontSize}px ${FONT_MONO}`;
+      const tw = ctx.measureText(footText).width;
+      const bw = Math.min(W - 40, tw + 34);
+      drawPill(ctx, W * 0.5, footY, bw, 30, footText, {
+        bg: 'rgba(8, 14, 30, 0.90)',
+        border: 'rgba(129, 140, 248, 0.45)',
+        color: '#cbd5e1',
+        font: `700 ${fontSize}px ${FONT_MONO}`
+      });
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // Master Render Loop & Interactive Player Controller
+  // =========================================================================
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const audio = new NotaryAudioEngine();
+
+  let W = window.innerWidth;
+  let H = window.innerHeight;
+  let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let currentTime = 0.0;
+  let playing = true;
+  let speedIdx = 0;
+  const SPEEDS = [1, 1.25, 1.5];
+  let captionMode = 'simple';
+  let lastFrameMs = performance.now();
+  let lastActId = -1;
+
+  const btnPlay = document.getElementById('btn-play');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnSpeed = document.getElementById('btn-speed');
+  const btnVoice = document.getElementById('btn-voice');
+  const btnMusic = document.getElementById('btn-music');
+  const btnFs = document.getElementById('btn-fs');
+  const timelineWrap = document.getElementById('timeline-wrap');
+  const timelineTrack = document.getElementById('timeline-track');
+  const timelineFill = document.getElementById('timeline-fill');
+  const timelineHead = document.getElementById('timeline-head');
+  const timecodeEl = document.getElementById('timecode');
+  const subDock = document.getElementById('subtitle-dock');
+  const pillCaption = document.getElementById('pill-caption');
+  const subTagEl = document.getElementById('sub-tag');
+  const subTextEl = document.getElementById('sub-text');
+  const modeBtns = Array.from(document.querySelectorAll('.seg-btn'));
+  const startOverlay = document.getElementById('start-overlay');
+  const btnStartAudio = document.getElementById('btn-start-audio');
+
+  function dismissStartOverlay() {
+    if (!startOverlay || startOverlay.dataset.dismissed === 'true') return;
+    startOverlay.dataset.dismissed = 'true';
+    startOverlay.classList.add('dismissed');
+    setTimeout(() => { startOverlay.style.display = 'none'; }, 240);
+  }
+
+  function updateAudioBtns() {
+    btnVoice.classList.toggle('voice-active', audio.voiceOn);
+    btnVoice.setAttribute('aria-pressed', audio.voiceOn ? 'true' : 'false');
+    btnMusic.classList.toggle('active', audio.musicOn);
+    btnMusic.setAttribute('aria-pressed', audio.musicOn ? 'true' : 'false');
+  }
+
+  const chapterDots = ACTS.map((act) => {
+    const dot = document.createElement('button');
+    dot.className = 'chapter-dot';
+    dot.style.left = `${(act.start / DURATION) * 100}%`;
+    dot.title = `Act ${act.code}: ${act.title}`;
+    dot.setAttribute('aria-label', `Jump to Act ${act.code}: ${act.title}`);
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      seekTo(act.start + 0.05);
+    });
+    timelineTrack.appendChild(dot);
+    return dot;
+  });
+
+  function formatTC(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function getActAt(t) {
+    for (let i = ACTS.length - 1; i >= 0; i--) {
+      if (t >= ACTS[i].start) return ACTS[i];
+    }
+    return ACTS[0];
+  }
+
+  function updateCaption(act) {
+    if (captionMode === 'off') {
+      subDock.classList.add('hidden');
+      return;
+    }
+    subDock.classList.remove('hidden');
+    pillCaption.className = `sub-pill ${captionMode}`;
+    subTagEl.textContent = captionMode === 'tech' ? 'Tech' : 'Simple';
+    subTextEl.textContent = captionMode === 'tech' ? act.tech : act.simple;
+  }
+
+  function seekTo(sec) {
+    currentTime = ((sec % DURATION) + DURATION) % DURATION;
+    audio.syncSeek(currentTime);
+    lastActId = -1;
+  }
+
+  function togglePlay() {
+    playing = !playing;
+    btnPlay.textContent = playing ? '❚❚' : '▶';
+    audio.syncPlayback(playing, currentTime, SPEEDS[speedIdx]);
+  }
+
+  if (btnStartAudio) {
+    btnStartAudio.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissStartOverlay();
+      currentTime = 0;
+      playing = true;
+      btnPlay.textContent = '❚❚';
+      audio.setVoiceEnabled(true, true, 0, SPEEDS[speedIdx]);
+      audio.setMusicEnabled(true, true, 0, SPEEDS[speedIdx]);
+      updateAudioBtns();
+    });
+  }
+
+  btnPlay.addEventListener('click', togglePlay);
+  canvas.addEventListener('click', togglePlay);
+  btnRestart.addEventListener('click', () => {
+    seekTo(0);
+    if (!playing) togglePlay();
+  });
+  btnSpeed.addEventListener('click', () => {
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    btnSpeed.textContent = `${SPEEDS[speedIdx]}×`;
+    audio.syncPlayback(playing, currentTime, SPEEDS[speedIdx]);
+  });
+  btnVoice.addEventListener('click', () => {
+    dismissStartOverlay();
+    audio.setVoiceEnabled(!audio.voiceOn, playing, currentTime, SPEEDS[speedIdx]);
+    updateAudioBtns();
+  });
+  btnMusic.addEventListener('click', () => {
+    dismissStartOverlay();
+    audio.setMusicEnabled(!audio.musicOn, playing, currentTime, SPEEDS[speedIdx]);
+    updateAudioBtns();
+  });
+  btnFs.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      captionMode = btn.dataset.mode;
+      modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      updateCaption(getActAt(currentTime));
+    });
+  });
+
+  let scrubbing = false;
+  function scrubFromClientX(clientX) {
+    const rect = timelineTrack.getBoundingClientRect();
+    const frac = clamp01((clientX - rect.left) / rect.width);
+    seekTo(frac * DURATION);
+  }
+  timelineWrap.addEventListener('pointerdown', (e) => {
+    scrubbing = true;
+    timelineWrap.setPointerCapture?.(e.pointerId);
+    scrubFromClientX(e.clientX);
+  });
+  window.addEventListener('pointermove', (e) => { if (scrubbing) scrubFromClientX(e.clientX); });
+  window.addEventListener('pointerup', () => { scrubbing = false; });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') { seekTo(0); }
+    else if (e.key === 'v' || e.key === 'V') { btnVoice.click(); }
+    else if (e.key === 'm' || e.key === 'M') { btnMusic.click(); }
+    else if (e.key === 'f' || e.key === 'F') { btnFs.click(); }
+    else if (e.key >= '1' && e.key <= '5') { seekTo(ACTS[Number(e.key) - 1].start + 0.05); }
+  });
+
+  // Expose minimal deterministic QA hook for headless inspection
+  window.__PERSEUS_FILM__ = {
+    seek: (sec) => seekTo(sec),
+    setPlaying: (p) => { playing = Boolean(p); btnPlay.textContent = playing ? '❚❚' : '▶'; audio.syncPlayback(playing, currentTime, SPEEDS[speedIdx]); },
+    getState: () => ({ t: currentTime, playing, voiceOn: audio.voiceOn, musicOn: audio.musicOn, bgmVol: audio.bgm ? audio.bgm.volume : 0, voVol: audio.vo ? audio.vo.volume : 0 })
+  };
+
+  function renderFrame(t) {
+    ctx.save();
+    ctx.scale(DPR, DPR);
+    const act = getActAt(t);
+    renderBackdrop(ctx, W, H, t, act.id);
+
+    const xfade = 0.55;
+    const fns = [renderAct1, renderAct2, renderAct3, renderAct4, renderAct5];
+    ACTS.forEach((a, idx) => {
+      let aAlpha = 0;
+      if (t >= a.start && t <= a.end) {
+        const fadeIn = idx === 0 ? 1 : smoothstep(a.start, a.start + xfade, t);
+        const fadeOut = idx === ACTS.length - 1 ? 1 : 1 - smoothstep(a.end - xfade, a.end, t);
+        aAlpha = Math.min(fadeIn, fadeOut);
+      }
+      if (aAlpha > 0.005) fns[idx](ctx, W, H, t, aAlpha);
+    });
+
+    renderTopHud(ctx, W, H, act);
+    ctx.restore();
+
+    const pct = (t / DURATION) * 100;
+    timelineFill.style.width = `${pct}%`;
+    timelineHead.style.left = `${pct}%`;
+    timecodeEl.textContent = `${formatTC(t)} / 01:00`;
+
+    if (act.id !== lastActId) {
+      lastActId = act.id;
+      updateCaption(act);
+      chapterDots.forEach((dot, i) => {
+        dot.classList.toggle('current', i === act.id);
+        dot.classList.toggle('passed', i < act.id);
+      });
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000));
+    lastFrameMs = now;
+    if (playing && !scrubbing) {
+      currentTime += dt * SPEEDS[speedIdx];
+      if (currentTime >= DURATION) {
+        currentTime %= DURATION;
+        audio.syncSeek(currentTime);
+      }
+    }
+    audio.update(currentTime, playing && !scrubbing, dt, SPEEDS[speedIdx]);
+    renderFrame(currentTime);
+    requestAnimationFrame(tick);
+  }
+
+  updateCaption(ACTS[0]);
+  updateAudioBtns();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

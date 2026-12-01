@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow, noarchive" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src 'self';" />
-<title>NHI-as-Code — Zero-Secret Non-Human Identity Governance | Cinematic Product Film</title>
+<title>NHI-as-Code v1.1 — Zero-Secret NHI Governance &amp; Agentic CI Detonation | Cinematic Product Film</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -410,37 +410,37 @@
   'use strict';
 
   const DURATION = 60.0;
-  const VO_WINDOWS = [[0.45, 9.92], [11.45, 20.19], [23.45, 32.85], [36.45, 44.93], [47.45, 59.20]];
+  const VO_WINDOWS = [[0.45, 9.67], [11.45, 21.2], [23.45, 32.83], [36.45, 44.04], [47.45, 56.94]];
   const ACTS = [
     {
       id: 0, start: 0, end: 11, code: '01',
-      title: '45:1 ROBOT PASSWORDS',
-      simple: '45 invisible robot passwords sit behind every engineer — one leak opens the door.',
-      tech: '45:1 NHI ratio across AWS, GitHub, Stripe & Cloudflare.'
+      title: '45:1 KEYS & AI AGENTS',
+      simple: '45 invisible robot passwords — plus AI coding agents — sit behind every engineer.',
+      tech: '45:1 NHI ratio + Claude Code, Codex & Gemini CLI write-scoped workflows.'
     },
     {
       id: 1, start: 11, end: 23, code: '02',
-      title: 'ZERO-SECRET SHIELD',
-      simple: 'A strict privacy shield blocks raw passwords from ever leaving your network.',
-      tech: 'HTTP 422 RAW_SECRET_REJECTED · HMAC-SHA256 metadata only.'
+      title: 'SHIELD & AI DETONATION',
+      simple: 'A zero-secret shield pairs with a built-in AI crash-test chamber using fake decoy keys.',
+      tech: 'HTTP 422 secret firewall + 3 runtime oracles & 10 Agentic CI CVE probes.'
     },
     {
       id: 2, start: 23, end: 36, code: '03',
       title: '15-MINUTE PASSES',
       simple: 'Permanent passwords become 15-minute self-destructing passes in auto-opened fixes.',
-      tech: 'Zero-wildcard AWS OIDC (StringEquals aud+sub) + SHA-pinned PRs.'
+      tech: 'Zero-wildcard AWS OIDC (StringEquals aud+sub) + SHA-pinned remediation PRs.'
     },
     {
       id: 3, start: 36, end: 47, code: '04',
       title: 'INSTANT OFFBOARDING',
       simple: 'One click cuts off a departing employee’s keys and builds clean audit proof.',
-      tech: 'SHA-256 hash chain + Ed25519 SOC 2 evidence & instant revoke.'
+      tech: 'SHA-256 hash chain + Ed25519 SOC 2 / Vanta & Drata evidence & instant revoke.'
     },
     {
       id: 4, start: 47, end: 60, code: '05',
       title: 'PATH TO $1M ARR',
-      simple: 'Self-serve plans ($249–$1,299/mo) reach $1M ARR with just 150 companies in 24 months.',
-      tech: '$249 / $599 / $1,299 self-serve (~$550/mo avg) · 150 orgs = $1.0M ARR / 24 mo.'
+      simple: 'New $49 Starter up to $1,299 enterprise plans reach $1M ARR with 240 companies in 24 months.',
+      tech: 'Free CLI · $49 Starter · $249 / $599 / $1,299 (~$350/mo avg) · 240 orgs = $1.0M ARR.'
     }
   ];
 
@@ -1552,26 +1552,27 @@
     ctx.fillText('HTTP 422 SHIELD', shieldX, sbY + sbH * 0.5 + 0.5);
     ctx.restore();
 
-    // Right-side Cloud Core Vault receiving safe metadata digests
-    const vaultX = W * 0.84;
-    const vaultY = H * 0.47;
-    const vR = clamp(Math.min(W, H) * 0.082, 46, 66);
-    drawGlow(ctx, GLOW.cyan, vaultX, vaultY, vR * 2.1, 0.36);
+    // Right-side Built-In Agentic CI Detonation Chamber (3 Decoy Bait Keys + 3 Runtime Oracles)
+    const vaultX = W * 0.81;
+    const vaultY = H * 0.48;
+    const vR = clamp(Math.min(W, H) * 0.115, 62, 88);
+    const trapActive = smoothstep(3.0, 4.2, lt);
+    drawGlow(ctx, trapActive > 0.3 ? GLOW.amber : GLOW.cyan, vaultX, vaultY, vR * 2.1, 0.42);
 
     ctx.save();
     ctx.translate(vaultX, vaultY);
-    // Rotating dashed telemetry ring
+    // Rotating armored detonation ring
     ctx.save();
     ctx.rotate(t * 0.45);
-    ctx.strokeStyle = 'rgba(56,189,248,0.45)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = trapActive > 0.3 ? 'rgba(245,158,11,0.62)' : 'rgba(56,189,248,0.45)';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([9, 6]);
     ctx.beginPath();
-    ctx.arc(0, 0, vR * 1.24, 0, Math.PI * 2);
+    ctx.arc(0, 0, vR * 1.20, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
-    // Inner vault octagon
+    // Inner armored octagon blast chamber
     ctx.beginPath();
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
@@ -1579,17 +1580,67 @@
       k === 0 ? ctx.moveTo(vx, vy) : ctx.lineTo(vx, vy);
     }
     ctx.closePath();
-    ctx.fillStyle = 'rgba(8, 22, 38, 0.92)';
+    ctx.fillStyle = 'rgba(8, 18, 34, 0.94)';
     ctx.fill();
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = trapActive > 0.3 ? '#f59e0b' : '#38bdf8';
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    ctx.font = `800 11px ${FONT_MONO}`;
-    ctx.fillStyle = '#e0f2fe';
+    // 3 Intersecting Laser Tripwire Oracles inside chamber
+    if (trapActive > 0.1) {
+      ctx.save();
+      ctx.globalAlpha = trapActive;
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const a = (k / 3) * Math.PI * 2 - Math.PI / 2 + t * 0.35;
+        const px = Math.cos(a) * vR * 0.54;
+        const py = Math.sin(a) * vR * 0.54;
+        k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3 Glowing Amber Decoy Bait Key Orbs
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 - Math.PI / 2 + t * 0.35;
+      const px = Math.cos(a) * vR * 0.54;
+      const py = Math.sin(a) * vR * 0.54;
+      drawGlow(ctx, GLOW.amber, px, py, 16, 0.72);
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.font = `800 10.5px ${FONT_MONO}`;
+    ctx.fillStyle = '#fef3c7';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('DIGEST VAULT', 0, 0.5);
+    ctx.fillText('AI DETONATION', 0, -6);
+    ctx.font = `700 9px ${FONT_MONO}`;
+    ctx.fillStyle = '#6ee7b7';
+    ctx.fillText('DECOY KEYS · 10 PROBES', 0, 10);
+    ctx.restore();
+
+    // Chamber top badge
+    ctx.save();
+    const cbW = 196, cbH = 24;
+    const cbY = vaultY - vR * 1.24 - 24;
+    roundRectPath(ctx, vaultX - cbW * 0.5, cbY, cbW, cbH, 12);
+    ctx.fillStyle = 'rgba(30, 20, 8, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.font = `800 10px ${FONT_MONO}`;
+    ctx.fillStyle = '#fde68a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('AGENTIC CI CRASH-TEST', vaultX, cbY + cbH * 0.5 + 0.5);
     ctx.restore();
 
     // Render Raw Secret Projectiles (shatter at shield) & Safe Digests (glide through)
@@ -2434,7 +2485,7 @@
 
       ctx.font = `700 ${Math.round(clamp(W * 0.0095, 10.5, 13))}px ${FONT_MONO}`;
       ctx.fillStyle = '#94a3b8';
-      ctx.fillText('NHI-AS-CODE  ·  nhiascode.dev', leftX, topY + 28 + bigSize);
+      ctx.fillText('NHI-AS-CODE v1.1  ·  nhiascode.dev', leftX, topY + 28 + bigSize);
       ctx.restore();
     }
 
@@ -2507,11 +2558,11 @@
       drawGlow(ctx, GLOW.white, endP.x, endP.y, 15, 0.9);
     }
 
-    // 3 Verified Milestones on Curve: M6 · $165K (25 orgs) -> M12 · $495K (75 orgs) -> M24 · $1.0M (150 orgs)
+    // 3 Verified Milestones on Curve: M6 · $140K (35 orgs) -> M12 · $460K (110 orgs) -> M24 · $1.0M (240 orgs)
     const milestones = [
-      { u: 0.24, label: 'M6 · $165K',  sub: '25 orgs',  hero: false },
-      { u: 0.58, label: 'M12 · $495K', sub: '75 orgs',  hero: false },
-      { u: 0.90, label: 'M24 · $1.0M', sub: '150 orgs', hero: true  }
+      { u: 0.24, label: 'M6 · $140K',  sub: '35 orgs',  hero: false },
+      { u: 0.58, label: 'M12 · $460K', sub: '110 orgs', hero: false },
+      { u: 0.90, label: 'M24 · $1.0M', sub: '240 orgs', hero: true  }
     ];
 
     milestones.forEach((m) => {
@@ -2569,7 +2620,7 @@
     // Bottom Verified Economics Strip (clear above subtitle dock)
     const footPop = easeOutExpo(invLerp(1.0, 2.2, lt));
     if (footPop > 0.01) {
-      const footText = '$249 / $599 / $1,299 SELF-SERVE · ~$550/MO AVG · 45:1 → 100:1 AI WAVE';
+      const footText = 'FREE CLI → $49 STARTER · $249–$1,299 TEAMS · ~$350/MO AVG · 2-IN-1 SUITE';
       const footY = Math.min(H - 134, chartB + 56);
       ctx.save();
       ctx.globalAlpha = footPop * alpha;
