@@ -589,11 +589,53 @@
   }
 
   function buildChecklistPanel(title, subtitle, items, onToggle) {
-    const doneCount = items.filter((i) => i.done).length;
-    const progressBadge = pill(`${doneCount} / ${items.length} Done`, 'emerald');
+    let showCompleted = false;
+    const progressBadge = pill('', 'emerald');
+    const toggleCompletedBtn = el('button', {
+      type: 'button',
+      className: 'btn btn-ghost btn-sm',
+    });
+    const headerRight = el('div', { className: 'row-actions' }, [toggleCompletedBtn, progressBadge]);
     const banner = el('div', { className: 'ops-banner hidden' });
+    const emptyState = el('div', {
+      className: 'ops-banner ops-banner-ok hidden',
+      text: 'All founder actions complete.',
+    });
 
     const list = el('ul', { className: 'checklist-list' });
+    const rowEntries = [];
+
+    function syncChecklistVisibility() {
+      const doneCount = items.filter((x) => x.done).length;
+      const openCount = items.length - doneCount;
+      progressBadge.textContent = `${doneCount} / ${items.length} Done`;
+
+      if (doneCount > 0) {
+        toggleCompletedBtn.classList.remove('hidden');
+        toggleCompletedBtn.textContent = showCompleted
+          ? `Hide completed (${doneCount})`
+          : `Show completed (${doneCount})`;
+        toggleCompletedBtn.setAttribute('aria-pressed', showCompleted ? 'true' : 'false');
+      } else {
+        showCompleted = false;
+        toggleCompletedBtn.classList.add('hidden');
+      }
+
+      for (const entry of rowEntries) {
+        const shouldHide = Boolean(entry.item.done) && !showCompleted;
+        entry.li.classList.toggle('hidden', shouldHide);
+      }
+
+      const allCompleteHidden = items.length > 0 && openCount === 0 && !showCompleted;
+      emptyState.classList.toggle('hidden', !allCompleteHidden);
+      list.classList.toggle('hidden', allCompleteHidden);
+    }
+
+    toggleCompletedBtn.addEventListener('click', function () {
+      showCompleted = !showCompleted;
+      syncChecklistVisibility();
+    });
+
     for (const item of items) {
       const statusSpan = el('span', { className: 'mono subtle', text: item.updatedAt ? 'Saved' : '' });
       const checkbox = el('input', {
@@ -633,24 +675,26 @@
           await onToggle(item.id, nextDone);
           item.done = nextDone;
           statusSpan.textContent = 'Saved';
-          const newDone = items.filter((x) => x.done).length;
-          progressBadge.textContent = `${newDone} / ${items.length} Done`;
           banner.className = 'ops-banner hidden';
+          syncChecklistVisibility();
         } catch (err) {
           checkbox.checked = !nextDone;
           li.classList.toggle('is-done', !nextDone);
           statusSpan.textContent = 'Failed';
           banner.textContent = 'Save failed: ' + (err.message || String(err));
           banner.className = 'ops-banner ops-banner-err';
+          syncChecklistVisibility();
         } finally {
           checkbox.disabled = false;
         }
       });
 
+      rowEntries.push({ item, li });
       list.appendChild(li);
     }
 
-    return buildSectionPanel(title, subtitle, progressBadge, [banner, list]);
+    syncChecklistVisibility();
+    return buildSectionPanel(title, subtitle, headerRight, [banner, emptyState, list]);
   }
 
   function categoryPill(cat) {
