@@ -26,7 +26,7 @@
       box-sizing: border-box;
     }
 
-    html, body, div, span, h1, h2, p, a, img, ul, li {
+    html, body, div, span, header, section, footer, h1, h2, p, a, img, ul, li {
       margin: 0;
       padding: 0;
       border: 0;
@@ -118,7 +118,7 @@
 
     .site-main {
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: center;
       text-align: center;
       background-color: transparent;
@@ -132,23 +132,25 @@
     }
 
     .site-main > .inner {
-      --spacing: 1.125rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: clamp(1.5rem, 4vh, 3.5rem);
+      min-height: 100vh;
+      min-height: 100dvh;
       width: 43rem;
       max-width: 100%;
-      padding: clamp(1.25rem, 3.5vh, 2.25rem) 3rem;
+      padding: clamp(2.25rem, 6.5vh, 4.75rem) 3rem clamp(1.5rem, 4vh, 2.75rem);
     }
 
-    .site-main > .inner > * {
-      margin-top: var(--spacing);
-      margin-bottom: var(--spacing);
-    }
-
-    .site-main > .inner > :first-child {
-      margin-top: 0 !important;
-    }
-
-    .site-main > .inner > :last-child {
-      margin-bottom: 0 !important;
+    /* Block 1: Header (logo + tagline) */
+    .site-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      width: 100%;
     }
 
     /* Logo */
@@ -177,9 +179,9 @@
       width: calc(100% + 0.025rem);
     }
 
-    /* Projects container */
+    /* Block 2: Body (projects) */
     .projects-container {
-      margin-top: clamp(1.75rem, 5.5vh, 3.75rem) !important;
+      width: 100%;
     }
 
     .projects-container > .wrapper {
@@ -190,8 +192,8 @@
     }
 
     .projects-container > .wrapper > .inner {
-      --spacing: 0.55rem;
-      padding: 0.5rem 4rem;
+      --spacing: 0.7rem;
+      padding: 0.75rem 5rem;
     }
 
     .projects-container > .wrapper > .inner > * {
@@ -216,7 +218,7 @@
       letter-spacing: 0.025rem;
       width: calc(100% + 0.025rem);
       margin-top: 0 !important;
-      margin-bottom: 1.125rem !important;
+      margin-bottom: 1.75rem !important;
     }
 
     .projects-heading {
@@ -231,8 +233,8 @@
 
     .project-link-list {
       list-style: none;
-      margin-top: 0.55rem !important;
-      margin-bottom: 0.55rem !important;
+      margin-top: 0.7rem !important;
+      margin-bottom: 0.7rem !important;
       font-family: 'Lato', sans-serif;
       font-size: 0.625em;
       line-height: 1.5;
@@ -267,8 +269,9 @@
       width: calc(100% + 0.025rem);
     }
 
+    /* Block 3: Footer */
     .site-footer {
-      margin-top: clamp(1.25rem, 3.5vh, 2.25rem) !important;
+      width: 100%;
       color: #888888;
       font-family: 'Lato', sans-serif;
       font-size: 0.5em;
@@ -313,7 +316,11 @@
       }
 
       .site-main > .inner {
-        padding: clamp(1.25rem, 3.5vh, 2rem) 1.5rem;
+        padding: clamp(2rem, 6vh, 3.5rem) 1.5rem clamp(1.25rem, 3.5vh, 2rem);
+      }
+
+      .site-header {
+        gap: 1.15rem;
       }
 
       .quote {
@@ -322,12 +329,8 @@
         width: calc(100% + 0.021875rem);
       }
 
-      .projects-container {
-        margin-top: clamp(1.5rem, 4.5vh, 2.75rem) !important;
-      }
-
       .projects-container > .wrapper > .inner {
-        padding: 0.5rem 1.5rem;
+        padding: 0.75rem 1.5rem;
       }
 
       .tagline {
@@ -335,7 +338,7 @@
         letter-spacing: 0.021875rem;
         width: calc(100% + 0.021875rem);
         margin-top: 0 !important;
-        margin-bottom: 1rem !important;
+        margin-bottom: 1.4rem !important;
       }
 
       .projects-heading {
@@ -347,8 +350,8 @@
       .project-link-list {
         letter-spacing: 0.021875rem;
         width: calc(100% + 0.021875rem);
-        margin-top: 0.45rem !important;
-        margin-bottom: 0.45rem !important;
+        margin-top: 0.55rem !important;
+        margin-bottom: 0.55rem !important;
       }
 
       .project-item {
@@ -358,23 +361,18 @@
     }
 
     @media (max-width: 480px) {
-      .site-main > .inner {
-        --spacing: 1rem;
-      }
-
       .projects-container > .wrapper > .inner {
-        --spacing: 0.45rem;
+        --spacing: 0.6rem;
       }
     }
 
     @media (max-width: 360px) {
       .site-main > .inner {
-        --spacing: 0.875rem;
-        padding: 1.25rem 1.25rem;
+        padding: 1.75rem 1.25rem 1.25rem;
       }
 
       .projects-container > .wrapper > .inner {
-        --spacing: 0.4rem;
+        --spacing: 0.5rem;
         padding: 0.5rem 1.25rem;
       }
     }
@@ -397,15 +395,17 @@
   <div class="site-wrapper">
     <main class="site-main" role="main">
       <div class="inner">
-        <div class="logo-wrap">
-          <span class="frame">
-            <img src="assets/images/logo.png" alt="the peripety company" width="1920" height="194" />
-          </span>
-        </div>
+        <header class="site-header">
+          <div class="logo-wrap">
+            <span class="frame">
+              <img src="assets/images/logo.png" alt="the peripety company" width="1920" height="194" />
+            </span>
+          </div>
 
-        <h1 class="quote">WE ARE SUCH STUFF AS DREAMS ARE MADE ON</h1>
+          <h1 class="quote">WE ARE SUCH STUFF AS DREAMS ARE MADE ON</h1>
+        </header>
 
-        <div class="projects-container">
+        <section class="projects-container" aria-label="Projects">
           <div class="wrapper">
             <div class="inner">
               <h2 class="tagline">Building adventurous software since 2020</h2>
@@ -428,7 +428,7 @@
               </ul>
             </div>
           </div>
-        </div>
+        </section>
 
         <footer class="site-footer" role="contentinfo">
           <p>&copy; The Peripety Company, LLC (a Maine limited liability company)</p>
