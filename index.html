@@ -42,6 +42,7 @@
     body {
       line-height: 1;
       min-height: 100vh;
+      min-height: 100dvh;
       min-width: 320px;
       overflow-x: hidden;
       word-wrap: break-word;
@@ -108,6 +109,7 @@
       align-items: stretch;
       justify-content: center;
       min-height: 100vh;
+      min-height: 100dvh;
       padding: 0 2.8125rem;
       position: relative;
       z-index: 2;
@@ -130,10 +132,10 @@
     }
 
     .site-main > .inner {
-      --spacing: 1.625rem;
+      --spacing: 1.125rem;
       width: 43rem;
       max-width: 100%;
-      padding: 3.75rem 3rem;
+      padding: clamp(1.25rem, 3.5vh, 2.25rem) 3rem;
     }
 
     .site-main > .inner > * {
@@ -177,7 +179,7 @@
 
     /* Projects container */
     .projects-container {
-      margin-top: 12rem !important;
+      margin-top: clamp(1.75rem, 5.5vh, 3.75rem) !important;
     }
 
     .projects-container > .wrapper {
@@ -188,8 +190,8 @@
     }
 
     .projects-container > .wrapper > .inner {
-      --spacing: 0.75rem;
-      padding: 1.25rem 6rem;
+      --spacing: 0.55rem;
+      padding: 0.5rem 4rem;
     }
 
     .projects-container > .wrapper > .inner > * {
@@ -213,8 +215,8 @@
       font-weight: 300;
       letter-spacing: 0.025rem;
       width: calc(100% + 0.025rem);
-      margin-top: 2rem !important;
-      margin-bottom: 2rem !important;
+      margin-top: 0 !important;
+      margin-bottom: 1.125rem !important;
     }
 
     .projects-heading {
@@ -229,8 +231,8 @@
 
     .project-link-list {
       list-style: none;
-      margin-top: 0.75rem !important;
-      margin-bottom: 0.75rem !important;
+      margin-top: 0.55rem !important;
+      margin-bottom: 0.55rem !important;
       font-family: 'Lato', sans-serif;
       font-size: 0.625em;
       line-height: 1.5;
@@ -266,7 +268,7 @@
     }
 
     .site-footer {
-      margin-top: 4.5rem !important;
+      margin-top: clamp(1.25rem, 3.5vh, 2.25rem) !important;
       color: #888888;
       font-family: 'Lato', sans-serif;
       font-size: 0.5em;
@@ -311,7 +313,7 @@
       }
 
       .site-main > .inner {
-        padding: 3.5rem 2rem;
+        padding: clamp(1.25rem, 3.5vh, 2rem) 1.5rem;
       }
 
       .quote {
@@ -321,19 +323,19 @@
       }
 
       .projects-container {
-        margin-top: 8.5rem !important;
+        margin-top: clamp(1.5rem, 4.5vh, 2.75rem) !important;
       }
 
       .projects-container > .wrapper > .inner {
-        padding: 1.25rem 2rem;
+        padding: 0.5rem 1.5rem;
       }
 
       .tagline {
         font-size: 0.625em;
         letter-spacing: 0.021875rem;
         width: calc(100% + 0.021875rem);
-        margin-top: 1.5rem !important;
-        margin-bottom: 1.5rem !important;
+        margin-top: 0 !important;
+        margin-bottom: 1rem !important;
       }
 
       .projects-heading {
@@ -345,8 +347,8 @@
       .project-link-list {
         letter-spacing: 0.021875rem;
         width: calc(100% + 0.021875rem);
-        margin-top: 0.5625rem !important;
-        margin-bottom: 0.5625rem !important;
+        margin-top: 0.45rem !important;
+        margin-bottom: 0.45rem !important;
       }
 
       .project-item {
@@ -357,23 +359,23 @@
 
     @media (max-width: 480px) {
       .site-main > .inner {
-        --spacing: 1.421875rem;
+        --spacing: 1rem;
       }
 
       .projects-container > .wrapper > .inner {
-        --spacing: 0.65625rem;
+        --spacing: 0.45rem;
       }
     }
 
     @media (max-width: 360px) {
       .site-main > .inner {
-        --spacing: 1.21875rem;
-        padding: 2.625rem 1.5rem;
+        --spacing: 0.875rem;
+        padding: 1.25rem 1.25rem;
       }
 
       .projects-container > .wrapper > .inner {
-        --spacing: 0.5625rem;
-        padding: 0.9375rem 1.5rem;
+        --spacing: 0.4rem;
+        padding: 0.5rem 1.25rem;
       }
     }
 
