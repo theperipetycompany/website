@@ -7,7 +7,7 @@
   const TABS = ['cra-switch', 'change-guard', 'merge-notary', 'limit-guard', 'nhi-as-code', 'blastdrum'];
   const APP_LIFECYCLE = Object.freeze({
     'cra-switch': { status: 'active', label: 'Active · Primary (85–90%)', note: 'Primary Path A focus: EU CRA Article 14 compliance rail on Cloudflare Workers.' },
-    'change-guard': { status: 'active', label: 'Active · Passive Option', note: 'Passive Atlassian Marketplace option (≤1-day submit, then 0% dev; renaming off ChangeGuard collision).' },
+    'change-guard': { status: 'active', label: 'Active · Passive Option', note: 'Passive Atlassian Marketplace option — live 2026-12-18 (Runs on Atlassian + Partner Supported; 0% feature dev; Day-90 gate 2027-03-18).' },
     'merge-notary': { status: 'paused', label: 'Paused', note: 'Paused under Path A Executive Board directive (2026-12-01). No active polling or dev cycles.' },
     'limit-guard': { status: 'archived', label: 'Decommissioned / Archived', note: 'Killed / decommissioned under Path A Executive Board directive (2026-12-01). No live polling.' },
     'nhi-as-code': { status: 'archived', label: 'Decommissioned / Archived', note: 'Commercial SaaS killed / archived under Path A Executive Board directive (2026-12-01). Fusepin was previously merged here; no live polling.' },
@@ -36,7 +36,7 @@
   const EXPLAINER_CONFIG = Object.freeze({
     'change-guard': {
       path: './explainers/change-guard.html',
-      title: 'Change Guard · Interactive Explainer',
+      title: 'AuditBinder · Interactive Explainer',
       tagline: 'Audit-grade Jira Cloud change evidence · 6 deterministic controls, Forge SQL & Marketplace economics',
     },
     'limit-guard': {
@@ -175,7 +175,7 @@
 
   const APP_TAB_TIPS = Object.freeze({
     'change-guard': {
-      title: 'Change Guard · Atlassian Forge',
+      title: 'AuditBinder · Atlassian Forge',
       body: 'Read-only Jira Cloud & JSM compliance app. Proves 6 SOC 2 / ISO 27001 / DORA change-management controls (Segregation of Duties, pre-deploy approval, workflow trail, PR traceability, test evidence, post-closure tampering) and exports SHA-256 Evidence Binders. Paid via Atlassian Marketplace.',
     },
     'limit-guard': {
@@ -236,9 +236,9 @@
   const SECTION_TIPS = [
     ['Marketplace KPI & Release Ledger', 'Manual & API-synced business ledger stored in Perseus D1 (forge_app_metrics). Update installs, MRR, ratings, or tickets here anytime until Atlassian Vendor API auto-sync is connected.'],
     ['Live Documentation & Support Health', 'Runs live HTTP GET checks from the gateway against your public Docs, Privacy Policy, EULA, and Atlassian Support Portal — required to stay HTTP 200 for Atlassian Marketplace compliance.'],
-    ['6 Deterministic Compliance Controls', 'The 6 tamper-evident audit checks Change Guard evaluates on every Jira Cloud & JSM deployment cycle for SOC 2, ISO 27001, and DORA auditors.'],
+    ['6 Deterministic Compliance Controls', 'The 6 tamper-evident audit checks AuditBinder evaluates on every Jira Cloud & JSM deployment cycle for SOC 2, ISO 27001, and DORA auditors.'],
     ['11 Enforced Jira Cloud Configuration Limits', 'The 11 official Atlassian Jira Cloud scalability guardrails Limit Guard monitors across spaces and schemes before admins hit hard errors or HTTP 413 payload caps.'],
-    ['Atlassian Cloud Pricing Schedule', 'Graduated Paid-via-Atlassian user-tier pricing bands (plus interactive gross & net-after-15%-Marketplace-fee revenue calculator on Change Guard).'],
+    ['Atlassian Cloud Pricing Schedule', 'Graduated Paid-via-Atlassian user-tier pricing bands (plus interactive gross & net-after-15%-Marketplace-fee revenue calculator on AuditBinder).'],
     ['Architecture & Artifacts', 'Pure Runs-on-Atlassian Forge capabilities: zero external egress, tenant-isolated Forge SQL storage, and deterministic audit artifact exports.'],
     ['Forge CLI Operations Runbook', 'Copy-paste terminal commands to lint, test, stage, and deploy this Atlassian Forge app from your local machine.'],
     ['Exploit Feed Sync Health', 'Health of CRA-Switch’s 15-minute cron that pulls CISA KEV, ENISA EUVD, and OSV/GHSA advisories and checks SHA-256 feed checksums for changes.'],
@@ -437,7 +437,7 @@
     // Top header controls
     applyTip(
       document.getElementById('global-status-pill'),
-      'Aggregate real-time health badge across all 6 Perseus Initiative apps. Turns green when every app is reachable and open alerts/tickets are zero.',
+      'Aggregate real-time health badge across the 2 active Path A apps (CRA Switch + AuditBinder). Turns green when every active app is reachable and open alerts/tickets are zero.',
       'Initiative Status',
     );
     applyTip(
@@ -447,7 +447,7 @@
     );
     applyTip(
       document.getElementById('refresh-all-btn'),
-      'Re-fetches live telemetry across all 6 apps and refreshes the active tab in place without resetting your scroll position.',
+      'Re-fetches live telemetry across active Path A apps and refreshes the active tab in place without resetting your scroll position.',
       'Refresh Telemetry',
     );
     applyTip(
@@ -477,10 +477,10 @@
     // Global Portfolio Strip cards
     const pfCards = document.querySelectorAll('.portfolio-strip .card');
     const pfTips = [
-      { title: 'Combined Perseus MRR', body: 'Sum of Monthly Recurring Revenue across all 6 active apps (Change Guard + Limit Guard + CRA Switch + NHI As Code [incl. Agentic CI Detonation] + MergeNotary + Blastdrum). ARR = Combined MRR × 12.' },
-      { title: 'Active Installs & Accounts', body: 'Combined active Atlassian Jira sites, GitHub App organizations, MergeNotary orgs, and paying Blastdrum API subscriber accounts.' },
-      { title: 'Initiative Health', body: 'Count of apps currently reporting nominal health out of 6 active Perseus Initiative products.' },
-      { title: 'Open Alerts & Tickets', body: 'Combined count of open CRA Switch KEV alerts, NHI & MergeNotary critical findings, and open Atlassian Forge support tickets requiring attention.' },
+      { title: 'Combined Perseus MRR', body: 'Sum of Monthly Recurring Revenue across the 2 active Path A apps (CRA Switch + AuditBinder). ARR = Combined MRR × 12.' },
+      { title: 'Active Installs & Accounts', body: 'Combined active GitHub App organizations (CRA Switch) and Atlassian Jira Cloud sites (AuditBinder).' },
+      { title: 'Initiative Health', body: 'Count of active Path A apps currently reporting nominal health (CRA Switch + AuditBinder).' },
+      { title: 'Open Alerts & Tickets', body: 'Combined count of open CRA Switch KEV alerts and open AuditBinder Atlassian support tickets requiring attention.' },
     ];
     pfCards.forEach((card, i) => {
       const info = pfTips[i];
@@ -1109,7 +1109,7 @@
           el('div', {
             className: 'ops-banner',
             text: isPaused
-              ? `${appName} is currently paused. Live telemetry polling is disabled to conserve focus and resources on CRA Switch (primary) and Change Guard (passive option).`
+              ? `${appName} is currently paused. Live telemetry polling is disabled to conserve focus and resources on CRA Switch (primary) and AuditBinder (passive option).`
               : `${appName} has been decommissioned and archived. No upstream worker requests or cron jobs run for this product.`,
           }),
         ],
@@ -1446,6 +1446,9 @@
     ];
 
     const quickLinks = [
+      ...(m.marketplace_url && m.marketplace_url !== p.marketplaceVendorUrl
+        ? [{ label: 'Live Marketplace Listing', href: m.marketplace_url }]
+        : []),
       { label: 'Atlassian Dev Console', href: p.developerConsoleUrl },
       { label: 'Marketplace Vendor Portal', href: p.marketplaceVendorUrl },
       { label: 'Support Portal', href: p.supportUrl },
@@ -4341,7 +4344,7 @@
 
     // Wire header controls
     document.getElementById('refresh-all-btn').addEventListener('click', async function () {
-      showToast('Refreshing live telemetry across all 6 Perseus apps...', false);
+      showToast('Refreshing live telemetry across active Path A apps...', false);
       await Promise.all([refreshPortfolio(), loadAndRenderActiveTab(true, { preserveScroll: true })]);
       showToast('Telemetry refreshed.', false);
     });
